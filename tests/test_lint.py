@@ -931,6 +931,7 @@ def test_every_category_declares_whether_a_command_fixes_it() -> None:
         ("duplicate_key", "correctness", None),
         ("missing_required_field", "correctness", None),
         ("journal_style_mismatch", "content", "normalize"),
+        ("unknown_journal", "content", None),
         ("malformed_doi", "content", "normalize"),
         ("nonstandard_page_range", "content", "normalize"),
         ("noncanonical_entry_type_case", "formatting", "format"),

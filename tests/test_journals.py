@@ -1,11 +1,14 @@
 """Tests for journal abbreviation sources."""
 
+import csv
+from importlib.resources import files
 from pathlib import Path
 
 import pytest
 
 from pynakes.bibtex_parser import parse_bib
 from pynakes.journals import (
+    _issn_key,
     _journal_key,
     abbreviate_title_with_ltwa,
     builtin_sources,
@@ -258,6 +261,42 @@ def test_journal_source_none_skips_bundled_data() -> None:
     lib2 = parse_bib("@article{A,\n  journal = {Phys. Rev. Lett.},\n  title = {T}\n}\n")
     result2 = normalize_journals(lib2, "abbreviated", load_sources(journal_source="none"))
     assert result2.unknown == ["Phys. Rev. Lett."]
+
+
+def _override_rows() -> list[dict[str, str]]:
+    table = files("pynakes") / "journal_abbreviations" / "pynakes_overrides.csv"
+    return list(csv.DictReader(table.read_text(encoding="utf-8").splitlines()))
+
+
+def test_bundled_overrides_load_last_and_resolve_both_ways() -> None:
+    rows = _override_rows()
+    assert rows
+    sources = builtin_sources()
+    for row in rows:
+        title, abbreviation = row["title"], row["abbreviation"]
+        mapping = sources.title_mappings[_journal_key(title)]
+        # Loaded after the JabRef lists, so the override is the mapping kept.
+        assert mapping.source == "pynakes:pynakes_overrides.csv"
+        assert mapping.abbreviated == abbreviation
+        if row["issn"]:
+            assert sources.issn_mappings[_issn_key(row["issn"])] is mapping
+        entry = parse_bib("@article{A,\n  title = {T}\n}\n").entries["A"]
+        assert expected_journal_title(title, entry, "abbreviated", sources) == abbreviation
+        assert expected_journal_title(abbreviation, entry, "abbreviated", sources) == abbreviation
+        assert expected_journal_title(abbreviation, entry, "full", sources) == title
+
+
+def test_every_override_cites_its_evidence() -> None:
+    # An override must be the journal's official form, so each row names the
+    # publisher or ISSN page that shows it.
+    for row in _override_rows():
+        assert row["evidence"].startswith("https://"), row["title"]
+
+
+def test_journal_source_none_skips_the_overrides() -> None:
+    sources = builtin_sources("none")
+    for row in _override_rows():
+        assert _journal_key(row["title"]) not in sources.title_mappings
 
 
 def test_invalid_journal_source_raises() -> None:

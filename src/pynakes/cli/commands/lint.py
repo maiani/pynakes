@@ -195,6 +195,12 @@ def _fixer_hints(issues: list) -> list[str]:
             "To keep a key chosen by hand, mark its entry: `pynakes ref directive "
             "ignore citation_key_pattern_mismatch --key KEY`; regeneration then keeps it too."
         )
+    if any(issue.type == "unknown_journal" for issue in issues):
+        # normalize cannot resolve these; name what does.
+        hints.append(
+            "To resolve an unknown journal, add its title and official abbreviation to a "
+            "journal table (`normalize-journal-table`)."
+        )
     return hints
 
 

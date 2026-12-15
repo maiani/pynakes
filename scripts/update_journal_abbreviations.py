@@ -28,7 +28,7 @@ TARGET_DIR = Path(__file__).resolve().parent.parent / "src" / "pynakes" / "journ
 NOTICE_TEMPLATE = """\
 # Bundled journal abbreviation data
 
-The CSV files in this directory are vendored, unmodified, from
+The `journal_abbreviations_*.csv` files in this directory are vendored, unmodified, from
 [abbrv.jabref.org](https://github.com/JabRef/abbrv.jabref.org) — the same
 journal abbreviation lists JabRef itself ships and uses for its "Manage
 journal abbreviations" feature.
@@ -48,6 +48,14 @@ hand. Refresh with:
 ```bash
 python scripts/update_journal_abbreviations.py
 ```
+
+## Overrides maintained by pynakes
+
+`pynakes_overrides.csv` is not vendored. It lists journals missing from the
+JabRef lists, with the publisher's own citation form as the abbreviation
+and, in the `evidence` column, the publisher or ISSN page that shows it.
+It loads after the JabRef files, so its rows win, and the refresh script
+never touches it. Add a row only with such evidence.
 """
 
 

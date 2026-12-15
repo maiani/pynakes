@@ -10,6 +10,23 @@ Use **Breaking changes** for incompatible behavior and migrations, and
 warning and earliest removal release). Additions and fixes use their usual
 sections. Historical releases retain their original headings.
 
+## [Unreleased]
+
+### Added
+
+- `journal_abbreviations/pynakes_overrides.csv`, a table pynakes maintains for
+  journals missing from the vendored JabRef lists. It loads after them under the
+  default `jabref` journal source, so its rows win. Each row records the
+  publisher or ISSN page that sets the abbreviation, and the refresh script
+  leaves the table alone.
+
+### Fixed
+
+- `lint` no longer offers `normalize` as the fix for `unknown_journal`:
+  `normalize` reads the same tables and leaves such a title unchanged. The
+  finding's `fixer` is now `null`, and the human report says to add the journal
+  to a `normalize-journal-table`.
+
 ## [0.10.0] - 2026-11-26
 
 ### Breaking changes

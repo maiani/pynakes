@@ -11,8 +11,10 @@ The resolver order is intentionally explicit:
 The bundled exact mappings come from ``journal_source``: ``"jabref"`` (the
 default) loads the vendored CSVs in ``journal_abbreviations/`` — unmodified
 exports from JabRef's own abbreviation lists, see
-``journal_abbreviations/NOTICE.md`` for provenance and license — and
-``"none"`` skips them, leaving only the single-word rule and LTWA generation.
+``journal_abbreviations/NOTICE.md`` for provenance and license — followed by
+``pynakes_overrides.csv``, which pynakes maintains for journals those lists
+lack, and ``"none"`` skips both, leaving only the single-word rule and LTWA
+generation.
 Either way, a ``journal_table``/``ltwa_table`` (CLI flag or
 ``normalize-journal-table``/``normalize-ltwa-table`` metadata) layers
 user-provided mappings on top, since those are less ambiguous than word-level
@@ -68,6 +70,11 @@ _BUNDLED_JABREF_FILES = (
     "journal_abbreviations_sociology.csv",
     "journal_abbreviations_ubc.csv",
 )
+# Maintained by pynakes, not vendored: journals missing from the JabRef lists,
+# each row citing the publisher or ISSN record that sets its abbreviation. It
+# loads after the JabRef files, so a row here wins, and the refresh script
+# never touches it.
+_BUNDLED_OVERRIDES_FILE = "pynakes_overrides.csv"
 
 BUILTIN_LTWA_WORDS = {
     "academy": "Acad.",
@@ -282,8 +289,8 @@ def builtin_sources(journal_source: str = DEFAULT_JOURNAL_SOURCE) -> JournalSour
     """Return the configured bundled exact mappings plus the seed LTWA word table.
 
     ``journal_source`` selects the exact-mapping base: ``"jabref"`` (default)
-    loads the vendored JabRef CSVs, ``"none"`` skips them so only the
-    single-word-title rule and LTWA generation apply.
+    loads the vendored JabRef CSVs and then pynakes' overrides, ``"none"``
+    skips both so only the single-word-title rule and LTWA generation apply.
     """
     if journal_source not in JOURNAL_SOURCES:
         raise ValueError(
@@ -304,7 +311,7 @@ def builtin_sources(journal_source: str = DEFAULT_JOURNAL_SOURCE) -> JournalSour
 
 @lru_cache(maxsize=1)
 def _bundled_jabref() -> JournalSources:
-    """Parse the vendored JabRef tables once per process (66,000 rows)."""
+    """Parse the vendored JabRef tables and the overrides once per process (66,000 rows)."""
     return _load_bundled_jabref(JournalSources())
 
 
@@ -315,6 +322,8 @@ def _load_bundled_jabref(sources: JournalSources) -> JournalSources:
     for name in _BUNDLED_JABREF_FILES:
         with as_file(package_dir / name) as path:
             load_journal_table(path, sources, source_label=f"jabref:{name}")
+    with as_file(package_dir / _BUNDLED_OVERRIDES_FILE) as path:
+        load_journal_table(path, sources, source_label=f"pynakes:{_BUNDLED_OVERRIDES_FILE}")
     return sources
 
 

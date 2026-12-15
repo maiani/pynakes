@@ -4833,6 +4833,31 @@ class TestLintCategories:
         after = runner.invoke(app, ["lint", str(bib), "--only", "citation_key_pattern_mismatch"])
         assert "no issues found" in after.output
 
+    def test_unknown_journal_hint_names_a_journal_table(self, tmp_path: Path) -> None:
+        entry = (
+            "@article{A, author = {Jane Doe}, year = {2024}, title = {Study},\n"
+            "  journal = {Some Obscure Local Gazette}}\n"
+        )
+        bib = tmp_path / "refs.bib"
+        bib.write_text("@comment{pynakes-meta:\nnormalize-journal-style: abbreviated\n}\n" + entry)
+
+        result = runner.invoke(app, ["lint", str(bib)])
+
+        assert "has no known 'abbreviated' journal mapping" in result.output
+        assert "Run `pynakes normalize` to resolve" not in result.output
+        assert "add its title and official abbreviation to a journal table" in result.output
+
+        # Following the hint resolves the finding.
+        (tmp_path / "journals.csv").write_text(
+            "title,abbreviation\nSome Obscure Local Gazette,Some Obsc. Local Gaz.\n"
+        )
+        bib.write_text(
+            "@comment{pynakes-meta:\nnormalize-journal-style: abbreviated\n"
+            "normalize-journal-table: journals.csv\n}\n" + entry
+        )
+        after = runner.invoke(app, ["lint", str(bib), "--only", "unknown_journal"])
+        assert "no issues found" in after.output
+
     def test_key_normalization_stops_with_actionable_error(self, tmp_path: Path) -> None:
         bib = tmp_path / "refs.bib"
         original = (

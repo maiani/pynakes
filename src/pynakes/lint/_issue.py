@@ -133,6 +133,10 @@ class LintIssue:
         """Return the command that resolves this finding, if any."""
         if self.type == "author_all_caps":
             return None  # recasing names needs human judgment
+        if self.type == "unknown_journal":
+            # normalize consults the same tables and leaves an unknown title
+            # unchanged; only a mapping someone adds resolves it.
+            return None
         return CATEGORY_FIXERS[self.category]
 
     def to_dict(self) -> dict[str, object]:

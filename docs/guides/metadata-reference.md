@@ -66,7 +66,7 @@ to find the operation module that owns a key.
 | `normalize-drop-fields` | normalization | List of field names to remove from every entry; default none (off) | `normalize` | — |
 | `normalize-author-style` | normalization | `jabref`, `conservative`, or `none` | `normalize` | — |
 | `normalize-journal-style` | normalization | `abbreviated`, `full`, or `none` (default) | `normalize`, `lint` | — |
-| `normalize-journal-source` | normalization | `jabref` (bundled JabRef lists, default) or `none` (rule-based only) | `normalize`, `lint` | — |
+| `normalize-journal-source` | normalization | `jabref` (bundled JabRef lists plus pynakes overrides, default) or `none` (rule-based only) | `normalize`, `lint` | — |
 | `normalize-journal-table` | normalization | CSV/TSV path with exact journal mappings, layered on top of `normalize-journal-source` | `normalize`, `lint` | — |
 | `normalize-ltwa-table` | normalization | CSV/TSV path with LTWA word mappings | `normalize`, `lint` | — |
 | `normalize-encoding` | normalization | `latex`, `unicode` or `off` (default: `off`); `--encoding` | `normalize` | — |
