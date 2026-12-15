@@ -27,10 +27,13 @@ sections. Historical releases retain their original headings.
   finding's `fixer` is now `null`, and the human report says to add the journal
   to a `normalize-journal-table`.
 - `ref import` (and every provider path) no longer writes an unbraced full
-  month name such as `month = July`, which BibTeX reads as an undefined string
-  and `lint` rejects. Crossref's BibTeX renders the month that way; the record
-  now carries the standard macro (`jul`), or a braced literal when the word
-  names no month.
+  month name such as `month = July` into a bibliography that declares a
+  `format-*` layout setting. That layout writes each field as the provider
+  rendered it, and Crossref's BibTeX gives the month that way, which BibTeX
+  reads as an undefined string and `lint` rejects. The record now carries the
+  standard macro (`jul`), or a braced literal when the word names no month.
+  Without a layout setting, import already braced the value
+  (`month = {July}`).
 
 ## [0.10.0] - 2026-11-26
 
