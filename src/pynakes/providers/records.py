@@ -8,12 +8,18 @@ break it.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
+from pynakes._calendar import MONTH_ABBR_TO_NAME, MONTH_NUM_TO_ABBR, month_name_to_int
 from pynakes._invisible import strip_invisible
 from pynakes._markup import TITLE_LIKE_FIELDS, markup_to_latex
 from pynakes._text_utils import check_balanced_braces
 from pynakes.formatters._pages import normalize_page_numbers
+
+# A bare BibTeX identifier: a string-macro reference rather than a delimited
+# literal or a number.
+_BARE_MACRO_RE = re.compile(r"^[A-Za-z][\w.:+/-]*$")
 
 
 @dataclass
@@ -58,7 +64,33 @@ class ReferenceMetadata:
         for name, value in self.fields.items():
             check_balanced_braces(f"Provider field {name!r}", value)
         self._normalize_pages()
+        self._normalize_month()
         self._convert_title_markup()
+
+    def _normalize_month(self) -> None:
+        """Rewrite a bare month that is not a standard BibTeX macro.
+
+        BibTeX predefines only ``jan`` through ``dec``. Crossref's BibTeX
+        renders ``month=July`` unbraced, which BibTeX reads as an undefined
+        string and ``lint`` rejects. A bare month name becomes its macro
+        (``jul``); a bare word that names no month is braced as a literal.
+        Delimited literals and numbers are already valid and are left alone.
+        Repairing it here covers every provider and the ``enrich`` route.
+        """
+        expression = self.field_expressions.get("month")
+        if expression is None or not _BARE_MACRO_RE.match(expression.strip()):
+            return
+        token = expression.strip()
+        if token.lower() == "sept":
+            number: int | None = 9
+        else:
+            number = month_name_to_int(token)
+        if number is None:
+            self.field_expressions["month"] = f"{{{self.fields.get('month', token)}}}"
+            return
+        macro = MONTH_NUM_TO_ABBR[f"{number:02d}"]
+        self.field_expressions["month"] = macro
+        self.fields["month"] = MONTH_ABBR_TO_NAME[macro]
 
     def _convert_title_markup(self) -> None:
         """Convert MathML/JATS/HTML markup in title-like fields to LaTeX.

@@ -26,6 +26,11 @@ sections. Historical releases retain their original headings.
   `normalize` reads the same tables and leaves such a title unchanged. The
   finding's `fixer` is now `null`, and the human report says to add the journal
   to a `normalize-journal-table`.
+- `ref import` (and every provider path) no longer writes an unbraced full
+  month name such as `month = July`, which BibTeX reads as an undefined string
+  and `lint` rejects. Crossref's BibTeX renders the month that way; the record
+  now carries the standard macro (`jul`), or a braced literal when the word
+  names no month.
 
 ## [0.10.0] - 2026-11-26
 

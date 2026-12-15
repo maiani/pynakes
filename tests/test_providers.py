@@ -429,3 +429,41 @@ def test_discover_publisher_artifacts_with_an_injected_opener_follows_the_final_
 
     assert artifacts.landing_url == "https://landing.example/article/42"
     assert artifacts.published_pdf_url == "https://landing.example/main.pdf"
+
+
+@pytest.mark.parametrize(
+    ("expression", "value", "expected"),
+    [
+        ("July", "July", "jul"),  # Crossref renders month=July unbraced
+        ("jul", "July", "jul"),
+        ("Sept", "Sept", "sep"),
+        ("{July}", "July", "{July}"),
+        ('"July"', "July", '"July"'),
+        ("7", "7", "7"),
+        ("Summer", "Summer", "{Summer}"),
+    ],
+)
+def test_month_expression_is_never_a_bare_undefined_macro(expression, value, expected):
+    """A bare month must be a standard ``jan``..``dec`` macro; delimited values pass through."""
+    metadata = ReferenceMetadata(
+        provider="Example",
+        entry_type="article",
+        fields={"month": value},
+        field_expressions={"month": expression},
+    )
+    assert metadata.field_expressions["month"] == expected
+
+
+def test_crossref_bare_month_imports_as_valid_entry():
+    """The registrar's unbraced month survives import and formatting as a valid macro."""
+    from pynakes.bibtex_parser import parse_bib
+    from pynakes.canonical import format_entry
+    from pynakes.importer import entry_from_metadata
+    from pynakes.lint import lint
+    from pynakes.providers.metadata.doi import parse_bibtex
+
+    text = "@article{K, title={T}, journal={J}, author={A, B}, year={1843}, month=July }"
+    rendered = format_entry(entry_from_metadata(parse_bibtex(text)))
+    assert "month = jul," in rendered
+    findings = lint(parse_bib(rendered + "\n"))
+    assert not [i for i in findings if "undefined" in i.message]
