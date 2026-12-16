@@ -13,6 +13,8 @@ sections. Historical releases retain their original headings.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
 ### Added
 
 - The development tools include rumdl for Markdown formatting and linting.

@@ -1,11 +1,46 @@
-# Engine v0.10 release validation
+# Engine v0.11 release validation
+
+On **2026-12-16** the local release dry run selected **0.11.0**. The
+candidate is untagged. See the [changelog](CHANGELOG.md) for user-visible
+changes and the [benchmark report](evals/scale/README.md) for raw samples,
+workloads and reproduction instructions.
+
+## Local checks
+
+- Engine revision `6d0921d` on Linux, CPython 3.13.18 passed **3,889 tests**
+  with **93.73% coverage**. The coverage gate is 90%.
+- Ruff lint and formatting, ty, rumdl formatting and linting, the generated
+  command reference and the strict Zensical build passed.
+- The wheel and source archive built as `0.11.0.dev17+g6d0921dc1.d20261216`
+  and passed strict Twine checks. Both use the Python parser and contain
+  no native extension or Rust sources.
+- All **3,889 tests** passed again with the installed wheel first on the
+  import path and pytest's source path disabled. The installed console
+  script and `python -m pynakes` agreed on version, `ref show` and `search`.
+
+## Performance and release gates
+
+The median parse time for 10,000 mixed entries was **259 ms**. On 100,000
+open entries, one exact lookup took **0.002 ms** and projecting 20 records
+took **0.064 ms**. These met their respective targets. Fresh reads still
+miss the 100 ms startup target. On a one-entry file, `ref show` took 199 ms
+end to end, and the shared CLI imports alone took 128 ms in a separate trace.
+The 46 ms version shortcut skips those imports.
+
+Before publishing, run the CI matrix and a manual `release.yml` dry run
+on the final revision. The authorized `v0.11.0` tag will supply the release
+version. Build and verify the publication artifacts from that tag.
+
+---
+
+## Engine v0.10 release validation
 
 Validation date: **2026-11-26**, development checkout. This is an untagged
 release candidate, not publication authorization. The CLI/API work is described
 in [CHANGELOG.md](CHANGELOG.md); usage and persisted ingestion formats are in
 [PDF ingestion](docs/guides/pdf-import.md).
 
-## Verified locally
+### Verified locally
 
 - Python 3.12 source suite: **3,822 passed, 93.72% coverage**.
 - Ruff lint/format, ty **0.0.93 and 0.0.111** with no overrides or source
@@ -46,7 +81,7 @@ out of the v0.10 gate (DEVPLAN, order of work, item 5). This live Zotero check
 was read-only and used existing records. Any further archive migration remains
 an explicit operation, separate from shipping the read adapter.
 
-## CI and code review (PR #8)
+### CI and code review (PR #8)
 
 The first CI run on the v0.10 commits (`e90c621`) passed on Linux and macOS
 and in the docs, distribution and bundled-engine jobs, but failed three ways:
@@ -88,7 +123,7 @@ The remaining review findings were also fixed before release:
   record, so repeating a completed batch leaves the ledger byte-identical;
   before, every repeat rewrote it.
 
-## Dependencies and handoff
+### Dependencies and handoff
 
 PDF inspection needs the existing optional **`PyMuPDF>=1.26,<2`** extra
 (`pip install 'pynakes[pdf]'`), with its separate AGPL/commercial terms. Managed

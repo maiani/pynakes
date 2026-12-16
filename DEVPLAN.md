@@ -6,7 +6,7 @@ researcher or an agent follow a citation from a manuscript to the exact source
 passage, record a judgment, and revisit only the evidence affected by a
 revision.
 
-The [v0.10 release](CHANGELOG.md) provides bounded reads, native Library
+The [engine](CHANGELOG.md) supports bounded reads, native Library
 routing, managed PDF ingestion and recovery through Pinax, and read-only Zotero
 access with guarded selection and refresh into project bibliographies. The
 selected backend remains authoritative. A standalone `.bib` stays useful without
@@ -16,14 +16,14 @@ an index, service, network connection or model.
 
 | Release | Research workflow | Main dependency |
 | --- | --- | --- |
-| [0.11](#v011--fast-library-sessions-and-agent-access) | Open a Library once, search it quickly and give agents bounded access | Existing Library and Bibliography APIs |
 | [0.12](#v012--repository-acquisition-at-scale) | Acquire papers and related files from Hexagon, GitHub and Zenodo in bulk | Provider registry, identity checks and Pinax |
-| [0.13](#v013--scientific-retrieval-from-tex-and-pdf) | Find passages, equations and figures in PDF and TeX sources | Versioned materials and rebuildable indexes |
-| [0.14](#v014--citation-context-discovery-and-integrity) | Trace citations, check publication status and find gaps in a reading list | Source locations, citation scanner and work identity |
-| [0.15](#v015--evidence-comparison-tables-and-manuscript-review) | Compare papers and review manuscript claims against saved evidence | Stable evidence anchors and citation contexts |
-| [0.16](#v016--reproducible-reviews-resumable-plans-and-receipts) | Reproduce and resume a review after papers or manuscripts change | Review records, ingestion ledger and guarded writes |
-| [0.17](#v017--project-assembly-and-synchronization-of-linked-bibliographies) | Assemble projects and synchronize linked bibliographies | Library selection, declared links and recovery |
-| [0.18](#v018--curation-decisions-and-bibliographic-consistency) | Reconcile duplicates and retain curation decisions | Editing, identity and evidence contracts |
+| [0.13](#v013--fast-library-sessions-and-agent-access) | Reuse a Library session, index identifiers and give agents bounded access | Existing Library and Bibliography APIs |
+| [0.14](#v014--scientific-retrieval-from-tex-and-pdf) | Find passages, equations and figures in PDF and TeX sources | Versioned materials and rebuildable indexes |
+| [0.15](#v015--citation-context-discovery-and-integrity) | Trace citations, check publication status and find gaps in a reading list | Source locations, citation scanner and work identity |
+| [0.16](#v016--evidence-comparison-tables-and-manuscript-review) | Compare papers and review manuscript claims against saved evidence | Stable evidence anchors and citation contexts |
+| [0.17](#v017--reproducible-reviews-resumable-plans-and-receipts) | Reproduce and resume a review after papers or manuscripts change | Review records, ingestion ledger and guarded writes |
+| [0.18](#v018--project-assembly-and-synchronization-of-linked-bibliographies) | Assemble projects and synchronize linked bibliographies | Library selection, declared links and recovery |
+| [0.19](#v019--curation-decisions-and-bibliographic-consistency) | Reconcile duplicates and retain curation decisions | Editing, identity and evidence contracts |
 | [1.0](#v10--pin-the-exercised-public-api) | Pin the exercised Python API and persistence contracts | End-to-end acceptance below |
 
 Versions give the intended order. Split oversized releases and renumber later
@@ -32,18 +32,20 @@ bibliography and editor work continues throughout. Command names and storage
 formats below are proposals until implemented. Track completed work in
 [CHANGELOG.md](CHANGELOG.md) and release evidence in [RELEASE.md](RELEASE.md).
 
-See the [performance budgets](#performance-budgets) for targets and measurement
-conditions.
+Compare changes against the [v0.11 measurements](evals/scale/README.md)
+and [performance budgets](#performance-budgets). Reduce the cost of loading
+the CLI and engine for fresh reads. Measure dispatch separately from parsing
+and keep checking real commands alongside the version shortcut.
 
 ### Two end-to-end acceptance cases
 
 1. **Acquire 100 mixed links.** Start with arXiv, journal, Hexagon, GitHub and
    Zenodo URLs, including mirrors, different versions, a multi-paper repository
-   and unavailable files. By v0.13, account for every input, review uncertain
+   and unavailable files. By v0.14, account for every input, review uncertain
    matches, acquire selected materials and search their contents. Repeat with
    one changed source. Report requests, bytes transferred, parses, extractions,
    index updates and elapsed time. Reuse unchanged verified work.
-2. **Review a manuscript twice.** Start with a draft and 30 papers. By v0.16,
+2. **Review a manuscript twice.** Start with a draft and 30 papers. By v0.17,
    compare methods, trace claims to evidence and record disagreements. Hand the
    review to a different agent, revise one claim and add six papers. Show the
    new and stale items, retain unaffected judgments and export a scrubbed
@@ -137,7 +139,7 @@ changes documented but not deprecated — until 1.0 pins it.
   ownership and identity semantics; future Library rollups must preserve them.
 - BibLaTeX extended names (`family=..., given=...`) are not parsed yet. Add any
   future support to `authors.py` so all consumers share it. Identity corrections
-  remain ordinary reviewed edits or future v0.18 directives. Editors as
+  remain ordinary reviewed edits or future v0.19 directives. Editors as
   co-authors (with an explicit role choice), per-year pair counts beyond
   first/last year, and fractional counting remain unscheduled extensions.
 - The surface contract is enforced by `tests/test_contract.py`, read from the
@@ -226,7 +228,7 @@ rather than worked around in the client.
 
 #### Performance budgets
 
-Extend [the scale benchmark](scripts/bench_scale.py) before optimizing. Measure
+Use [the scale benchmark](scripts/bench_scale.py) to measure changes. Measure
 fresh processes, open sessions and warm indexes separately. A CLI invocation in
 a test runner misses interpreter startup. Compare 100 individual reads with a
 batch and with 100 reads in one session, including the first open. Time parsing,
@@ -287,7 +289,7 @@ comments; check both members and stores before writing. Preserve material
 identity and recover interrupted moves. A rule edit only changes future routing
 until an explicit repartition operation is requested. Shared storage independent
 of member keys needs its own design; the initial implementation must remain safe
-with separate roots. Broader project copies and synchronization belong to v0.17.
+with separate roots. Broader project copies and synchronization belong to v0.18.
 
 #### Command scope
 
@@ -299,82 +301,6 @@ with separate roots. Broader project copies and synchronization belong to v0.17.
   Coordinate multi-member recovery while routing edits through `Bibliography`.
 - Keep `combine`, `split`, `batch` and the proposed `pick` at top level. They
   also work on plain bibliography files.
-
-### v0.11 — Fast Library sessions and agent access
-
-**Workflow.** Open a Library once, locate relevant papers and inspect a
-selection within a response budget. Start with the process, parse and session
-benchmarks above. Profile eager imports and defer unused command and provider
-dependencies while preserving the public imports and live command schema.
-
-#### Discovery and indexing
-
-- Extend bounded Library search and cross-file identity reports, preserving
-  occurrence provenance, exact versus probable matches and partial-read errors.
-  Zotero collections remain overlapping memberships; native routing remains
-  single-owner placement. Define common query semantics before pushing filters
-  into either backend.
-- Lift bibliography analysis into Library rollups. Count identified works rather
-  than duplicate occurrences; retain all source locations and reconcile counts.
-- Index exact keys and identifiers in memory with all matching occurrences in
-  source order. Bound the work to return the first ranked page where possible,
-  preserving stable ties, total counts and duplicate diagnostics.
-- Benchmark a rebuildable `Catalogue` for repeated searches across member files.
-  Compare SQLite with FTS5 against direct reads for query parity, build time,
-  storage cost and incremental refresh. Start with metadata. Track source
-  fingerprints and schema versions, invalidate changed members and recover from
-  deletion, rename or corruption. Keep direct reads available independently.
-- Extend [bounded reads](docs/guides/llm-integration.md#bounded-reads) with a
-  total response budget, compact task-specific projections and a resumable
-  cursor. Let callers move from keys to abstracts, material availability,
-  provenance and eventually passages. Always expose omissions and truncation.
-- Give agents a short task guide generated from live capabilities, with
-  examples for literature review, import and citation checks. Distribute
-  reusable skills alongside the CLI. Compare discovery calls and response
-  bytes against the existing agent tasks, including the cost of retries.
-
-#### Engine service layer
-
-Share one in-process service over `Library` and `Bibliography` across clients.
-
-- **Sessions.** Open a library once and keep it parsed. A cached file is reused
-  until its fingerprint changes; a change made outside the session is detected
-  (`externally_changed`) and reloaded, never silently overwritten. Writes keep
-  today's lifecycle — stage, preview, diff, then commit guarded by the source
-  digest — with the same errors, codes and provenance as the CLI.
-- **Incremental results.** Report entries added, removed, modified or re-keyed
-  and metadata changes. Invalidate affected lint, group, citation and material
-  results, including dependent entries. Recompute globally when a change to
-  shared settings or macros requires it.
-- **Adapters.** Use stdio for MCP and later JSON-RPC for VS Code, re-reading
-  externally edited buffers. Guard the future GUI's local HTTP/WebSocket
-  write interface with a per-launch token.
-- **No hidden behaviour.** A session performs no network I/O beyond what the
-  equivalent CLI call would, keeps ordering deterministic, and never writes
-  without an explicit commit.
-
-**Acceptance.** In 100 reads of unchanged files, parse each member once. Compare
-direct, indexed and session results, errors and provenance. Change a file
-externally and verify cursor invalidation, stale-preview refusal and parity
-with full recomputation. Report latency against the budgets above and document
-any missed target and the measured cause.
-
-#### MCP and editor integration
-
-- Derive a query-only MCP companion from the engine schema. Test bounded
-  results, errors and provenance against the CLI. Add passage and evidence
-  reads as v0.13–v0.15 land. Keep the VS Code editor project-scoped.
-- Introduce thin launchers `pynakes mcp` and `pynakes gui` for MCP and the
-  future Library client respectively. Discover separately packaged companions
-  at invocation via `pynakes.companions` entry points. Run in the engine's
-  interpreter and enforce the declared compatibility range.
-- Show launcher help separately and treat transport, port and input paths as
-  run mechanics. Report installation and compatibility in `capabilities`.
-  Before handoff, use `_safe` for missing or incompatible companions with clear
-  install guidance. Document the switch to the companion's protocol on startup.
-- Keep launchers registered even when companions are absent. Test absent,
-  incompatible and working integrations. Companion publication stays independent
-  of engine releases.
 
 ### v0.12 — Repository acquisition at scale
 
@@ -452,7 +378,82 @@ through supported access. Google Books and Library of Congress remain excluded.
 Record access, credential requirements, mappings and test results per provider.
 Defer inaccessible adapters explicitly and keep them out of advertised coverage.
 
-### v0.13 — Scientific retrieval from TeX and PDF
+### v0.13 — Fast Library sessions and agent access
+
+**Workflow.** Open a Library once, locate relevant papers and inspect a
+selection within a response budget. Compare repeated reads against the
+[direct read benchmarks](evals/scale/README.md) with the same fixtures.
+
+#### Discovery and indexing
+
+- Extend bounded Library search and cross-file identity reports, preserving
+  occurrence provenance, exact versus probable matches and partial-read errors.
+  Zotero collections remain overlapping memberships; native routing remains
+  single-owner placement. Define common query semantics before pushing filters
+  into either backend.
+- Lift bibliography analysis into Library rollups. Count identified works rather
+  than duplicate occurrences; retain all source locations and reconcile counts.
+- Extend exact key lookup to identifiers. Return all matching occurrences in
+  source order. Keep ranked pages consistent with direct search, including
+  stable ties, total counts and duplicate diagnostics.
+- Benchmark a rebuildable `Catalogue` for repeated searches across member files.
+  Compare SQLite with FTS5 against direct reads for query parity, build time,
+  storage cost and incremental refresh. Start with metadata. Track source
+  fingerprints and schema versions, invalidate changed members and recover from
+  deletion, rename or corruption. Keep direct reads available independently.
+- Extend [bounded reads](docs/guides/llm-integration.md#bounded-reads) with a
+  total response budget, compact task-specific projections and a resumable
+  cursor. Let callers move from keys to abstracts, material availability,
+  provenance and eventually passages. Always expose omissions and truncation.
+- Give agents a short task guide generated from live capabilities, with
+  examples for literature review, import and citation checks. Distribute
+  reusable skills alongside the CLI. Compare discovery calls and response
+  bytes against the existing agent tasks, including the cost of retries.
+
+#### Engine service layer
+
+Share one in-process service over `Library` and `Bibliography` across clients.
+
+- **Sessions.** Open a library once and keep it parsed. A cached file is reused
+  until its fingerprint changes; a change made outside the session is detected
+  (`externally_changed`) and reloaded, never silently overwritten. Writes keep
+  today's lifecycle — stage, preview, diff, then commit guarded by the source
+  digest — with the same errors, codes and provenance as the CLI.
+- **Incremental results.** Report entries added, removed, modified or re-keyed
+  and metadata changes. Invalidate affected lint, group, citation and material
+  results, including dependent entries. Recompute globally when a change to
+  shared settings or macros requires it.
+- **Adapters.** Use stdio for MCP and later JSON-RPC for VS Code, re-reading
+  externally edited buffers. Guard the future GUI's local HTTP/WebSocket
+  write interface with a per-launch token.
+- **No hidden behaviour.** A session performs no network I/O beyond what the
+  equivalent CLI call would, keeps ordering deterministic, and never writes
+  without an explicit commit.
+
+**Acceptance.** In 100 reads of unchanged files, parse each member once. Compare
+direct, indexed and session results, errors and provenance. Change a file
+externally and verify cursor invalidation, stale-preview refusal and parity
+with full recomputation. Report latency against the budgets above and document
+any missed target and the measured cause.
+
+#### MCP and editor integration
+
+- Derive a query-only MCP companion from the engine schema. Test bounded
+  results, errors and provenance against the CLI. Add passage and evidence
+  reads as v0.14–v0.16 land. Keep the VS Code editor project-scoped.
+- Introduce thin launchers `pynakes mcp` and `pynakes gui` for MCP and the
+  future Library client respectively. Discover separately packaged companions
+  at invocation via `pynakes.companions` entry points. Run in the engine's
+  interpreter and enforce the declared compatibility range.
+- Show launcher help separately and treat transport, port and input paths as
+  run mechanics. Report installation and compatibility in `capabilities`.
+  Before handoff, use `_safe` for missing or incompatible companions with clear
+  install guidance. Document the switch to the companion's protocol on startup.
+- Keep launchers registered even when companions are absent. Test absent,
+  incompatible and working integrations. Companion publication stays independent
+  of engine releases.
+
+### v0.14 — Scientific retrieval from TeX and PDF
 
 **Workflow.** Find an equation by label, read the surrounding assumptions and
 compare them across selected papers without loading entire documents.
@@ -478,7 +479,7 @@ in the original source. Compare direct and indexed hits, including staleness
 after replacing a source. Rebuild the index without losing authored data.
 Measure first extraction, warm search and one-document refresh independently.
 
-### v0.14 — Citation context, discovery and integrity
+### v0.15 — Citation context, discovery and integrity
 
 **Workflow.** For a cited result, show where the draft uses it, what the source
 itself cites and which related works are missing from the reading list.
@@ -503,7 +504,7 @@ Exercise a wrong DOI, an unresolved citation, a corrected paper and a provider
 outage. Distinguish no matching record from confirmed withdrawal. Never add a
 reference or replace a citation based on ranking alone.
 
-### v0.15 — Evidence, comparison tables and manuscript review
+### v0.16 — Evidence, comparison tables and manuscript review
 
 **Workflow.** Compare assumptions across papers, save the evidence behind each
 table cell and review how the draft uses those results.
@@ -531,7 +532,7 @@ rename. Change one manuscript claim, then replace one source. Identify affected
 reviews in each case, preserve unrelated decisions and never report a model
 judgment as a verified scientific fact.
 
-### v0.16 — Reproducible reviews, resumable plans and receipts
+### v0.17 — Reproducible reviews, resumable plans and receipts
 
 **Workflow.** Resume a literature review on another machine and explain what
 changed since the previous run.
@@ -566,7 +567,7 @@ Test interruption before and after writes and downloads. Resume without
 duplicating verified work or applying stale plans. Receipts explain completed
 and pending steps, and the lockfile identifies which evidence changed.
 
-### v0.17 — Project assembly and synchronization of linked bibliographies
+### v0.18 — Project assembly and synchronization of linked bibliographies
 
 **Workflow.** Seed a project from existing collections and maintain an
 explicitly declared relationship to its master bibliography.
@@ -614,7 +615,7 @@ material copying until its recovery guarantees are tested. The merge driver
 never produces an unparseable file or drops an entry either side kept, and
 `git merge` reports every conflict it leaves.
 
-### v0.18 — Curation decisions and bibliographic consistency
+### v0.19 — Curation decisions and bibliographic consistency
 
 **Workflow.** Resolve duplicate and metadata problems once, record deliberate
 exceptions, and have later maintenance respect those decisions.
@@ -630,7 +631,7 @@ exceptions, and have later maintenance respect those decisions.
 - Add field-level merge choices and provenance using existing identity evidence.
   Validate choices against source fingerprints; preserve materials and
   references and keep unresolved conflicts blocking. Extend this contract to
-  annotations using the v0.15 evidence format.
+  annotations using the v0.16 evidence format.
 - Add `distinct-from`, `keep-key`, `no-fetch` and enrichment opt-outs to the
   directive grammar. Expose reasons, specify affected commands and explicit
   overrides, and handle renamed or missing targets.
@@ -664,7 +665,7 @@ existing deprecation promise throughout.
   migration rules for annotations, lockfiles, plans and receipts, and the
   limits of recovery across network and filesystem operations.
 - Review the outstanding editor interoperability issues before pinning affected
-  engine behavior. Complete both end-to-end cases and the v0.11–v0.18 acceptance
+  engine behavior. Complete both end-to-end cases and the v0.12–v0.19 acceptance
   checks. Record performance results and deferred provider decisions. Bimas and
   MCP publication remain independent.
 
@@ -706,7 +707,7 @@ These are independent extensions. Schedule each after its design is accepted.
   bibliography edit and must never be implied by another command.
 - **Further material formats** — EPUB metadata extraction alongside PDF, as
   open-access monographs become common. Lower priority than PDF by usage, and
-  it shares the v0.13 extraction pipeline rather than duplicating it.
+  it shares the v0.14 extraction pipeline rather than duplicating it.
 - **Optional semantic retrieval** — RAG/embeddings and richer agent memory
   built on the source-linked extraction and annotation contracts above. Keep
   model-specific dependencies optional, results attributable, and semantic

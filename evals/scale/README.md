@@ -5,6 +5,65 @@ with an editable installation. Run one benchmark at a time on the same machine
 and power profile. Let other CPU-intensive tasks finish first. The runner uses
 invented bibliographies in a temporary directory and makes no network requests.
 
+## v0.11 results
+
+All times below are **median / p95 in milliseconds** on Linux, CPython
+3.13.18, i7-13700H, 16 GB, CPU 6, with `PYTHONHASHSEED=0`. These small
+samples make the nearest-rank p95 the slowest run. Each comparison uses
+the same generated input on both revisions.
+
+### Parsing and ranked search
+
+Compare [d9eeffd](search-d9eeffd.json) with [6d0921d](reads-6d0921d.json)
+on 10,000 mixed entries. Use one warmup and seven samples. Select
+`--only parse --only search --only search-key` to repeat these rows.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Parse | 1247.290 / 1259.546 | 258.680 / 271.008 |
+| First 20 title hits with total | 51.309 / 65.671 | 13.503 / 13.709 |
+| Ranked key search | 5.534 / 5.705 | 2.746 / 2.926 |
+
+The Python parser met the 300 ms median goal. Ranked search still scans
+the open Library to count all matches. Keeping just the requested candidates
+reduced peak additional Python allocations for the title query from 6.28 MB
+to about 0.01 MB. The 100,000-entry warm index target remains untested.
+
+### Open bibliography batches
+
+Compare [141450e](batch-141450e.json) with [6d0921d](batch-6d0921d.json). Use
+the script from `6d0921d` with two warmups and 15 samples. Select
+`--only batch-summary --only batch-fields --only lookup` and pass both `10000`
+and `100000`. The table uses the larger fixture. The repeated batches reuse the
+key positions built on open. Peak additional allocations for field projection
+fell from 5.77 MB to 6.8 kB.
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Summarize 20 keys | 11.156 / 11.621 | 0.072 / 0.074 |
+| Project title and abstract for 20 keys | 11.256 / 11.916 | 0.064 / 0.070 |
+| Look up a single key | 0.002 / 0.004 | 0.002 / 0.003 |
+
+### Fresh CLI reads
+
+[Paired samples](dispatch-141450e.json) compare `127f684` with `141450e`.
+Write `library(1)` from the benchmark to `FILE`, run each command with
+`python -m pynakes` on both revisions and check that stdout matches. Alternate
+which revision runs first for one warmup pair and 11 timed pairs.
+
+| Arguments | Before | After |
+| --- | ---: | ---: |
+| `--version` | 213.0 / 223.7 | 45.7 / 47.4 |
+| `ref show FILE Key000000 --json` | 255.2 / 262.0 | 199.0 / 207.0 |
+| `search FILE Models --json` | 255.3 / 258.6 | 197.8 / 200.7 |
+
+Only the version shortcut finished under 100 ms. These timings include
+file access where applicable, output and interpreter shutdown. A separate
+`-X importtime` trace of `ref show` spent 128 ms importing the shared CLI
+root, including Typer and engine imports. Real dispatch still needs work.
+On the 10,000-entry fixture a fresh CLI took 467 ms for one key and 468 ms
+for 20. Batch keys in one call to share startup and parsing costs.
+
 ## Repeat the v0.11 baseline
 
 From the repository root, set the machine label to describe your hardware.
@@ -39,6 +98,9 @@ in place of `--suite reads --repeat 5`.
   and `cli-batch` run `ref show --key` for the last key and the last 20 keys
   respectively, projecting title and abstract. All three include output
   capture. The operating system's file cache can stay warm.
+- `batch-summary` and `batch-fields` validate the last 20 keys and build
+  summary or title-and-abstract records on an open `Bibliography`. These
+  exclude opening the file, argument parsing, JSON and output.
 - `parse` uses the generated string. `open` loads a new Library from disk.
   The remaining reads use an already open Library.
 - `lookup` retrieves the last key directly. `search-key` uses the ranked
@@ -95,9 +157,9 @@ dependencies, Linux on CPU 6 of the i7-13700H and `PYTHONHASHSEED=0`.
 | `-m pynakes ref show FILE Example --json` | 470.1 / 512.5 | 336.9 / 405.7 |
 
 The file contained one line, `@article{Example, title={Example}, year={1900}}`.
-The startup proxy still exceeds the 100 ms goal. A separate
+At that revision the startup proxy exceeded the 100 ms goal. A separate
 `python -X importtime -m pynakes --version` trace showed that CLI assembly
-still loads the engine through the capabilities catalogue and other commands.
+loaded the engine through the capabilities catalogue and other commands.
 
 ## Native backend reads
 
