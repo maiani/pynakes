@@ -271,3 +271,30 @@ def test_empty_query_without_a_predicate_is_rejected() -> None:
 
     with pytest.raises(ValueError, match="query or a where predicate"):
         search_entries(lib, "")
+
+
+@pytest.mark.parametrize("rank", [True, False])
+@pytest.mark.parametrize("fuzzy", [True, False])
+@pytest.mark.parametrize(
+    "query",
+    ["widgets", "key:Alpha OR title:manual type:book OR author:Avery", "title:widgetz OR example"],
+)
+def test_search_windows_match_unbounded_results(rank, fuzzy, query):
+    from pynakes.search import _search_page
+
+    lib = parse_bib(_LIB * 3)
+    expected = search_entries(lib, query, rank=rank, fuzzy=fuzzy)
+    for offset in (0, 1, len(expected), len(expected) + 1):
+        for limit in (0, 1, 3, None):
+            hits, total = _search_page(
+                [lib], query, rank=rank, fuzzy=fuzzy, offset=offset, limit=limit
+            )
+            assert total == len(expected)
+            assert [hit for _, _, hit in hits] == expected[offset:][:limit]
+
+
+def test_bounded_case_sensitive_and_folded_matches():
+    lib = parse_bib("@book{A, title={Straße}}\n@book{B, title={STRASSE}}")
+    assert search_entries(lib, "STRASSE", limit=1) == search_entries(lib, "STRASSE")[:1]
+    result = search_entries(lib, "STRASSE", fields=["Title"], case_sensitive=True, limit=1)
+    assert [r.key for r in result] == ["B"]

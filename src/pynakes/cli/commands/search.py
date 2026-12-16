@@ -3,7 +3,13 @@
 import typer
 
 from pynakes import search as search_ops
-from pynakes.bounded import parse_field_selection, project_fields, request_digest
+from pynakes.bounded import (
+    _page_info,
+    decode_cursor,
+    parse_field_selection,
+    project_fields,
+    request_digest,
+)
 from pynakes.cli._common import (
     InvalidInputError,
     _emit_json,
@@ -20,10 +26,10 @@ from pynakes.cli._common import (
 from pynakes.cli.commands._bounded import (
     bounds_payload,
     check_bounds,
+    cursor_errors,
     cursor_option,
     limit_option,
     max_chars_option,
-    page_of,
     parse_select,
     select_option,
 )
@@ -128,34 +134,32 @@ def search(
     lib = coll.lib
     where_filter = bind_where_filter(coll, where, keys=key, warnings=warnings)
     ranked = not no_rank and bool(query.strip())
-    results = search_ops.search_entries(
-        lib,
+    request = request_digest(
+        command="search",
+        query=query,
+        where=where,
+        keys=parse_key_selector(key),
+        in_fields=list(scope or []),
+        case_sensitive=case_sensitive,
+        fuzzy=fuzzy,
+        ranked=ranked,
+    )
+    snapshot = _source_sha256(coll)
+    with cursor_errors(snapshot, json_output=json_output, action="search"):
+        offset = decode_cursor(cursor, snapshot=snapshot, request=request) if cursor else 0
+    hits, total = search_ops._search_page(
+        [lib],
         query,
         search_in=scope,
-        extra_fields=("abstract",) if abstract else None,
         where=where_filter,
         case_sensitive=case_sensitive,
         fuzzy=fuzzy,
         rank=ranked,
-    )
-    results, page = page_of(
-        coll,
-        results,
+        offset=offset,
         limit=limit,
-        cursor=cursor,
-        request=request_digest(
-            command="search",
-            query=query,
-            where=where,
-            keys=parse_key_selector(key),
-            in_fields=list(scope or []),
-            case_sensitive=case_sensitive,
-            fuzzy=fuzzy,
-            ranked=ranked,
-        ),
-        json_output=json_output,
-        action="search",
     )
+    results = [result for _, _, result in hits]
+    page = _page_info(total, offset=offset, limit=limit, snapshot=snapshot, request=request)
 
     if json_output:
         _emit_json(

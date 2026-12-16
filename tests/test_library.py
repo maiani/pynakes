@@ -416,3 +416,26 @@ def test_zero_limit_search_never_emits_a_result(rank):
 
     bib = parse_bib("@book{Newton, title={Principia}}")
     assert search_entries(bib, "Principia", limit=0, rank=rank) == []
+
+
+def test_ranked_page_only_projects_winners_across_members(tmp_path, monkeypatch):
+    from pynakes import search
+
+    first = _bib(tmp_path / "a.bib", "@book{D, abstract={wave}}\n@book{D, title={wave}}\n")
+    second = _bib(tmp_path / "b.bib", "@book{D, title={wave}}\n@book{Wave, note={wave}}\n")
+    library = Library.from_files([first, second])
+    full = library.search("wave")
+    projected = []
+    output_fields = search._output_fields
+
+    def record(entry, *args):
+        projected.append(entry.key)
+        return output_fields(entry, *args)
+
+    monkeypatch.setattr(search, "_output_fields", record)
+    assert library.search("wave", limit=0).total == 4
+    assert projected == []
+    page = library.search("wave", limit=2)
+    assert page.total == 4 and page.results == full.results[:2]
+    assert projected == ["Wave", "D"]
+    assert page.results[1].entry_index == 1

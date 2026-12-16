@@ -300,15 +300,21 @@ def paginate(
     if limit is not None and limit < 0:
         raise ValueError("A page limit must not be negative")
     offset = decode_cursor(cursor, snapshot=snapshot, request=request) if cursor else 0
-    end = len(items) if limit is None else min(len(items), offset + limit)
-    page = list(items[offset:end]) if offset < len(items) else []
+    page = _page_info(len(items), offset=offset, limit=limit, snapshot=snapshot, request=request)
+    return list(items[offset : offset + page.returned]), page
+
+
+def _page_info(
+    total: int,
+    *,
+    offset: int,
+    limit: int | None,
+    snapshot: str | None,
+    request: str,
+) -> Page:
+    """Describe a page from its exact count, including reads that only retain that page."""
+    end = total if limit is None else min(total, offset + limit)
     next_cursor = (
-        encode_cursor(snapshot=snapshot, request=request, offset=end) if end < len(items) else None
+        encode_cursor(snapshot=snapshot, request=request, offset=end) if end < total else None
     )
-    return page, Page(
-        offset=offset,
-        limit=limit,
-        returned=len(page),
-        total=len(items),
-        next_cursor=next_cursor,
-    )
+    return Page(offset, limit, max(0, end - offset), total, next_cursor)

@@ -27,7 +27,7 @@ from pynakes.library._add import LibraryAddition, LibraryRoutingError
 from pynakes.library._members import LibraryIssue, _read_manifest, _resolve_files, _resolve_members
 from pynakes.library._routing import LibraryRouting, RoutingDecision, RoutingRule
 from pynakes.model import BibEntry, BibFile
-from pynakes.search import SearchResult, _result_rank, _search_indexed
+from pynakes.search import SearchResult, _search_page
 
 __all__ = [
     "Library",
@@ -419,22 +419,15 @@ class Library:
         Results rank globally by strongest matched field, then score, with
         member/entry order breaking ties. ``limit`` applies across members;
         ``total`` counts every match before limiting (including duplicates).
-        This direct scan has no persistent index or bounded-memory promise.
+        This direct scan retains only the best hits when a limit is supplied.
         """
-        fields = tuple(search_in) if search_in is not None else None
-        # Validate even an empty or wholly unreadable Library.
-        _search_indexed(BibFile(), query, search_in=fields, limit=limit)
-        hits = [
-            self._hit(member, index, result)
-            for member in self._loaded
-            for index, result in _search_indexed(
-                member.bib,
-                query,
-                search_in=fields,
-                case_sensitive=case_sensitive,
-                fuzzy=fuzzy,
-                rank=False,
-            )
-        ]
-        hits.sort(key=lambda hit: _result_rank(hit.entry))
-        return self._report(hits[:limit], len(hits))
+        page, total = _search_page(
+            (member.bib for member in self._loaded),
+            query,
+            search_in=search_in,
+            case_sensitive=case_sensitive,
+            fuzzy=fuzzy,
+            limit=limit,
+        )
+        hits = [self._hit(self._loaded[m], index, result) for m, index, result in page]
+        return self._report(hits, total)

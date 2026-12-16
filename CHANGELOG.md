@@ -28,6 +28,9 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- Bounded searches retain the best matches across members and build output
+  fields only for the requested page. Totals still count duplicate occurrences
+  and equal scores keep source order.
 - `Library.lookup` uses each member's citation-key index and copies fields
   only for the requested hits. Counts include all matching occurrences,
   even across files and when the result limit is zero.

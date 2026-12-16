@@ -11,8 +11,9 @@ is a separate concern handled by the shared ``--where`` grammar in
 
 from __future__ import annotations
 
+import heapq
 import shlex
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 from pynakes._text_utils import find_field_name
@@ -89,7 +90,7 @@ class SearchResult:
         }
 
 
-#: Relevance tiers for :func:`_result_rank`, strongest first. A result's rank
+#: Relevance tiers for ranked searches, strongest first. A result's rank
 #: is the best (lowest) tier among its ``matched_fields``; fields not listed
 #: fall in the middle tier, below ``author`` and above the weak free-text
 #: fields ``groups``/``abstract``.
@@ -105,14 +106,6 @@ def _field_tier(field: str) -> int:
     if field in _WEAK_FIELDS:
         return _WEAK_TIER
     return _DEFAULT_TIER
-
-
-def _result_rank(result: SearchResult) -> tuple[int, float]:
-    """Rank by strongest matching field, then score; callers preserve ties."""
-    return (
-        min((_field_tier(field) for field in result.matched_fields), default=_DEFAULT_TIER),
-        -result.score,
-    )
 
 
 #: One AND-ed part of a query: the entry matches it when any alternative matches.
@@ -216,25 +209,28 @@ def search_entries(
     instead (also lets ``limit`` short-circuit the scan once enough matches are
     found).
     """
-    return [
-        result
-        for _, result in _search_indexed(
-            lib,
-            query,
-            fields=fields,
-            search_in=search_in,
-            extra_fields=extra_fields,
-            where=where,
-            case_sensitive=case_sensitive,
-            fuzzy=fuzzy,
-            limit=limit,
-            rank=rank,
-        )
-    ]
+    hits, _ = _search_page(
+        [lib],
+        query,
+        fields=fields,
+        search_in=search_in,
+        extra_fields=extra_fields,
+        where=where,
+        case_sensitive=case_sensitive,
+        fuzzy=fuzzy,
+        limit=limit,
+        rank=rank,
+        count_all=False,
+    )
+    return [result for _, _, result in hits]
 
 
-def _search_indexed(
-    lib: BibFile,
+type _Match = tuple[list[str], tuple[FieldMatch, ...], float]
+type _Candidate = tuple[tuple[int, float], int, int, BibEntry, _Match | None]
+
+
+def _search_page(
+    libraries: Iterable[BibFile],
     query: str,
     *,
     fields: Iterable[str] | None = None,
@@ -245,8 +241,14 @@ def _search_indexed(
     fuzzy: bool = False,
     limit: int | None = None,
     rank: bool = True,
-) -> list[tuple[int, SearchResult]]:
-    """Search while retaining occurrence indices, including duplicate keys."""
+    offset: int = 0,
+    count_all: bool = True,
+) -> tuple[list[tuple[int, int, SearchResult]], int]:
+    """Return member and entry positions with each result, plus the match count.
+
+    Library and CLI reads need the exact match count even for an empty page.
+    Plain search_entries can stop early for unranked requests.
+    """
     if limit is not None and limit < 0:
         raise ValueError("Search limit must be non-negative")
 
@@ -264,44 +266,98 @@ def _search_indexed(
     field_filter = {name.lower() for name in fields} if fields is not None else None
     match_filter = {name.lower() for name in search_in} if search_in is not None else field_filter
     always = {name.lower() for name in extra_fields or ()}
-    results: list[tuple[int, SearchResult]] = []
-    if limit == 0:
-        return results
+    if limit == 0 and not count_all:
+        return [], 0
+    total = 0
+    # Substring hits all score 1. For a bounded page, defer explanations
+    # and copying field dictionaries until we know which occurrences won.
+    exact = limit is not None and not fuzzy and bool(clauses)
+    needles = (
+        [
+            [
+                (term.field, term.value if case_sensitive else term.value.casefold())
+                for term in clause
+            ]
+            for clause in clauses
+        ]
+        if exact
+        else []
+    )
 
-    for index, entry in enumerate(lib.entries.values()):
-        if where is not None and not where(entry):
-            continue
+    def candidates() -> Iterator[_Candidate]:
+        nonlocal total
+        for member, lib in enumerate(libraries):
+            for index, entry in enumerate(lib.entries.values()):
+                if where is not None and not where(entry):
+                    continue
+                match = None
+                if exact:
+                    tier = _exact_tier(entry, needles, match_filter, case_sensitive)
+                    if tier is None:
+                        continue
+                    score = 1.0
+                elif clauses:
+                    match = _match_entry(entry, clauses, match_filter, case_sensitive, fuzzy)
+                    if match is None:
+                        continue
+                    tier = min(map(_field_tier, match[0]))
+                    score = match[2]
+                else:
+                    tier, score = _DEFAULT_TIER, 0.0
+                    match = ([], (), score)
+                total += 1
+                yield (tier, -score), member, index, entry, match
+                if not count_all and not rank and total == limit:
+                    return
 
-        if clauses:
+    if not rank or limit == 0:
+        selected = [
+            item
+            for i, item in enumerate(candidates())
+            if i >= offset and (limit is None or i < offset + limit)
+        ]
+    elif limit is None:
+        selected = sorted(candidates(), key=lambda item: item[0])[offset:]
+    else:
+        # nsmallest is stable, including ties crossing member boundaries.
+        selected = heapq.nsmallest(offset + limit, candidates(), key=lambda item: item[0])[offset:]
+
+    results = []
+    for _, member, index, entry, match in selected:
+        if match is None:
             match = _match_entry(entry, clauses, match_filter, case_sensitive, fuzzy)
-            if match is None:
-                continue
-            matched_fields, matches, score = match
-        else:
-            # Selected by predicate: nothing was matched, so nothing is explained.
-            matched_fields, matches, score = [], (), 0.0
-        results.append(
-            (
-                index,
-                SearchResult(
-                    key=entry.key,
-                    type=entry.type,
-                    matched_fields=matched_fields,
-                    fields=_output_fields(entry, field_filter, always),
-                    matches=matches,
-                    score=score,
-                ),
-            )
+            assert match is not None
+        matched_fields, matches, score = match
+        result = SearchResult(
+            entry.key,
+            entry.type,
+            matched_fields,
+            _output_fields(entry, field_filter, always),
+            matches,
+            score,
         )
-        if limit is not None and not rank and len(results) >= limit:
-            break
+        results.append((member, index, result))
+    return results, total
 
-    if rank:
-        results.sort(key=lambda item: _result_rank(item[1]))
-        if limit is not None:
-            results = results[:limit]
 
-    return results
+def _exact_tier(
+    entry: BibEntry,
+    needles: list[list[tuple[str | None, str]]],
+    field_filter: set[str] | None,
+    case_sensitive: bool,
+) -> int | None:
+    """Find the strongest field across all clauses, requiring a hit in each."""
+    best = _WEAK_TIER
+    for clause in needles:
+        found = False
+        for field, needle in clause:
+            for name, value in _candidate_values(entry, field, field_filter):
+                if needle in (value if case_sensitive else value.casefold()):
+                    best = min(best, _field_tier(name))
+                    found = True
+        if not found:
+            return None
+    return best
 
 
 def _output_fields(

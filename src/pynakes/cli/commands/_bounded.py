@@ -6,7 +6,8 @@ to page one can page the other. This module owns those options, the cursor
 error handling, and the envelope keys they share.
 """
 
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from typing import Any
 
 import typer
@@ -107,8 +108,17 @@ def page_of(
 ) -> tuple[list, Page]:
     """Paginate ``items`` against this snapshot, rendering cursor failures."""
     snapshot = _source_sha256(coll)
-    try:
+    with cursor_errors(snapshot, json_output=json_output, action=action):
         return paginate(items, limit=limit, cursor=cursor, snapshot=snapshot, request=request)
+
+
+@contextmanager
+def cursor_errors(
+    snapshot: str | None, *, json_output: bool, action: str
+) -> Generator[None, None, None]:
+    """Render the same cursor failures for materialized and bounded selections."""
+    try:
+        yield
     except CursorError as exc:
         raise InvalidInputError(f"--cursor: {exc}") from None
     except StaleCursorError as exc:
