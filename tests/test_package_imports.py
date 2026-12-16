@@ -172,3 +172,74 @@ def test_version_lookup_is_shared_and_lazy(monkeypatch):
         assert _version.package_version() == "0.0.0+unknown"
     finally:
         _version.package_version.cache_clear()
+
+
+@pytest.mark.parametrize("flag", ["--version", "-V"])
+def test_console_version_skips_command_imports(flag):
+    _run_python(
+        """
+import contextlib, io, sys
+import pynakes
+from pynakes.cli import main
+output = io.StringIO()
+with contextlib.redirect_stdout(output):
+    main()
+assert output.getvalue().strip() == pynakes.__version__
+assert "pynakes.cli._app" not in sys.modules
+assert "pynakes.engine" not in sys.modules
+""",
+        flag,
+    )
+
+
+@pytest.mark.parametrize("command", [("ref", "show"), ("search",)])
+def test_direct_read_dispatch_skips_unrelated_commands(command, tmp_path):
+    bib = tmp_path / "example.bib"
+    bib.write_text("@misc{Example, title={Example}}\n", encoding="utf-8")
+    _run_python(
+        """
+import sys
+from pynakes.cli import main
+try:
+    main()
+except SystemExit as exc:
+    assert exc.code == 0
+assert "pynakes.cli._app" not in sys.modules
+assert "pynakes.cli.commands.fetch" not in sys.modules
+assert "pynakes.fetch" not in sys.modules
+assert "pynakes.capabilities" not in sys.modules
+""",
+        *command,
+        "--file",
+        str(bib),
+        "Example",
+        "--json",
+    )
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["ref", "show", "Example", "--json", "--pretty"],
+        ["ref", "show", "--key", "Example,Missing", "--json"],
+        ["ref", "show", "--key", "Repeated", "--json"],
+        ["search", "title:Example", "--json", "--limit", "1"],
+        ["search", "Example", "--json", "--unknown"],
+    ],
+)
+def test_direct_and_complete_read_apps_agree(args, tmp_path):
+    from typer.testing import CliRunner
+
+    from pynakes.cli import app
+    from pynakes.cli._root import read_app
+
+    bib = tmp_path / "example.bib"
+    bib.write_text(
+        "@misc{Example, title={Example}}\n@misc{Repeated,}\n@misc{Repeated,}", encoding="utf-8"
+    )
+    command = [*args, "-f", str(bib)]
+    runner = CliRunner()
+    full = runner.invoke(app, command)
+    direct = runner.invoke(read_app(reference=args[0] == "ref"), command)
+    assert full.output and full.exit_code in (0, 1, 2)
+    assert (direct.exit_code, direct.output) == (full.exit_code, full.output)

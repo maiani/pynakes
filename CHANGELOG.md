@@ -28,6 +28,9 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- The CLI prints the installed version without loading the engine. Direct
+  `ref show` and `search` reads load only the requested command and defer
+  material download code. Help and completion still use the full command tree.
 - The Python parser skips ordinary text between delimiters and reuses field
   boundaries. Nested values, original expressions and comments retain their
   source spelling.

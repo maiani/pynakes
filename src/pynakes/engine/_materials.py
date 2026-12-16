@@ -12,15 +12,14 @@ from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from pynakes.engine._fetch import build_fetch_queue, run_fetch_loop
 from pynakes.engine._helpers import metadata_fetch_policy
-from pynakes.fetch.progress import WOULD_FETCH, FetchProgress
 from pynakes.filestore import FILES_DIR_KEY
 from pynakes.metadata import FetchPolicy, library_dialect, metadata_bool, metadata_value
 
 if TYPE_CHECKING:
     from pynakes import metadata as metadata_ops
     from pynakes.fetch._discovery import ArxivDiscovery
+    from pynakes.fetch.progress import FetchProgress
     from pynakes.filestore import FileStore
     from pynakes.model import BibEntry, BibFile
     from pynakes.providers.repositories.arxiv import ArxivRecord
@@ -29,6 +28,8 @@ if TYPE_CHECKING:
 def _anything_landed(fetched: list[dict], skipped: list[dict], dry_run: bool) -> bool:
     """Whether a fetch wrote a material, or — for a dry run — would write one."""
     if dry_run:
+        from pynakes.fetch.progress import WOULD_FETCH
+
         return any(item.get("reason") == WOULD_FETCH for item in skipped)
     return bool(fetched)
 
@@ -152,6 +153,8 @@ class BibliographyMaterials:
             run recorded) and ``complete``. ``discovered`` lists each arXiv-id
             lookup ``discover`` made and its outcome.
         """
+        from pynakes.engine._fetch import build_fetch_queue, run_fetch_loop
+
         if access is None:
             access = (metadata_value(self.lib, "pinax-fetch-access") or "open").strip().lower()
         if discover is None:

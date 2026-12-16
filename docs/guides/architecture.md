@@ -311,10 +311,13 @@ inserted entry; it is not multi-file Library policy.
 
 `cli/` owns the application assembly, shared envelopes/errors, argument
 discovery, completion and command-schema introspection. Callbacks live in
-`cli/commands/`. The `pynakes.cli:app` entry point remains supported; importing
-infrastructure such as `cli._errors` does not construct the app or register
-command callbacks. `capabilities` consumes CLI introspection deliberately;
-domain operation packages never import the CLI.
+`cli/commands/`. The console script and `python -m pynakes` both call
+`pynakes.cli:main`. Direct `ref show` and `search` invocations register only
+that command using the same options, callback and error handling as the full
+application. Help, completion, global options and command introspection use
+the full `pynakes.cli:app` object, which remains available to Python callers.
+Importing infrastructure such as `cli._errors` does not construct the app or
+register command callbacks. Domain operation packages never import the CLI.
 
 `fetch/` owns material acquisition, candidate discovery, request diagnostics,
 archive extraction and progress events. Pinax remains filesystem-only:

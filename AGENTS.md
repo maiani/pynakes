@@ -71,7 +71,7 @@ src/pynakes/
   providers/          explicit network-backed material and metadata providers
   interchange/       CSL-JSON, RIS, MODS, EndNote, and CSV codecs
   cli/                CLI entry point and infrastructure
-    _app.py           Typer application assembly; public entry point remains cli:app
+    _app.py _root.py  full cli:app and shared Typer setup for cli:main
     commands/         command callbacks grouped by concern
     _common.py        shared envelopes, preconditions and modification finishing
     _errors.py        error-code catalogue (status + exit code per code)

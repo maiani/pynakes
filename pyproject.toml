@@ -77,7 +77,7 @@ Issues = "https://github.com/maiani/pynakes/issues"
 Changelog = "https://github.com/maiani/pynakes/blob/main/CHANGELOG.md"
 
 [project.scripts]
-pynakes = "pynakes.cli:app"
+pynakes = "pynakes.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
