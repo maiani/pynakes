@@ -27,7 +27,6 @@ has nothing" from "the read left it out".
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -72,7 +71,6 @@ class EntryReader:
         self.lib = coll.lib
         self.resolved = resolved
         self.warnings: list[dict[str, str]] = []
-        self._key_counts = Counter(entry.key for entry in self.lib.entries.values())
         self._bib_path = Path(coll.path).resolve() if coll.path is not None else None
         self._store: FileStore | None = None
         self._manifest: dict[str, object] | None = None
@@ -105,7 +103,7 @@ class EntryReader:
         truncated: dict[str, dict[str, int]] = {}
 
         record: dict[str, object] = {"key": entry.key, "entry_type": entry.type}
-        if self._key_counts[entry.key] > 1:
+        if len(self.lib.entries._positions(entry.key)) > 1:
             record["duplicate_key"] = True
 
         if select is None:

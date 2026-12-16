@@ -89,3 +89,21 @@ def test_invalid_workload_is_rejected(monkeypatch, args):
     with pytest.raises(SystemExit) as exc:
         bench.main()
     assert exc.value.code == 2
+
+
+def test_batch_reads_project_requested_keys_without_enumerating_the_library(monkeypatch):
+    coll = bench.Bibliography.from_text(bench.library(100))
+    keys = ["Key000099", "Key000000"]
+    assert keys[0] in coll.entries
+
+    def unexpected_scan():
+        pytest.fail("A warm key read should use the existing index")
+
+    monkeypatch.setattr(coll.entries, "values", unexpected_scan)
+    summaries = bench.batch_read(coll, keys, project=False)
+    assert [row["key"] for row in summaries] == keys
+    assert "summary" in summaries[0]
+    projected = bench.batch_read(coll, keys, project=True)
+    assert list(projected[0]["fields"]) == ["title", "abstract"]
+    assert projected[0]["missing_fields"] == ["abstract"]
+    assert projected[1]["missing_fields"] == []

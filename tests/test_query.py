@@ -269,3 +269,12 @@ def test_error_messages_name_the_expression_and_the_reason(expr: str, detail: st
 
     assert repr(expr) in str(excinfo.value)
     assert detail in str(excinfo.value)
+
+
+def test_membership_preserves_order_and_original_spelling_after_matching():
+    selector = parse_query('key in ["Straße", "other", "STRASSE"]')
+    expected = selector.to_dict()
+    assert selector(BibEntry("STRASSE", "book", {}))
+    assert not selector(BibEntry("different", "book", {}))
+    assert selector.to_dict() == expected
+    assert expected["values"] == ["Straße", "other", "STRASSE"]

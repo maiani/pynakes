@@ -166,9 +166,15 @@ def project_fields(
             truncated=truncated,
         )
 
+    wanted = set(select)
+    omitted: list[str] = []
     by_lower: dict[str, str] = {}
     for name in fields:
-        by_lower.setdefault(name.lower(), name)
+        folded = name.lower()
+        if folded in wanted:
+            by_lower.setdefault(folded, name)
+        else:
+            omitted.append(name)
     selected: dict[str, str | None] = {}
     missing: list[str] = []
     for name in select:
@@ -178,8 +184,6 @@ def project_fields(
             missing.append(name)
         else:
             selected[stored] = bounded(stored, fields[stored])
-    wanted = set(select)
-    omitted = [name for name in fields if name.lower() not in wanted]
     return FieldProjection(selected, missing, omitted, truncated)
 
 

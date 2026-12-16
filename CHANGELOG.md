@@ -28,6 +28,8 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- Batch reads reuse the citation-key index for duplicate checks and select
+  fields in one pass. Membership selectors fold their values once per query.
 - The CLI prints the installed version without loading the engine. Direct
   `ref show` and `search` reads load only the requested command and defer
   material download code. Help and completion still use the full command tree.

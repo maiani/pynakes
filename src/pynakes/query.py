@@ -42,6 +42,7 @@ import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 from pynakes._calendar import month_name_to_int
@@ -332,13 +333,17 @@ class InSet(Node):
     values: tuple[str, ...]
     negate: bool = False
 
+    @cached_property
+    def _folded_values(self) -> frozenset[str]:
+        # Keep the original tuple for reporting and fold once per selector.
+        return frozenset(value.casefold() for value in self.values)
+
     def matches(self, entry: BibEntry) -> bool:
         """Return whether the field value is (or is not) one of the listed values."""
         value = field_value(entry, self.field)
         if value is None:
             return self.negate
-        folded = value.casefold()
-        present = any(folded == candidate.casefold() for candidate in self.values)
+        present = value.casefold() in self._folded_values
         return present != self.negate
 
     def to_dict(self) -> dict[str, object]:

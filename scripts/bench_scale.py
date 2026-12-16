@@ -32,6 +32,7 @@ import tempfile
 import time
 import tracemalloc
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -39,6 +40,9 @@ from typer.testing import CliRunner
 from pynakes.bibtex_parser import parse_bib
 from pynakes.bibtex_writer import write_bib
 from pynakes.cli import app
+from pynakes.cli.commands._reference import unique_entries
+from pynakes.engine import Bibliography
+from pynakes.entry_reader import EntryReader
 from pynakes.library import Library
 from pynakes.library_backend import BibTeXLibraryBackend
 
@@ -106,6 +110,8 @@ READS = (
     "startup",
     "cli-get",
     "cli-batch",
+    "batch-summary",
+    "batch-fields",
     "parse",
     "open",
     "lookup",
@@ -167,6 +173,14 @@ def cli(*args: str, allowed: tuple[int, ...] = (0,)) -> Callable[[], object]:
 def process(*args: str) -> None:
     """Include interpreter startup, command execution and draining the output."""
     subprocess.run([sys.executable, "-m", "pynakes", *args], stdout=subprocess.PIPE, check=True)
+
+
+def batch_read(coll: Bibliography, keys: list[str], *, project: bool) -> list[dict[str, object]]:
+    """Run ref show's key validation and record construction on an open bibliography."""
+    entries = unique_entries(coll, keys, True, action="ref_show")
+    reader = EntryReader(coll)
+    select = ("title", "abstract") if project else None
+    return [reader.record(entry, select=select) for entry in entries]
 
 
 def held_read(label: str, lib: Library, key: str, term: str) -> Callable[[], object]:
@@ -273,8 +287,15 @@ def bench(
         }
 
         snapshot = None
+        bibliography = None
         for label in operations:
             action = steps.get(label)
+            if label in ("batch-summary", "batch-fields"):
+                if bibliography is None:
+                    bibliography = Bibliography.open(bib)
+                action = partial(
+                    batch_read, bibliography, keys[-20:], project=label == "batch-fields"
+                )
             if action is None:
                 if snapshot is None:
                     snapshot = open_library()

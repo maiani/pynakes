@@ -4,7 +4,7 @@ import re
 
 import typer
 
-from pynakes.cli._common import InvalidInputError, _emit_conflict, _emit_error
+from pynakes.cli._common import InvalidInputError, _emit_conflict, _emit_error, parse_key_selector
 from pynakes.cli.commands._duplicates import DUPLICATE_KEY_OPTIONS, duplicate_candidates
 from pynakes.engine import Bibliography
 from pynakes.fields import check_field_value
@@ -134,12 +134,7 @@ def parse_key_list(values: list[str]) -> list[str]:
     caller pasting a candidate list from two searches gets one summary per
     reference rather than one per mention.
     """
-    keys: list[str] = []
-    for value in values:
-        for key in value.split(","):
-            key = key.strip()
-            if key and key not in keys:
-                keys.append(key)
+    keys = list(dict.fromkeys(parse_key_selector(values)))
     if not keys:
         raise InvalidInputError("--key requires at least one citation key")
     return keys

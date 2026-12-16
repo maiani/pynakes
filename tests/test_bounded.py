@@ -167,3 +167,15 @@ def test_paging_reads_every_item_once_in_order(size: int, limit: int) -> None:
 
     assert seen == items
     assert pages == max(1, -(-size // limit))
+
+
+def test_projection_keeps_first_spelling_and_reports_omissions_in_source_order():
+    fields = {"Other": "a", "Title": "first", "note": "b", "title": "second", "YEAR": "1900"}
+    projection = project_fields(fields, ("year", "title", "absent"))
+    assert list(projection.fields.items()) == [
+        ("YEAR", "1900"),
+        ("Title", "first"),
+        ("absent", None),
+    ]
+    assert projection.missing == ["absent"]
+    assert projection.omitted == ["Other", "note"]
