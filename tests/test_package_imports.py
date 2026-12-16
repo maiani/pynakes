@@ -182,6 +182,34 @@ assert result.exit_code == 0, result.output
     _run_python(code)
 
 
+def test_cli_completion_and_usage_errors_without_standalone_click(tmp_path):
+    bib = tmp_path / "example.bib"
+    bib.write_text("@misc{Euler1748, title={Introductio}}\n", encoding="utf-8")
+    _run_python(
+        """
+import json, sys
+# Documentation tools may have installed Click in the development environment.
+sys.modules["click"] = None
+from typer import main
+from typer.testing import CliRunner
+from pynakes.cli import app
+
+root = main.get_command(app)
+def complete(args, prefix):
+    with root.make_context("pynakes", args, resilient_parsing=True) as ctx:
+        return [item.value for item in root.shell_complete(ctx, prefix)]
+
+assert "search" in complete([], "sea")
+assert "--select" in complete(["ref", "show"], "--sel")
+assert complete(["ref", "show", sys.argv[1]], "Eu") == ["Euler1748"]
+result = CliRunner().invoke(app, ["ref", "show", "--json", "--unknown"])
+assert result.exit_code == 1, result.output
+assert json.loads(result.output)["error"] == "UsageError"
+""",
+        str(bib),
+    )
+
+
 def test_fetch_progress_compatibility_exports():
     from pynakes import fetch_progress
     from pynakes.fetch import progress

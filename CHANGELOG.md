@@ -30,6 +30,8 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- The CLI uses Typer for error handling and shell completion. Installing
+  pynakes no longer requires a separate Click package.
 - Batch reads reuse the citation-key index for duplicate checks and select
   fields in one pass. Membership selectors fold their values once per query.
 - The CLI prints the installed version without loading the engine. Direct

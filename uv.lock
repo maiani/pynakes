@@ -1440,7 +1440,6 @@ wheels = [
 name = "pynakes"
 source = { editable = "." }
 dependencies = [
-    { name = "click" },
     { name = "httpx" },
     { name = "rich" },
     { name = "typer" },
@@ -1472,7 +1471,6 @@ pdf = [
 [package.metadata]
 requires-dist = [
     { name = "build", marker = "extra == 'dev'", specifier = ">=1.2.0" },
-    { name = "click", specifier = ">=8.1.0" },
     { name = "coverage", marker = "extra == 'dev'", specifier = ">=7.10" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100.0" },

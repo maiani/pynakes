@@ -12,12 +12,8 @@ library was omitted and the lone local ``.bib`` is used.
 from __future__ import annotations
 
 from pathlib import Path, PurePath
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from typer._click import core as click
-else:
-    import click
 import typer
 
 from pynakes.cli._common import (
@@ -26,6 +22,13 @@ from pynakes.cli._common import (
     bib_candidates,
     missing_bib_message,
 )
+
+if TYPE_CHECKING:
+    from typer._click import core as click
+    from typer._click.exceptions import UsageError
+else:
+    # Typer handles its own UsageError but exposes only its BadParameter subclass.
+    UsageError = next(cls for cls in typer.BadParameter.__mro__ if cls.__name__ == "UsageError")
 
 #: The name of the library argument on every single-library command.
 LIBRARY_ARGUMENT = "file"
@@ -53,18 +56,6 @@ OTHER_BIBLIOGRAPHY_ARGUMENTS = {"parent", "other"}
 
 #: Commands that create the library they name, so it is never auto-detected.
 NO_AUTODETECT_COMMANDS = {("init",)}
-
-
-#: Typer 0.26+ vendors its own click, and only its exceptions reach the
-#: standalone handler, so a usage error raised here must be typer's class.
-_UsageError = cast(
-    type[click.UsageError],
-    next(cls for cls in typer.BadParameter.__mro__ if cls.__name__ == "UsageError"),
-)
-
-
-def _usage_error(message: str) -> click.UsageError:
-    return _UsageError(message)
 
 
 def command_line(path: tuple[str, ...]) -> str:
@@ -175,8 +166,8 @@ def _synopsis(path: tuple[str, ...], operands: list[click.Parameter]) -> str:
 
 def _misplaced_error(
     path: tuple[str, ...], operands: list[click.Parameter], token: str
-) -> click.UsageError:
-    return _usage_error(
+) -> UsageError:
+    return UsageError(
         f"{token} looks like a bibliography, but `{command_line(path)}` takes the bibliography "
         f"first: {_synopsis(path, operands)} (or name it with --file)"
     )
@@ -201,7 +192,7 @@ def _extract_file_option(tokens: list[str], command: click.Command) -> tuple[lis
                 index += 1
                 values.append(tokens[index])
             else:
-                raise _usage_error(f"Option '{name}' requires an argument.")
+                raise UsageError(f"Option '{name}' requires an argument.")
             index += 1
             continue
         option = options.get(name)
@@ -250,7 +241,7 @@ def place_library(
 
     if arguments[0].nargs == -1:
         if file_values and (len(file_values) > 1 or positional):
-            raise _usage_error("Use either --file or positional bibliography paths")
+            raise UsageError("Use either --file or positional bibliography paths")
         if file_values:
             return [file_values[0], *tokens]
         if positional or "--recursive" in tokens:
@@ -259,7 +250,7 @@ def place_library(
 
     if file_values:
         if len(file_values) > 1:
-            raise _usage_error("The library is named more than once with --file")
+            raise UsageError("The library is named more than once with --file")
         misplaced = _misplaced(path, operands, positional)
         if misplaced is not None:
             raise _misplaced_error(path, operands, positional[misplaced])

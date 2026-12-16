@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NoReturn, ParamSpec, TypeVar
 
-import click
 import typer
 
 from pynakes.bibtex_parser import ParseError
@@ -387,23 +386,6 @@ class InvalidInputError(ValueError):
     """
 
 
-# Click's own errors and aborts are rendered by Click itself. Typer 0.26+ raises
-# them from its vendored click, whose classes are reachable only through public
-# typer classes; on older typer these are the public click classes again.
-_CLICK_ERRORS: tuple[type[BaseException], ...] = tuple(
-    {
-        click.ClickException,
-        click.exceptions.Abort,
-        typer.Abort,
-        *(
-            cls
-            for cls in typer.BadParameter.__mro__
-            if cls.__name__ == "ClickException" and issubclass(cls, BaseException)
-        ),
-    }
-)
-
-
 def _same_file(a: str | Path, b: str | Path) -> bool:
     """Return whether two paths name the same file (or would, once created)."""
     try:
@@ -547,7 +529,7 @@ def _safe(fn: Callable[_P, _R]) -> Callable[_P, _R]:
             _emit_error(json_output, "InvalidInput", f"Could not parse the input: {exc}")
         except re.error as exc:
             _emit_error(json_output, "InvalidInput", f"Invalid regular expression: {exc}")
-        except _CLICK_ERRORS:
+        except (typer.TyperException, typer.Abort):
             raise
         except Exception as exc:
             from pynakes.dedupe import DedupeConflictError

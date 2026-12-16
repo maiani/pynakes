@@ -5,45 +5,24 @@ from __future__ import annotations
 import os
 import sys
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
+
+import typer.core
+from typer.core import CompletionItem, TyperGroup
+
+from pynakes.cli._common import _emit_error, set_pretty_json
+from pynakes.cli._surface import UsageError, place_library
 
 if TYPE_CHECKING:
     from typer._click import core as click
-else:
-    import click
-import typer
-import typer.core
-
-if TYPE_CHECKING:
-    from typer._click.shell_completion import CompletionItem
-else:
-    from click.shell_completion import CompletionItem
-from typer.core import TyperGroup
-
-from pynakes.cli._common import _emit_error, set_pretty_json
-from pynakes.cli._surface import place_library
 
 # Context-meta key recording whether the caller asked for JSON output, so the
 # group can honor the JSON contract when reframing a usage error.
 _JSON_META_KEY = "pynakes_json_output"
 
-# Typer 0.26+ vendors its own click, so the usage errors and parameter sources
-# its parser produces are not the public ``click`` classes. Take typer's usage
-# error from a public typer class rather than importing its private module; on
-# older typer, which uses click itself, this is simply ``click.UsageError``.
-_TYPER_USAGE_ERROR = cast(
-    type[click.UsageError],
-    next(cls for cls in typer.BadParameter.__mro__ if cls.__name__ == "UsageError"),
-)
-_USAGE_ERRORS = (click.UsageError, _TYPER_USAGE_ERROR)
-
 
 def _source_name(ctx: click.Context, param: click.Parameter) -> str | None:
-    """Return where ``param`` got its value, by name (``"COMMANDLINE"``, ...).
-
-    Compared by name because the enum comes from whichever click the running
-    typer uses, which need not be the public ``click`` module.
-    """
+    """Return the name of the source that supplied the parameter value."""
     source = ctx.get_parameter_source(param.name) if param.name else None
     return getattr(source, "name", None)
 
@@ -60,7 +39,7 @@ def _is_shell_completion() -> bool:
 _SELECTOR_ALIASES = {"--key", "--keys", "--citekey", "--citation-key", "--entry"}
 
 
-def _selector_hint(exc: click.UsageError) -> str | None:
+def _selector_hint(exc: UsageError) -> str | None:
     """Return the selector advice for an unknown option, when one applies.
 
     Click's ``NoSuchOption`` says only that the option does not exist. When the
@@ -111,7 +90,7 @@ _REMOVED_OPTIONS: dict[tuple[str, str], str] = {
 }
 
 
-def _removed_option_hint(exc: click.UsageError) -> str | None:
+def _removed_option_hint(exc: UsageError) -> str | None:
     """Return what replaced an option this command no longer has, if it had one."""
     option = getattr(exc, "option_name", None)
     ctx = getattr(exc, "ctx", None)
@@ -121,7 +100,7 @@ def _removed_option_hint(exc: click.UsageError) -> str | None:
     return _REMOVED_OPTIONS.get((path, option))
 
 
-def _annotate_usage_error(exc: click.UsageError) -> None:
+def _annotate_usage_error(exc: UsageError) -> None:
     """Append selector advice to a usage error in place, when any applies.
 
     The message is rewritten on the exception itself so both routes out of this
@@ -147,7 +126,7 @@ def _command_path(ctx: click.Context, name: str) -> tuple[str, ...]:
     return tuple(reversed(names))
 
 
-def _exit_one(exc: click.UsageError) -> None:
+def _exit_one(exc: UsageError) -> None:
     """Report a usage error with exit code 1, the code of every other error."""
     setattr(exc, "exit_code", 1)
 
@@ -357,7 +336,7 @@ class AutoBibGroup(TyperGroup):
                     path = _command_path(ctx, args[0])
                     args[1:] = place_library(path, command, args[1:], json_output)
             return super().parse_args(ctx, args)
-        except _USAGE_ERRORS as exc:
+        except UsageError as exc:
             _annotate_usage_error(exc)
             _exit_one(exc)
             if json_output:
@@ -394,7 +373,7 @@ class AutoBibGroup(TyperGroup):
                 windows_expand_args=windows_expand_args,
                 **extra,
             )
-        except _USAGE_ERRORS as exc:
+        except UsageError as exc:
             _annotate_usage_error(exc)
             _exit_one(exc)
             if json_output:
@@ -407,7 +386,7 @@ class AutoBibGroup(TyperGroup):
         as the test runner)."""
         try:
             return super().invoke(ctx)
-        except _USAGE_ERRORS as exc:
+        except UsageError as exc:
             _annotate_usage_error(exc)
             _exit_one(exc)
             if not ctx.meta.get(_JSON_META_KEY, False):

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from click.shell_completion import CompletionItem
+from typer.core import CompletionItem
 
 from pynakes.cli._common import bib_candidates, single_bib_file
 from pynakes.io import load_bib
