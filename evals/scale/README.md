@@ -98,3 +98,26 @@ The file contained one line, `@article{Example, title={Example}, year={1900}}`.
 The startup proxy still exceeds the 100 ms goal. A separate
 `python -X importtime -m pynakes --version` trace showed that CLI assembly
 still loads the engine through the capabilities catalogue and other commands.
+
+## Native backend reads
+
+The [before](backend-9a4bf21.json) and
+[after](backend-9a4bf21-native-reads.json) samples compare `9a4bf21` with the
+native read changes on top of it. To repeat the comparison, replace
+`--suite reads` in the baseline command with
+`--only backend-describe --only backend-get --only backend-scan`.
+The fixture hashes, benchmark script and interpreter match across runs.
+Each operation had one warmup and five timed samples. The nearest-rank p95
+is the slowest sample.
+
+| 10,000 mixed entries | Before median / p95 (ms) | After median / p95 (ms) |
+| --- | ---: | ---: |
+| Describe the source | 1519.814 / 1582.633 | 3.890 / 4.736 |
+| Read one occurrence | 2274.465 / 2314.078 | 3.303 / 4.275 |
+| Read the first 20 occurrences | 2178.948 / 2331.029 | 5.762 / 5.914 |
+
+Peak additional Python allocations fell from 26.52 MB to 0.27 MB for each
+operation. The Library was already open and the file cache warm. Revision
+checks still hash the full 2.7 MB file. They reuse its parsed entries, and
+the adapter builds only the requested citation records. Initial parsing and
+the cost of reading a cold file are outside this comparison.

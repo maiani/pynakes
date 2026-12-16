@@ -28,6 +28,9 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- Native Library revision checks reuse parsed members after verifying their
+  SHA-256 digests. The BibTeX backend builds citation records only for the
+  requested occurrence or page, preserving duplicate keys and coverage reports.
 - Python imports load public objects and metadata providers on first use.
   Local CLI reads skip loading the Zotero adapter and its HTTP client.
 - The development environment accepts compatible ty 1.x releases from 1.4

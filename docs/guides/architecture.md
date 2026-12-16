@@ -195,6 +195,18 @@ source locations, duplicate-key occurrences and partial-read diagnostics. The
 manifest and read semantics. General work-identity reports, rollups and the
 Catalogue below describe the remaining design, not implemented features.
 
+Each `Library` holds its snapshot in memory. Its `_loaded` tuple stores each
+parsed bibliography with its path, SHA-256 digest and file stamp. No snapshot
+is saved to disk. Reopening the Library reads the sources again.
+
+`Library.lookup` and `Library.search` read this snapshot. Before each
+`describe`, `get` or `scan`, `BibTeXLibraryBackend` checks that the snapshot
+is still current. The same check guards routed writes and ingestion. It
+resolves membership again, verifies the manifest and loaded file digests,
+and retries failed members to detect changes in coverage. This still reads
+every loaded file, but reuses the parsed entries. A page only resolves fields
+and identifiers for the occurrences it returns.
+
 A **file-backed library** is a set of bibliographies chosen to be searched and
 reconciled as one collection. Its members are `.bib` files, each with its Pinax
 when it has one. The library adds **membership** and **routing**, and is the

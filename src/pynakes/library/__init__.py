@@ -154,6 +154,18 @@ class Library:
         self._manifest_sha256 = manifest_sha256
         # Reserved declaration only: no index is opened, created or refreshed.
         self.catalogue = catalogue
+        self._loaded, self.issues = self._read_members(members, issues)
+        self.loaded_members = tuple(member.path for member in self._loaded)
+
+    @staticmethod
+    def _read_members(
+        members: tuple[Path, ...],
+        issues: tuple[LibraryIssue, ...],
+        *,
+        previous: tuple[_Member, ...] = (),
+    ) -> tuple[tuple[_Member, ...], tuple[LibraryIssue, ...]]:
+        """Read a new snapshot or verify previously parsed members against their bytes."""
+        held = {member.path: member for member in previous}
         diagnostics = list(issues)
         loaded: list[_Member] = []
         for path in members:
@@ -164,13 +176,23 @@ class Library:
                     )
                     continue
                 before = _stamp(path)
-                bib, _, data = _load_source(path)
+                prior = held.get(path)
+                if prior is None:
+                    # Retry failed members too: a repaired file changes coverage.
+                    bib, _, data = _load_source(path)
+                    digest = hashlib.sha256(data).hexdigest()
+                else:
+                    with path.open("rb") as stream:
+                        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                    if digest != prior.sha256:
+                        raise ValueError(f"Library member changed: {path}")
+                    bib = prior.bib
                 if before != _stamp(path):
                     diagnostics.append(
                         LibraryIssue(str(path), "changed", "Member changed while reading")
                     )
                     continue
-                loaded.append(_Member(path, bib, hashlib.sha256(data).hexdigest(), before))
+                loaded.append(_Member(path, bib, digest, before))
             except ParseError as exc:
                 diagnostics.append(LibraryIssue(str(path), "parse_error", str(exc)))
             except (OSError, UnicodeError) as exc:
@@ -185,9 +207,7 @@ class Library:
             except OSError as exc:
                 message = str(exc)
             diagnostics.append(LibraryIssue(str(member.path), "changed", message))
-        self._loaded = tuple(stable)
-        self.loaded_members = tuple(member.path for member in stable)
-        self.issues = tuple(diagnostics)
+        return tuple(stable), tuple(diagnostics)
 
     @classmethod
     def open(cls, manifest: str | Path) -> Library:
@@ -229,16 +249,29 @@ class Library:
         }
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
+    def _matches_snapshot(self) -> bool:
+        """Recheck membership, content and coverage without reparsing held entries."""
+        if self.manifest:
+            spec = _read_manifest(self.manifest)
+            if spec.sha256 != self._manifest_sha256:
+                return False
+            members, issues = _resolve_members(spec.members, spec.path.parent, spec.exclude)
+            spec.routing.validate_members(members)
+        else:
+            members, issues = _resolve_files(self.members)
+        # Match the exact path spelling in source_sha256, even on Windows.
+        if tuple(map(str, members)) != tuple(map(str, self.members)):
+            return False
+        loaded, issues = self._read_members(members, issues, previous=self._loaded)
+        return issues == self.issues and tuple(m.path for m in loaded) == self.loaded_members
+
     def _assert_current(self) -> None:
-        """Refuse stale routing or duplicate-check evidence before a write."""
+        """Refuse stale snapshots before backend reads and guarded writes."""
         from pynakes.engine import ExternalModificationError
 
         path = self.manifest or next(iter(self.members), Path.cwd())
         try:
-            current = (
-                Library.open(self.manifest) if self.manifest else Library.from_files(self.members)
-            )
-            same = self.source_sha256 == current.source_sha256
+            same = self._matches_snapshot()
         except (ValueError, OSError):
             same = False
         if not same:
