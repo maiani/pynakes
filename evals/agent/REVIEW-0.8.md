@@ -31,5 +31,5 @@ limitations alone. The [2026-10-21 run](runs/2026-10-21-codex-v080/README.md)
 now records all five tasks against the installed 0.8.0 candidate, with full
 responses and verbatim answers. All five passed mechanical and semantic review;
 zero unsupported claims were found by the reviewing orchestrator. This closes
-the requested fresh-run preparation gate without erasing the historical failures.
-Final release acceptance remains the owner's decision.
+the requested fresh-run preparation gate without erasing the historical
+failures. Final release acceptance remains the owner's decision.

@@ -23,8 +23,8 @@ JabRef interoperability keeps existing files usable across tools.
 > **Status:** the engine is **Beta**. Its CLI, JSON envelope, and error codes
 > follow the
 > [compatibility policy](https://github.com/maiani/pynakes/blob/main/docs/guides/public-api.md);
-> the Python API is experimental until 1.0.
-> The VS Code editor and [standalone Electron editor](clients/desktop/README.md) are unpublished **Alpha** clients.
+> the Python API is experimental until 1.0. Both editors are unpublished
+> **Alpha** releases for VS Code and [desktop](clients/desktop/README.md).
 
 ## Repository layout
 
@@ -33,7 +33,8 @@ This monorepo contains one Python engine and two graphical clients:
 - `src/pynakes/`: Python library and CLI.
 - `clients/vscode/`: VS Code extension and host integration.
 - `clients/desktop/`: standalone Electron application.
-- `packages/client-core/`: shared edit sessions, projections and engine transport.
+- `packages/client-core/`: shared edit sessions, projections and engine
+  transport.
 - `packages/client-ui/`: shared browser interface, theme and HTML shell.
 
 The clients have separate npm toolchains and release cycles. Shared source is
@@ -48,8 +49,8 @@ shared packages. See [shared client architecture](packages/README.md).
   atomic and re-parse-validated, backups are optional, and ambiguous operations
   report conflicts rather than guessing.
 - **Reference management.** Import, search, lint, normalize, deduplicate, edit,
-  convert, and export references. Track TeX citations and prepare scrubbed public
-  copies without altering the working bibliography.
+  convert, and export references. Track TeX citations and prepare scrubbed
+  public copies without altering the working bibliography.
 - **References and materials together.** Pinax tracks PDFs, source bundles, and
   provenance. Materials can follow entries through citation-key changes and
   bibliography combine/split operations.
@@ -58,11 +59,11 @@ shared packages. See [shared client architecture](packages/README.md).
   with the optional `pynakes[pdf]` extra (PyMuPDF, AGPL/commercial terms).
 - **Research reads.** Compare a set of papers through bounded, paged reads of
   their abstracts, materials, and recorded provenance; save selections as named
-  queries; describe a bibliography's coverage with `analyze`; and map its co-author
-  network with `coauthors`.
-- **Automation.** Structured JSON, change plans, exit codes, and machine-readable
-  capabilities support scripts, CI, and agent workflows. Network access is
-  explicit.
+  queries; describe a bibliography's coverage with `analyze`; and map its
+  co-author network with `coauthors`.
+- **Automation.** Structured JSON, change plans, exit codes, and
+  machine-readable capabilities support scripts, CI, and agent workflows.
+  Network access is explicit.
 
 ## Install
 
@@ -73,7 +74,8 @@ release with:
 pip install pynakes
 ```
 
-Or install the CLI as an isolated tool with [uv](https://docs.astral.sh/uv/guides/tools/):
+Or install the CLI as an isolated tool with
+[uv](https://docs.astral.sh/uv/guides/tools/):
 
 ```sh
 uv tool install pynakes
@@ -84,7 +86,8 @@ For this development checkout and optional tooling, see the
 
 ## Quick start
 
-This offline example creates a bibliography and previews an edit before applying it:
+This offline example creates a bibliography and previews an edit before applying
+it:
 
 ```bash
 pynakes init refs.bib
@@ -113,16 +116,19 @@ print(bib.diff())
 bib.commit(backup=True)
 ```
 
-See the [API reference](https://github.com/maiani/pynakes/blob/main/docs/api/reference.md)
+See the
+[API reference](https://github.com/maiani/pynakes/blob/main/docs/api/reference.md)
 for `preview()`, `change_plan()`, and the other `Bibliography` operations.
 
 ## VS Code editor
 
-The [editor companion](https://github.com/maiani/pynakes/blob/main/clients/vscode/README.md)
+The
+[editor companion](https://github.com/maiani/pynakes/blob/main/clients/vscode/README.md)
 provides a bibliography table, entry and metadata editing, groups, citation
 navigation, and material access using the same engine. It is a project-scoped
 editor, currently an unpublished alpha. Its
-[user guide](https://github.com/maiani/pynakes/blob/main/clients/vscode/docs/usage.md) and
+[user guide](https://github.com/maiani/pynakes/blob/main/clients/vscode/docs/usage.md)
+and
 [build instructions](https://github.com/maiani/pynakes/blob/main/clients/vscode/docs/development.md)
 are maintained separately.
 
@@ -138,17 +144,20 @@ are maintained separately.
 - [Architecture](https://github.com/maiani/pynakes/blob/main/docs/guides/architecture.md)
 
 The v0.10 development `Library` Python API adds direct cross-file lookup and
-search, with `library add` routing new records to member bibliographies.
-General work-identity reports, rollups and a rebuildable `Catalogue` remain planned. See the
-[vision](https://github.com/maiani/pynakes/blob/main/docs/vision.md) and
+search, with `library add` routing new records to member bibliographies. General
+work-identity reports, rollups and a rebuildable `Catalogue` remain planned. See
+the [vision](https://github.com/maiani/pynakes/blob/main/docs/vision.md) and
 [development plan](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md).
-Release history is in the [changelog](https://github.com/maiani/pynakes/blob/main/CHANGELOG.md).
+Release history is in the
+[changelog](https://github.com/maiani/pynakes/blob/main/CHANGELOG.md).
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](https://github.com/maiani/pynakes/blob/main/CONTRIBUTING.md)
+See
+[CONTRIBUTING.md](https://github.com/maiani/pynakes/blob/main/CONTRIBUTING.md)
 for development setup and checks. Licensed under
 [MIT](https://github.com/maiani/pynakes/blob/main/LICENSE).
 
 Named after the *Pinakes*, Callimachus’s catalogue of the Library of Alexandria.
-A `.bib` is the index card; a **pinax** is the card together with the shelf it points at.
+A `.bib` is the index card; a **pinax** is the card together with the shelf it
+points at.

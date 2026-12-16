@@ -15,10 +15,11 @@ different filesystem, or converting its database into a temporary `.bib` before
 every operation, would hide important differences and lose information.
 
 Keep `Library` as the domain name. Introduce an internal `LibraryBackend`
-protocol, with `BibTeXLibraryBackend` and, conditionally, `ZoteroLibraryBackend`.
-The existing class is already the first implementation in substance. Start by
-wrapping it, preserving `Library.open()` and `Library.from_files()`, rather than
-renaming the public API or replacing `Bibliography`.
+protocol, with `BibTeXLibraryBackend` and, conditionally,
+`ZoteroLibraryBackend`. The existing class is already the first implementation
+in substance. Start by wrapping it, preserving `Library.open()` and
+`Library.from_files()`, rather than renaming the public API or replacing
+`Bibliography`.
 
 `LibraryService` remains the name for the later session/orchestration layer.
 `LibraryManager` would suggest managing several connections; it is unnecessary
@@ -27,7 +28,8 @@ for the initial backend contract. `LibraryEngine` and
 
 The user chooses the authoritative backend. A Zotero-backed Library does not
 require copying all its records or PDFs into our file-backed Library. A selected
-project bibliography is an independent, explicitly maintained `.bib` destination.
+project bibliography is an independent, explicitly maintained `.bib`
+destination.
 
 ## What the current engine allows and constrains
 
@@ -59,12 +61,12 @@ Four disposable offline probes confirmed the coupling:
    complete revision first detects the change; current callers use digests.
 4. The provider URL validator refuses `127.0.0.1` without making a request.
 
-These are observations of current code, not a prototype of a Zotero backend.
-The initial inspection found no Zotero executable on PATH. A subsequent check
-found the `org.zotero.Zotero` Flatpak at version 10.0.7 with shared networking,
-but no running Zotero instance; a host request to the local API root was refused.
-No library records or profile were accessed. Installation is now available for
-the experiment, but API reliability remains unverified locally.
+These are observations of current code, not a prototype of a Zotero backend. The
+initial inspection found no Zotero executable on PATH. A subsequent check found
+the `org.zotero.Zotero` Flatpak at version 10.0.7 with shared networking, but no
+running Zotero instance; a host request to the local API root was refused. No
+library records or profile were accessed. Installation is now available for the
+experiment, but API reliability remains unverified locally.
 
 ## Zotero evidence and limits
 
@@ -100,10 +102,10 @@ byte access and annotation transfer must be independent capabilities.
 [annotations](https://www.zotero.org/support/kb/annotations_in_database)
 
 There is concrete evidence of recent API defects and fixes: the official
-changelog records fixes for client-supplied object keys in 10.0.5 and form-encoded
-spaces in 10.0.6. The developer guidance also documents changed local version
-semantics and request restrictions. This justifies a versioned conformance gate;
-it does not establish that the current read API is unreliable.
+changelog records fixes for client-supplied object keys in 10.0.5 and
+form-encoded spaces in 10.0.6. The developer guidance also documents changed
+local version semantics and request restrictions. This justifies a versioned
+conformance gate; it does not establish that the current read API is unreliable.
 [Release history](https://www.zotero.org/support/changelog),
 [developer changes](https://www.zotero.org/support/dev/zotero_10_for_developers)
 
@@ -153,11 +155,11 @@ Method and record shapes are sketches, not exports. In particular:
 - A source occurrence, a bibliographic work, a citation key and a PDF hash are
   four different identities. Never use a DOI or a citation key as a universal
   record primary key. Reuse work matching only as evidence for reconciliation.
-- File occurrence references can initially be snapshot-scoped:
-  member locator + source digest + entry index. Durable identity across arbitrary
-  external reordering, key renames or duplicate edits is not implemented. Reject
-  stale references; do not reconnect them by a silent fuzzy match. A future
-  explicit ID/alias scheme needs its own persistence decision.
+- File occurrence references can initially be snapshot-scoped: member
+    locator + source digest + entry index. Durable identity across arbitrary
+    external reordering, key renames or duplicate edits is not implemented.
+    Reject stale references; do not reconnect them by a silent fuzzy match. A
+    future explicit ID/alias scheme needs its own persistence decision.
 - Zotero identity includes the library and item key, with instance/transport
   context for revisions. An item version from the web, another local profile or
   a restored/replaced source cannot be used as a local precondition.
@@ -165,10 +167,11 @@ Method and record shapes are sketches, not exports. In particular:
   date/title values alongside any interpreted forms. Keep identifiers as a
   multivalued set. Resolve BibTeX inheritance for reads while retaining origin
   information, without flattening the authoritative entry on disk.
-- Preserve native records in the backend or a version-bound read cache. A common
-  view need not include every native field, but must report unsupported mappings.
-  Never round-trip edits through a reduced projection. Private native payloads,
-  notes and attachment paths are opt-in read expansions, not default output.
+- Preserve native records in the backend or a version-bound read cache. A
+    common view need not include every native field, but must report unsupported
+    mappings. Never round-trip edits through a reduced projection. Private
+    native payloads, notes and attachment paths are opt-in read expansions, not
+    default output.
 - Keep bibliographic items, notes, annotations and standalone attachments
   distinguishable. Filter explicitly and report coverage; do not manufacture
   bibliographic records for every object returned by an API.
@@ -194,8 +197,9 @@ separate capability, with explicitly native semantics.
 Bind pagination to the source instance, observed revision, query, sort order and
 mapping version. Detect changes while scanning and retry within a bounded budget
 or return incomplete/stale results. Offset pagination alone is not a consistent
-snapshot. Avoid exact total/global-rank claims until the relevant scan is complete.
-Reopening or refreshing is explicit; cached absence must not prove deletion.
+snapshot. Avoid exact total/global-rank claims until the relevant scan is
+complete. Reopening or refreshing is explicit; cached absence must not prove
+deletion.
 
 Compute a digest of the full revision namespace before passing it to existing
 cursor helpers. If a server lacks a reliable change token, expose weaker reads
@@ -205,11 +209,12 @@ API supplies an integer.
 ### Writes and material access
 
 Leave writes out of the minimal read protocol. Optional writers can later expose
-`prepare(change_request)` and `apply(plan)` with typed capabilities and receipts.
-Each plan identifies affected records, fields, native preconditions, supported
-commit units and retry/recovery behavior. File writers use `Bibliography` and
-surgical editing; Zotero writers use native, schema-validated field updates.
-Field deletion must be explicit, not inferred from fields absent in a projection.
+`prepare(change_request)` and `apply(plan)` with typed capabilities and
+receipts. Each plan identifies affected records, fields, native preconditions,
+supported commit units and retry/recovery behavior. File writers use
+`Bibliography` and surgical editing; Zotero writers use native, schema-validated
+field updates. Field deletion must be explicit, not inferred from fields absent
+in a projection.
 
 File-member placement remains a file-backend capability. Adding collection
 memberships is a different operation. Unknown fields, unsupported types, missing
@@ -236,22 +241,24 @@ annotation handling.
   can select a backend; member routing and formatting remain backend-specific.
   Credentials stay outside manifests and Git. Do not silently add a new
   project-level settings mechanism to fit a connection.
-- Extend the current three-form settings convention deliberately: file behavior
-  still uses CLI/API plus bibliography metadata. Zotero must not receive fake
-  `pynakes-meta` comments. During the read-only experiment, connection selection,
-  credentials and read budgets are explicit run mechanics; persistent backend
-  policy needs a separate schema decision before shipping behavior options.
+- Extend the current three-form settings convention deliberately: file
+    behavior still uses CLI/API plus bibliography metadata. Zotero must not
+    receive fake `pynakes-meta` comments. During the read-only experiment,
+    connection selection, credentials and read budgets are explicit run
+    mechanics; persistent backend policy needs a separate schema decision before
+    shipping behavior options.
 - Treat explicit loopback access as local IPC. Isolate its allowed origin,
-  redirects, timeouts and response limits from the public provider transport.
-  Do not follow arbitrary `file://` or external redirects as HTTP requests;
-  resolve selected local attachments through the material boundary. Remote Zotero
-  access is a separate, explicit network mode, never an automatic fallback.
+    redirects, timeouts and response limits from the public provider transport.
+    Do not follow arbitrary `file://` or external redirects as HTTP requests;
+    resolve selected local attachments through the material boundary. Remote
+    Zotero access is a separate, explicit network mode, never an automatic
+    fallback.
 - Scope the vision's file-authority guarantee to `Bibliography` and the file
-  backend. The shared invariant becomes: the selected backend is authoritative;
-  views and indexes are derived. This boundary is accepted in the vision; backend
-  implementation remains pending.
-  Source mappings, accepted refresh baselines and authored decisions cannot be
-  discarded as caches. Their versioned, exportable storage remains to be designed.
+    backend. The shared invariant becomes: the selected backend is
+    authoritative; views and indexes are derived. This boundary is accepted in
+    the vision; backend implementation remains pending. Source mappings,
+    accepted refresh baselines and authored decisions cannot be discarded as
+    caches. Their versioned, exportable storage remains to be designed.
 - Keep `biblink` for reciprocal file relations. A source-to-project association
   instead records source item identity, target citation key, accepted source
   values, target values and mapping version. Refresh uses both baselines to
@@ -264,43 +271,46 @@ support every Zotero version. The read experiment can happen before full managed
 PDF ingestion: using Zotero as the Library requires no migration into Pinax.
 
 1. **Wrap the existing backend.** Add internal read records/protocols while
-   keeping current Library entry points and tests unchanged. Exercise duplicate
-   keys, missing members, stale snapshots and source fidelity through both views.
+    keeping current Library entry points and tests unchanged. Exercise duplicate
+    keys, missing members, stale snapshots and source fidelity through both
+    views.
 2. **Use synthetic API fixtures.** Cover bibliographic and non-bibliographic
    items, creator roles, dates, unknown fields, collections, pagination, changed
    revisions and unavailable attachments. Validate projections and diagnostics.
 3. **Test a disposable Zotero profile.** Start with a current stable release;
-   record exact application and adapter versions. Enumerate more than one page;
-   edit unsynced items, add/delete items during paging, restart, switch profiles,
-   disable access and interrupt requests. Verify changed versions, stale cursors,
-   missing-item diagnostics and retry behavior. Test supported operating systems
-   before advertising them. Do not use a personal library for failure injection.
+    record exact application and adapter versions. Enumerate more than one page;
+    edit unsynced items, add/delete items during paging, restart, switch
+    profiles, disable access and interrupt requests. Verify changed versions,
+    stale cursors, missing-item diagnostics and retry behavior. Test supported
+    operating systems before advertising them. Do not use a personal library for
+    failure injection.
 4. **Exercise the useful workflow.** Read/select through both backends, preview
-   one project bibliography, accept it and refresh after source and target edits.
-   Preserve independent project keys and unsupported-data reports. No source
-   mutation, auto-sync, Catalogue or GUI is necessary for this proof.
+    one project bibliography, accept it and refresh after source and target
+    edits. Preserve independent project keys and unsupported-data reports. No
+    source mutation, auto-sync, Catalogue or GUI is necessary for this proof.
 5. **Evaluate optional writes separately.** Only after read acceptance, test
    version preconditions, native validation, authorization refusal/expiry,
    partial batches, ambiguous timeouts and application restart. Metadata and
    attachment writes earn support independently; no two-way sync is implied.
 
-Evaluate the maintained [Pyzotero client](https://pyzotero.readthedocs.io/en/latest/)
-before writing a transport: it documents local reads and writes. Audit pagination,
-timeouts, retries, credential handling and source-version scope against our
-contract. Keep it optional and inside the adapter; its classes and exceptions
-must not become the engine's public data model. The initial adapter uses the existing `httpx` dependency: the required surface
-is a small GET-only subset, with streaming byte limits, no redirects/retries, and
-explicit instance guards. Pyzotero was evaluated against its documented local
-API; wrapping its broader client would still require enforcing these boundaries.
-No Pyzotero dependency is added.
+Evaluate the maintained
+[Pyzotero client](https://pyzotero.readthedocs.io/en/latest/) before writing a
+transport: it documents local reads and writes. Audit pagination, timeouts,
+retries, credential handling and source-version scope against our contract. Keep
+it optional and inside the adapter; its classes and exceptions must not become
+the engine's public data model. The initial adapter uses the existing `httpx`
+dependency: the required surface is a small GET-only subset, with streaming byte
+limits, no redirects/retries, and explicit instance guards. Pyzotero was
+evaluated against its documented local API; wrapping its broader client would
+still require enforcing these boundaries. No Pyzotero dependency is added.
 
 **Proceed** only if supported public APIs meet the required behavior without
-weakening source fidelity, conflict detection or explicit I/O. Measure scan cost,
-response size and memory; agree practical budgets from those measurements.
+weakening source fidelity, conflict detection or explicit I/O. Measure scan
+cost, response size and memory; agree practical budgets from those measurements.
 
-**Restrict** support when a deficiency is isolated: read-only operation, a tested
-version range, or explicit unsupported capabilities are acceptable if they still
-provide the advertised workflow.
+**Restrict** support when a deficiency is isolated: read-only operation, a
+tested version range, or explicit unsupported capabilities are acceptable if
+they still provide the advertised workflow.
 
 **Drop the live backend** if supported versions cannot reliably enumerate and
 identify records, detect relevant changes, or expose required material access;
@@ -308,11 +318,12 @@ if operation requires direct database edits/private application APIs; or if
 maintenance requires invasive exceptions throughout core. Ordinary import/export
 can remain. Dropping compatibility must not block the native Library roadmap.
 
-Current conclusion: a common read abstraction is supported by the code, documented
-API and [initial Zotero 10.0.7 Linux checks](zotero-local-api-study.md). Bounded
-paging, local versions, stale-write rejection, partial batches, stored materials
-and restart persistence were exercised. Missing linked files require a filesystem
-availability check after URL resolution. The initial read adapter and source-to-project refresh now have synthetic
-regression coverage and a live read/select trial. General mutation and broader
-version/platform support remain outside this slice. A large generic management
-framework is not justified.
+Current conclusion: a common read abstraction is supported by the code,
+documented API and
+[initial Zotero 10.0.7 Linux checks](zotero-local-api-study.md). Bounded paging,
+local versions, stale-write rejection, partial batches, stored materials and
+restart persistence were exercised. Missing linked files require a filesystem
+availability check after URL resolution. The initial read adapter and
+source-to-project refresh now have synthetic regression coverage and a live
+read/select trial. General mutation and broader version/platform support remain
+outside this slice. A large generic management framework is not justified.

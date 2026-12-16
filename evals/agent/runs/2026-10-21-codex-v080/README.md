@@ -34,8 +34,9 @@ ORCIDs, truncated authors and the excluded large paper, with supporting keys.
 The orchestrator reviewed the complete answers against raw responses and found
 zero unsupported claims. This is fresh evidence, not a reclassification of the
 historical failures or a claim that the owner personally audited every response.
-The historical 2026-10-15 runs remain unchanged. Run conditions and model differ,
-so call/byte totals are not a controlled model-to-model performance comparison.
+The historical 2026-10-15 runs remain unchanged. Run conditions and model
+differ, so call/byte totals are not a controlled model-to-model performance
+comparison.
 
 Each transcript records the exact evaluated wheel hash. The reference baseline
 was rerun using that installed wheel. Artifacts remain local under

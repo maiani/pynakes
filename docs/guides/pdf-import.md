@@ -4,8 +4,9 @@
 configured, it adopts unchanged bytes and writes relative `file` links; adoption
 **moves the source by default**, after storage and bibliography commit. Use
 `--mode copy` to preserve originals. Without Pinax it links the originals and
-leaves them in place. It works without a Library manifest. Directories mean their immediate PDFs, sorted by name;
-subdirectories and other file types are not imported.
+leaves them in place. It works without a Library manifest. Directories mean
+their immediate PDFs, sorted by name; subdirectories and other file types are
+not imported.
 
 Install the optional backend:
 
@@ -13,10 +14,11 @@ Install the optional backend:
 pip install 'pynakes[pdf]'
 ```
 
-The backend is **PyMuPDF**. It is available under **AGPL-3.0 or a commercial
-license**, with terms separate from pynakes' MIT license. Making it optional
-does not waive those terms; consult [PyMuPDF licensing](https://pymupdf.io/licensing)
-when distributing or deploying an application using this extra.
+The backend is **PyMuPDF**. It is available under
+**AGPL-3.0 or a commercial license**, with terms separate from pynakes' MIT
+license. Making it optional does not waive those terms; consult
+[PyMuPDF licensing](https://pymupdf.io/licensing) when distributing or deploying
+an application using this extra.
 
 ## Inspect, preview, and import
 
@@ -40,12 +42,12 @@ For PDFs containing identifiers, request provider resolution explicitly:
 pynakes ref from-pdf references.bib papers/ --online --dry-run --diff --json
 ```
 
-Only identifiers go to existing DOI/arXiv/ISBN metadata providers; PDFs and their
-extracted text are not uploaded. An automatically resolved title must agree
-with document metadata or occur in its opening text before the abstract.
+Only identifiers go to existing DOI/arXiv/ISBN metadata providers; PDFs and
+their extracted text are not uploaded. An automatically resolved title must
+agree with document metadata or occur in its opening text before the abstract.
 Multiple supported candidates, failed competing lookups, and probable existing
-matches remain unresolved or ambiguous. A preprint and its published DOI are
-not automatically collapsed into a single publication choice.
+matches remain unresolved or ambiguous. A preprint and its published DOI are not
+automatically collapsed into a single publication choice.
 
 After reviewing evidence, select an identifier for a single PDF if necessary:
 
@@ -62,13 +64,13 @@ normalization, formatting and insertion order apply to new records.
 
 ## Outcomes and preservation
 
-Every file has a result: `imported`, `linked` (another PDF for an existing work),
-`existing` (the same bytes are already linked), `ambiguous`, `needs_online`,
-`unresolved`, or `failed`. JSON includes a summary, `complete`, candidate
-evidence, source SHA-256, extractor version and provider-resolution attempts.
-Candidate identifiers include their metadata source or one-based PDF page.
-Keep the JSON report if you need an import log; it contains private paths and
-metadata and should not be published unreviewed.
+Every file has a result: `imported`, `linked` (another PDF for an existing
+work), `existing` (the same bytes are already linked), `ambiguous`,
+`needs_online`, `unresolved`, or `failed`. JSON includes a summary, `complete`,
+candidate evidence, source SHA-256, extractor version and provider-resolution
+attempts. Candidate identifiers include their metadata source or one-based PDF
+page. Keep the JSON report if you need an import log; it contains private paths
+and metadata and should not be published unreviewed.
 
 Partial batches commit accepted records in one bibliography write and report
 the rest, with `complete: false`. Exit 0 therefore does not mean that all PDFs
@@ -84,13 +86,13 @@ role is `unclassified`; classification is explicit via `--role`. Existing fixed
 Pinax paths remain supported. Citation-key renames move the manifest ownership
 without renaming immutable objects.
 
-`pinax-adopt-mode` (`move` or `copy`) and `pinax-adopt-role` configure the defaults;
-`--mode` and `--role` override them. These settings are editable with `metadata
-set`. `asset adopt FILE KEY SOURCE` stages the same storage/link transaction for
-any local attachment; `asset recover FILE` finishes an interrupted adoption.
-Moves refuse sources linked by other entries or already owned by Pinax; use
-copy mode for these. Source hashes are checked before committing. Existing
-external links remain absolute unless explicitly adopted.
+`pinax-adopt-mode` (`move` or `copy`) and `pinax-adopt-role` configure the
+defaults; `--mode` and `--role` override them. These settings are editable with
+`metadata set`. `asset adopt FILE KEY SOURCE` stages the same storage/link
+transaction for any local attachment; `asset recover FILE` finishes an
+interrupted adoption. Moves refuse sources linked by other entries or already
+owned by Pinax; use copy mode for these. Source hashes are checked before
+committing. Existing external links remain absolute unless explicitly adopted.
 
 `--expect-sha256` guards the destination bibliography against changes since a
 reviewed preview; it does not pin the PDF across invocations. For a Library-wide
@@ -159,22 +161,22 @@ uncertain results and leave them pending until reviewed.
 Apply writes a version-1 private ledger at
 `.pynakes-ingest/<manifest-stem>/ledger.json`. It records source occurrences and
 hashes, candidates, decisions, routing, plan fingerprints, output hashes and
-previous outcomes. A record's `plan_sha256` names the plan that last changed
-it, so repeating a completed batch leaves the ledger unchanged and reports
-`modified: false`. `pending` and `complete` describe unresolved work; exit 0 only
-means the operation completed. `accepted_records` counts unique accepted works,
-including already-present records; `modified_entries` counts bibliography edits.
-The manifest filename/stem identifies its ledger; keep it when restoring.
+previous outcomes. A record's `plan_sha256` names the plan that last changed it,
+so repeating a completed batch leaves the ledger unchanged and reports
+`modified: false`. `pending` and `complete` describe unresolved work; exit 0
+only means the operation completed. `accepted_records` counts unique accepted
+works, including already-present records; `modified_entries` counts bibliography
+edits. The manifest filename/stem identifies its ledger; keep it when restoring.
 
 Supply reviewed decisions with `--decisions private-decisions.json`. Its JSON
 object maps absolute source paths to decisions, each requiring the current
 `sha256`. Supported choices are `identifier`, a `record` containing `entry_type`
 and string-valued `fields`, `exclude` with a reason, `destination`, `mode`, and
 `role`. Invalid or stale decisions remain pending. A `query` explicitly requests
-text lookup and requires `--online`: this sends the supplied text to the existing
-lookup provider. Candidate search alone never accepts a record. Identifier-only
-operation has no automatic text-search fallback. PDFs and extracted page text
-are never uploaded. Keep decision files and ledgers private.
+text lookup and requires `--online`: this sends the supplied text to the
+existing lookup provider. Candidate search alone never accepts a record.
+Identifier-only operation has no automatic text-search fallback. PDFs and
+extracted page text are never uploaded. Keep decision files and ledgers private.
 
 Writes stage and verify payloads before publishing a version-1 recovery journal.
 Materials precede manifests, bibliographies and receipts; moving originals is

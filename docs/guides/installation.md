@@ -24,19 +24,21 @@ Install the CLI in an isolated tool environment:
 uv tool install pynakes
 ```
 
-To use pynakes as a Python library in a uv-managed project, add it as a dependency:
+To use pynakes as a Python library in a uv-managed project, add it as a
+dependency:
 
 ```bash
 uv add pynakes
 ```
 
-See [uv’s tools guide](https://docs.astral.sh/uv/guides/tools/) for tool management.
+See [uv’s tools guide](https://docs.astral.sh/uv/guides/tools/) for tool
+management.
 
 ### Development installation
 
 Clone the repository with its tags and install it in editable mode with the
-development and documentation tools (`pytest`, `ruff`, `ty`, `pre-commit`,
-`zensical`):
+development and documentation tools (`pytest`, `ruff`, `ty`, `rumdl`,
+`pre-commit`, `zensical`):
 
 ```bash
 git clone https://github.com/maiani/pynakes.git
@@ -51,13 +53,16 @@ Run the same checks as CI (see [Type checking](type-checking.md) for `ty`):
 ```bash
 ruff check src tests
 ruff format --check src tests
+rumdl fmt --check .
+rumdl check .
 ty check
 pytest --cov --cov-fail-under=90
 python scripts/command_reference.py
 zensical build --strict
 ```
 
-Install local pre-commit hooks:
+Run `rumdl fmt --preflight .` to format Markdown across the repository.
+Install the local hooks to format and lint staged Markdown files on commit.
 
 ```bash
 pre-commit install
@@ -84,7 +89,8 @@ To print the completion script for the detected shell, use
 
 ### Command not found
 
-If `pynakes` is not found after installation, ensure the installation directory is in your `$PATH`:
+If `pynakes` is not found after installation, ensure the installation directory
+is in your `$PATH`:
 
 ```bash
 # Show where pynakes was installed

@@ -1,13 +1,13 @@
 # Agent run: 2026-10-15 (second), claude-opus-5-5
 
-The same four tasks under the [same conditions](../2026-10-15-claude-opus-5-5/README.md)
-as the first run, on branch `v0.8` at commit `0529460`, after four changes
-aimed at the waste that run measured: compact JSON envelopes (`--pretty`
-opt-in), a 6 KB `capabilities` index with `--command`/`--section` details,
-duplicate-key conflicts that list their candidates, and plain help through a
-pipe with a job-to-command map. All answers were correct and kept their
-uncertainty; `unsupported_claims` was counted by the orchestrating Claude
-session, not yet by the owner.
+The same four tasks under the
+[same conditions](../2026-10-15-claude-opus-5-5/README.md) as the first run, on
+branch `v0.8` at commit `0529460`, after four changes aimed at the waste that
+run measured: compact JSON envelopes (`--pretty` opt-in), a 6 KB `capabilities`
+index with `--command`/`--section` details, duplicate-key conflicts that list
+their candidates, and plain help through a pipe with a job-to-command map. All
+answers were correct and kept their uncertainty; `unsupported_claims` was
+counted by the orchestrating Claude session, not yet by the owner.
 
 | Task | Edits match plan | Calls (first → second) | Response bytes | × reference |
 | --- | --- | --- | --- | --- |

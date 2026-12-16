@@ -27,9 +27,10 @@ points, their result types, and the exceptions callers commonly need to handle.
 `pynakes.__all__` is the authoritative list. Domain-specific operations remain
 in the modules below instead of being duplicated wholesale at package level.
 
-The following modules are the public Python surface. Until 1.0, non-underscore classes, functions, exceptions, and constants in these
-modules are the supported way to integrate with pynakes, but they are not yet
-covered by a backward-compatibility guarantee.
+The following modules are the public Python surface. Until 1.0, non-underscore
+classes, functions, exceptions, and constants in these modules are the supported
+way to integrate with pynakes, but they are not yet covered by a
+backward-compatibility guarantee.
 
 | Area | Public modules (experimental until 1.0) |
 | --- | --- |
@@ -54,8 +55,9 @@ Bibliography analysis has one public home: import `analyze`, `AnalysisReport`,
 `coauthor_network` and `CoauthorNetwork` from `pynakes.analysis`. The same
 module exports `UnknownAuthorError`, `DEFAULT_MAX_AUTHORS`,
 `MAX_AUTHORS_SETTING`, `library_max_authors` and `COAUTHOR_SCHEMA`. The
-`analyze` and `coauthors` CLI commands both consume this API; graph construction,
-variant detection and rendering are private implementation modules.
+`analyze` and `coauthors` CLI commands both consume this API; graph
+construction, variant detection and rendering are private implementation
+modules.
 
 All operation functions mutate a supplied `BibFile` in place unless their
 documentation explicitly says otherwise. They return a count, a report, or a

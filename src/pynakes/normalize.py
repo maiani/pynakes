@@ -496,15 +496,15 @@ def normalize_library(
         pass
     elif _resolve_bool(lib, opts.protect_titles, "protect-titles", True):
         terms = _resolve_terms(lib, opts.protected_terms)
-        for field in _resolve_title_fields(lib, opts.title_fields):
+        for title_field in _resolve_title_fields(lib, opts.title_fields):
             changed = field_ops.protect_title_capitalization(
                 selection,
-                field=field,
+                field=title_field,
                 terms=terms,
                 proper_nouns=_resolve_bool(lib, opts.proper_nouns, "proper-nouns", False),
             )
             if changed:
-                result.title_fields[field] = changed
+                result.title_fields[title_field] = changed
     else:
         _record_skip(result, "titles", "title protection is off")
 

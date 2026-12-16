@@ -8,19 +8,22 @@ in [CHANGELOG.md](CHANGELOG.md); usage and persisted ingestion formats are in
 ## Verified locally
 
 - Python 3.12 source suite: **3,822 passed, 93.72% coverage**.
-- Ruff lint/format, ty **0.0.93 and 0.0.111** with no overrides or source type-ignore
-  comments, generated command reference and strict Zensical build passed.
+- Ruff lint/format, ty **0.0.93 and 0.0.111** with no overrides or source
+  type-ignore comments, generated command reference and strict Zensical build
+  passed.
 - Wheel and sdist built from the working tree as a `0.10.0.dev...` version;
-  Twine checks passed. **3,822 installed-wheel tests passed**, with imports confirmed from the
-  installation directory and pytest's checkout-source path disabled.
+  Twine checks passed. **3,822 installed-wheel tests passed**, with imports
+  confirmed from the installation directory and pytest's checkout-source path
+  disabled.
 - Synthetic Zotero reference workflow passed: four setup calls, one refresh
   call, no source writes. This is reference-solution validation, not a blind
   agent evaluation.
-- Fresh live check against **Zotero 10.0.8 / API 3 / schema 44 on Linux** passed:
-  bounded pagination, budgeted native search, collection/material discovery, two-record guarded project
-  selection, repeat selection and refresh. The source revision was unchanged;
-  every request was a localhost GET. No live source edit was made, so changed
-  source values and conflict reconciliation remain covered by synthetic tests.
+- Fresh live check against **Zotero 10.0.8 / API 3 / schema 44 on Linux**
+  passed: bounded pagination, budgeted native search, collection/material
+  discovery, two-record guarded project selection, repeat selection and refresh.
+  The source revision was unchanged; every request was a localhost GET. No live
+  source edit was made, so changed source values and conflict reconciliation
+  remain covered by synthetic tests.
 - An authorized six-PDF private native trial accounted for every source:
   **2 accepted references, 4 pending**, with all original hashes unchanged in
   copy mode. Identifier-only lookups used approved DOI/Crossref endpoints;
@@ -31,16 +34,17 @@ in [CHANGELOG.md](CHANGELOG.md); usage and persisted ingestion formats are in
 - The live native run took about **18 seconds**, with measured peak RSS about
   **50 MiB**. This small-run measurement is not a hard parser memory bound.
   Generated fixtures cover interruption/recovery, changed sources/destinations,
-  decisions, routing, variants, collisions, stale plans and portable restoration.
+  decisions, routing, variants, collisions, stale plans and portable
+  restoration.
 
-Private inventories, provider caches, extracted text, metadata and trial projects
-remain under `/tmp`, outside this repository. No private examples appear in
-repository fixtures or public release notes. The Zotero half of the private
-archive rehearsal (preserving the PDFs in a Zotero review collection) was not
-run: it needs Zotero writes that pynakes never makes, and it is deferred out of
-the v0.10 gate (DEVPLAN, order of work, item 5). This live Zotero check was
-read-only and used existing records. Any further archive migration remains an
-explicit operation, separate from shipping the read adapter.
+Private inventories, provider caches, extracted text, metadata and trial
+projects remain under `/tmp`, outside this repository. No private examples
+appear in repository fixtures or public release notes. The Zotero half of the
+private archive rehearsal (preserving the PDFs in a Zotero review collection)
+was not run: it needs Zotero writes that pynakes never makes, and it is deferred
+out of the v0.10 gate (DEVPLAN, order of work, item 5). This live Zotero check
+was read-only and used existing records. Any further archive migration remains
+an explicit operation, separate from shipping the read adapter.
 
 ## CI and code review (PR #8)
 
@@ -53,7 +57,8 @@ and in the docs, distribution and bundled-engine jobs, but failed three ways:
 - **Lowest dependencies:** the PDF tests import PyMuPDF, which that job did not
   install. It now installs `.[pdf]` at its floors and checks PyMuPDF's floor;
   the PDF tests pass locally with PyMuPDF 1.26.0. The release workflow's
-  installed-wheel tests had the same gap and now install the wheel's `[pdf]` extra.
+  installed-wheel tests had the same gap and now install the wheel's `[pdf]`
+  extra.
 - **Desktop smoke:** Ubuntu 24.04 blocks unprivileged user namespaces, so
   Electron aborted on its SUID sandbox fallback. The job now allows them.
 
@@ -86,13 +91,14 @@ The remaining review findings were also fixed before release:
 ## Dependencies and handoff
 
 PDF inspection needs the existing optional **`PyMuPDF>=1.26,<2`** extra
-(`pip install 'pynakes[pdf]'`), with its separate AGPL/commercial terms.
-Managed storage, ledger and recovery add no runtime dependencies. Zotero uses
-existing HTTPX and requires a running supported local Zotero API. OCR, a database,
-Git LFS and a background service are not required. The existing build toolchain
-uses setuptools, setuptools-scm and wheel; development checks use the declared
-dev/docs extras. The committed `uv.lock` records resolved development dependencies;
-ty is pinned to the verified **0.0.111** for pip-based checks as well.
+(`pip install 'pynakes[pdf]'`), with its separate AGPL/commercial terms. Managed
+storage, ledger and recovery add no runtime dependencies. Zotero uses existing
+HTTPX and requires a running supported local Zotero API. OCR, a database, Git
+LFS and a background service are not required. The existing build toolchain uses
+setuptools, setuptools-scm and wheel; development checks use the declared
+dev/docs extras. The committed `uv.lock` records resolved development
+dependencies; ty is pinned to the verified **0.0.111** for pip-based checks as
+well.
 
 Before publishing, pass CI on the exact release revision and a manual
 `release.yml` dry run on it, then obtain the owner's authorization to merge
@@ -103,20 +109,21 @@ this validation. The earlier v0.9 release record follows for provenance.
 
 ---
 
-# Engine v0.9.0 release preparation
+## Engine v0.9.0 release preparation
 
 The engine release is **0.9.0 Beta**, authorized for publication on
 2026-11-04 after final review. The version comes from the `v0.9.0` tag.
 The editor is versioned separately and remains unpublished; the Python API
 remains experimental until 1.0.
 
-## Final review, 2026-11-04
+### Final review, 2026-11-04
 
-The reviewed engine revision is `813a9c3`; later release-preparation commits update
-the release documentation and portable test fixtures without changing engine code. All five handoff tasks
-are complete, each in its own commit. Review additionally fixed duplicate-key
-precedence during sorted insertion and cancellation of a newly staged addition,
-and extracted CLI helpers to keep every Python source module below 800 lines.
+The reviewed engine revision is `813a9c3`; later release-preparation commits
+update the release documentation and portable test fixtures without changing
+engine code. All five handoff tasks are complete, each in its own commit. Review
+additionally fixed duplicate-key precedence during sorted insertion and
+cancellation of a newly staged addition, and extracted CLI helpers to keep every
+Python source module below 800 lines.
 
 - Source suite: **3,543 tests passed, 93.65% coverage**, on Python 3.15.
 - Ruff lint and format, ty, generated command-reference check and strict
@@ -149,7 +156,7 @@ preserves files, but agent adherence to the updated conflict guidance is not
 newly established. Private-library acceptance remains owner-run; this review
 uses the committed synthetic and historical fixtures.
 
-## Historical candidate evidence (2026-10-28)
+### Historical candidate evidence (2026-10-28)
 
 The scope is in [CHANGELOG.md](CHANGELOG.md): the settled command surface
 (`corpus` retired, `groups` renamed, `ref lookup`, encoding and title
@@ -173,13 +180,14 @@ the reference baseline and the blind-run working files. The committed run
 bundle keeps the transcripts with full responses and verbatim answers. The
 orchestrator's review does not replace owner acceptance.
 
-## Local candidate validation
+### Local candidate validation
 
 Rehearsal artifacts built from an uncommitted working tree must not be
 published.
 
 1. Run `pytest --cov --cov-fail-under=90`, `ruff check src tests`,
    `ruff format --check src tests`, `ty check`, and `zensical build --strict`.
+
 2. Build and inspect the distributions:
 
    ```sh
@@ -190,24 +198,27 @@ published.
 
    The override is process-local. Check the wheel and sdist versions, package
    data and the Beta classifier.
+
 3. Install the wheel in a fresh virtual environment and run the agent
    evaluation against it, as [evals/agent/README.md](evals/agent/README.md)
    describes: `measure` for the reference baseline, `prepare`, one isolated
    agent per task given only its brief, the reviewer's `review.json`, then
    `collect`. Commit the bundle under `evals/agent/runs/`. Reference solutions
    verify the engine; they are not blind runs or owner acceptance.
+
 4. Copy tests, docs, README, pyproject, `.pre-commit-hooks.yaml`, scripts and
    evals into a directory without `src/` and run `pytest -o pythonpath=` there
    with the wheel's environment. Confirm `pynakes.__file__` points into its
    `site-packages` and the version is 0.9.0. The release workflow repeats this
    on every platform.
+
 5. Exercise disposable copies of real bibliographies: round-trip, inspect and
    lint, format preview and apply, reparse, normalization idempotence, bounded
    reads, analysis, and `biblink check` between a manuscript bibliography and
    its master. Hash the originals before and after, and keep private content
    and logs ignored. This step is the owner's: it uses private libraries.
 
-## Final release gates
+### Final release gates
 
 - Owner acceptance of the candidate and the evidence above.
 - The full CI matrix green on the exact release revision: Python 3.12–3.15 on
@@ -221,7 +232,7 @@ published.
   PyPI publication and the GitHub release. Verify the published metadata,
   hashes and a fresh installation from PyPI before calling the release done.
 
-## Editor handoff
+### Editor handoff
 
 The editor already runs the renamed commands (`batch`, the `groups`
 subcommands, the `groups_list` insight). Its version, changelog, manual

@@ -1,9 +1,10 @@
 # Pynakes desktop
 
 An initial Electron application for editing local BibTeX/BibLaTeX bibliographies
-outside VS Code. It uses the **same renderer, engine client, staged edit session,
-and mutation review logic** as the extension. Electron supplies windows, file
-selection, dialogs, clipboard access and external-file refresh.
+outside VS Code. It uses the
+**same renderer, engine client, staged edit session, and mutation review logic**
+as the extension. Electron supplies windows, file selection, dialogs, clipboard
+access and external-file refresh.
 
 ## Run from this checkout
 
@@ -20,8 +21,8 @@ create an empty file, or File → Open to open another bibliography in its own
 window. The application never downloads or installs an engine at startup.
 
 Engine discovery prefers `PYNAKES_EXECUTABLE` when set, otherwise the packaged
-engine (or `clients/vscode/engine` in a development checkout), then `pynakes` on PATH.
-For a bundled engine, `PYNAKES_PYTHON` selects the interpreter; otherwise
+engine (or `clients/vscode/engine` in a development checkout), then `pynakes` on
+PATH. For a bundled engine, `PYNAKES_PYTHON` selects the interpreter; otherwise
 `python3` and `python` are tried. The current bundle supports CPython 3.12–3.15
 on Linux glibc x64, macOS x64/arm64 and Windows x64.
 
@@ -52,24 +53,25 @@ npm run package --prefix clients/desktop
 ```
 
 Tests need a Python interpreter with this checkout's engine dependencies;
-`PYNAKES_TEST_PYTHON` overrides `python3`. The smoke test launches a real Electron
-window against temporary data, exercises the isolated renderer bridge, edits and
-external refresh, and writes a screenshot to the system temporary directory
-(`PYNAKES_SMOKE_SCREENSHOT` overrides the path). Linux CI runs it under Xvfb.
+`PYNAKES_TEST_PYTHON` overrides `python3`. The smoke test launches a real
+Electron window against temporary data, exercises the isolated renderer bridge,
+edits and external refresh, and writes a screenshot to the system temporary
+directory (`PYNAKES_SMOKE_SCREENSHOT` overrides the path). Linux CI runs it
+under Xvfb.
 
-Packaging vendors the engine through `clients/vscode/scripts/vendor-engine.mjs`, then
-creates an unpacked platform application under `clients/desktop/dist/`. Set
-`PYNAKES_VENDOR_PYTHON` if needed. The app includes the engine and its dependency
-variants, **but still requires a supported Python interpreter**. It does not
-need a separately installed pynakes package. Packaging requires network access
-for the Electron runtime and Python wheels. This is a development build, not a
-signed installer or published release.
+Packaging vendors the engine through `clients/vscode/scripts/vendor-engine.mjs`,
+then creates an unpacked platform application under `clients/desktop/dist/`. Set
+`PYNAKES_VENDOR_PYTHON` if needed. The app includes the engine and its
+dependency variants, **but still requires a supported Python interpreter**. It
+does not need a separately installed pynakes package. Packaging requires network
+access for the Electron runtime and Python wheels. This is a development build,
+not a signed installer or published release.
 
 ## Boundaries
 
 `src/main.ts` owns Electron APIs and validates IPC origin. The sandboxed preload
 exposes only the `PynakesHost` messaging/state bridge; the renderer has no Node
 access. A local secure protocol serves allowlisted assets with the shared CSP.
-`src/controller.ts` adapts desktop services to `packages/client-core` and the engine.
-Bibliography parsing, metadata definitions and all writes remain in Python.
-A replacement host can retain the renderer and engine contract.
+`src/controller.ts` adapts desktop services to `packages/client-core` and the
+engine. Bibliography parsing, metadata definitions and all writes remain in
+Python. A replacement host can retain the renderer and engine contract.

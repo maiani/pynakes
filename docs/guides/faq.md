@@ -69,9 +69,10 @@ field syntax, fix it, and retry.
 ### pynakes reports a conflict. What do I do?
 
 A conflict (exit code `2`) means the operation has more than one valid outcome
-and nothing was written. The envelope lists `options`; choose one and retry
-with the flag it names, such as `--allow-duplicate` when importing a DOI that is
-already present. See [Errors and conflicts](llm-integration.md#errors-and-conflicts).
+and nothing was written. The envelope lists `options`; choose one and retry with
+the flag it names, such as `--allow-duplicate` when importing a DOI that is
+already present. See
+[Errors and conflicts](llm-integration.md#errors-and-conflicts).
 
 ## Features
 

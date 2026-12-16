@@ -9,13 +9,16 @@ a supported platform matrix or a complete conformance suite.
 Use a separate empty profile and data directory with sync disabled, an alternate
 loopback port, and synthetic books, collections, notes and PDFs. Confirm its
 server identity differs from the normal profile before writes. Authorize writes
-through Zotero's own dialog. Requests use public HTTP endpoints only; no database
-queries/edits, privileged application APIs or UI automation are required.
+through Zotero's own dialog. Requests use public HTTP endpoints only; no
+database queries/edits, privileged application APIs or UI automation are
+required.
 
 Always pass explicit pagination limits: local reads otherwise return unbounded
 results. Pin requests to the observed server ID and keep revisions scoped to
-that instance. See the official [local API documentation](https://www.zotero.org/support/dev/web_api/v3/local_api)
-and [multiple-instance instructions](https://www.zotero.org/support/kb/multiple_instances).
+that instance. See the official
+[local API documentation](https://www.zotero.org/support/dev/web_api/v3/local_api)
+and
+[multiple-instance instructions](https://www.zotero.org/support/kb/multiple_instances).
 
 ## Observed results
 
@@ -36,25 +39,27 @@ and [multiple-instance instructions](https://www.zotero.org/support/kb/multiple_
 | Restart | Server identity, item data and versions persist; remembered authorization remains usable |
 
 The first twelve-check script passed eleven checks. The initial linked-file test
-incorrectly expected a missing file to produce HTTP 404/409: Zotero still returned
-302 with its file URL. A follow-up explicitly verified the missing path and
-restored the fixture with its hash unchanged. **Resolving a material URL does not
-prove its bytes are available.** The adapter must check the selected local file,
-report absent/inaccessible bytes and verify identity when copying. It must not
-follow arbitrary redirects as HTTP fetches. The initial failure is retained in
-the private experiment evidence rather than counted as a passing check.
+incorrectly expected a missing file to produce HTTP 404/409: Zotero still
+returned 302 with its file URL. A follow-up explicitly verified the missing path
+and restored the fixture with its hash unchanged.
+**Resolving a material URL does not prove its bytes are available.** The adapter
+must check the selected local file, report absent/inaccessible bytes and verify
+identity when copying. It must not follow arbitrary redirects as HTTP fetches.
+The initial failure is retained in the private experiment evidence rather than
+counted as a passing check.
 
 Stored-file upload and restart were subsequent checks. These synthetic results
-justify proceeding with the read adapter and selected material access; successful
-write probes do not imply production write support. Client-assigned keys also
-require an explicit version/precondition on creation; a bare key is rejected.
+justify proceeding with the read adapter and selected material access;
+successful write probes do not imply production write support. Client-assigned
+keys also require an explicit version/precondition on creation; a bare key is
+rejected.
 
 ## Scope still unverified
 
 - Cross-platform behavior, older versions and future upgrades.
-- Actual profile switching, token expiry/revocation and interrupted requests with
-  ambiguous write outcomes; wrong-instance and invalid-key rejection alone do
-  not cover these cases.
+- Actual profile switching, token expiry/revocation and interrupted requests
+    with ambiguous write outcomes; wrong-instance and invalid-key rejection
+    alone do not cover these cases.
 - Group permissions, remote access, unusual item schemas, rich notes and
   annotation transfer.
 - Stable common query semantics, projection-loss reports, persisted source-to-

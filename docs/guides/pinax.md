@@ -8,11 +8,12 @@ on, see [Architecture](architecture.md); for the design philosophy, the
 ## Identity
 
 **pynakes is a reference management engine for BibTeX and BibLaTeX
-bibliographies and their research materials.** A plain `.bib` is a complete working unit: it supports acquisition,
-curation, validation and citation tracking without requiring any downloaded
-materials. Pinax adds citation-key-addressed PDFs and source bundles, together
-with their provenance. The engine keeps references and materials consistent
-through explicit, reviewable operations; the `.bib` remains authoritative.
+bibliographies and their research materials.** A plain `.bib` is a complete
+working unit: it supports acquisition, curation, validation and citation
+tracking without requiring any downloaded materials. Pinax adds
+citation-key-addressed PDFs and source bundles, together with their provenance.
+The engine keeps references and materials consistent through explicit,
+reviewable operations; the `.bib` remains authoritative.
 
 The name is the project's own: *pynakes* is the *pinakes* (πίνακες) Callimachus
 compiled for the Library of Alexandria — an index bound to the holdings it
@@ -39,11 +40,12 @@ come, they live *above or beside* the bib-file-centric core — as
 an opt-in extra (e.g. `pynakes[…]`) or a separate tool — so the core keeps its
 guarantees. See [Deliberately deferred](#deliberately-deferred).
 
-> **Notes are the honest edge case.** A note *about* a paper is bib-adjacent, and
-> a file-centric form would fit the identity cleanly — a `<citekey>.md` beside
-> `<citekey>.pdf`, or a `note` field on the entry. That much is on-identity and
-> cheap. What is deferred is the richer human+agent annotation/memory system;
-> that is the knowledge-base direction and deserves its own design.
+> **Notes are the honest edge case.** A note *about* a paper is bib-adjacent,
+> and a file-centric form would fit the identity cleanly — a `<citekey>.md`
+> beside `<citekey>.pdf`, or a `note` field on the entry. That much is
+> on-identity and cheap. What is deferred is the richer human+agent
+> annotation/memory system; that is the knowledge-base direction and deserves
+> its own design.
 
 ## The pinax: a mode, not a tool
 
@@ -51,12 +53,12 @@ guarantees. See [Deliberately deferred](#deliberately-deferred).
 not a new file format, a new object, or a new command namespace — it is a *mode*
 a bibliography enters when its `pynakes-meta` declares a `pinax-files-dir`:
 
-- A `.bib` with **no** `pinax-files-dir` is a plain bibliography. Nothing changes: no
-  material linting, no fetching, no required PDFs, no extra network or filesystem
-  expectations.
-- A `.bib` **with** a `pinax-files-dir` is a pinax: the same file, the same commands,
-  but file-aware — keys address materials on disk, and operations keep the
-  references and the materials consistent.
+- A `.bib` with **no** `pinax-files-dir` is a plain bibliography. Nothing
+    changes: no material linting, no fetching, no required PDFs, no extra
+    network or filesystem expectations.
+- A `.bib` **with** a `pinax-files-dir` is a pinax: the same file, the same
+    commands, but file-aware — keys address materials on disk, and operations
+    keep the references and the materials consistent.
 
 ```bibtex
 @comment{pynakes-meta:
@@ -77,21 +79,22 @@ and it is a plain `.bib` again, the materials left untouched on disk.
    `pinax: false`) that then need precedence rules to resolve.
 2. **The directory is the substantive fact.** "Is this a pinax?" and "where are
    its materials?" are the same question; the path answers both.
-3. **The consequence it adds is self-justifying.** The one thing a pinax changes
-   — duplicate keys, already a lint finding, block the file-addressing operations
-   (see [invariants](#invariants-the-pinax-mode-adds)) — is *correct and wanted*,
-   and a clear message explains it where it bites, so it needs no ceremonial
-   second flag to feel intentional.
+3. **The consequence it adds is self-justifying.** The one thing a pinax
+    changes — duplicate keys, already a lint finding, block the file-addressing
+    operations (see [invariants](#invariants-the-pinax-mode-adds)) — is
+    *correct and wanted*, and a clear message explains it where it bites, so it
+    needs no ceremonial second flag to feel intentional.
 
 What a toggle reaches for — explicit intent and zero configuration — belongs at
 the UX layer, not as a stored duplicate key:
 
-- A deliberate enable writes the default for you: `pynakes init --pinax refs.bib`
-  (or `metadata set pinax-files-dir`) records `pinax-files-dir: refs.files`, so you opt in on
-  purpose and never have to invent a directory name.
-- The default directory is **`<stem>.files`** (collision-safe when several `.bib`
-  files share a folder). A valueless `pinax-files-dir:` means "I am a pinax — use the
-  default."
+- A deliberate enable writes the default for you:
+    `pynakes init --pinax refs.bib` (or `metadata set pinax-files-dir`) records
+    `pinax-files-dir: refs.files`, so you opt in on purpose and never have to
+    invent a directory name.
+- The default directory is **`<stem>.files`** (collision-safe when several
+    `.bib` files share a folder). A valueless `pinax-files-dir:` means "I am a
+    pinax — use the default."
 
 Behaviors that might one day be toggled independently of whether materials are
 present (an automatic index, say) would get their own keys rather than an
@@ -127,11 +130,11 @@ runs against the same directory never disturb each other. When no write is in
 flight, `.pinax/tmp/` does not exist.
 
 Two version classes share each citation key. The **published** version of record
-carries a `.published` label; the **preprint** (arXiv) carries a `.preprint` label
-on the PDF and a `.source` label on the source folder. The filename alone tells
-you the version — no manifest lookup — and nothing is renamed when a published
-version later appears: you just add `<citekey>.published.pdf` beside the existing
-`.preprint` and `.source` files.
+carries a `.published` label; the **preprint** (arXiv) carries a `.preprint`
+label on the PDF and a `.source` label on the source folder. The filename alone
+tells you the version — no manifest lookup — and nothing is renamed when a
+published version later appears: you just add `<citekey>.published.pdf` beside
+the existing `.preprint` and `.source` files.
 
 | Shape | Path | Meaning |
 | --- | --- | --- |
@@ -142,8 +145,8 @@ version later appears: you just add `<citekey>.published.pdf` beside the existin
 | **Erratum PDF** | `<pinax-files-dir>/<citekey>.erratum.pdf` | Corrected / revised version. |
 
 The filename is *derived* from the citation key, never stored. pynakes discovers
-materials by scanning `pinax-files-dir` against the keys it already knows; there is no
-per-entry `file` field to maintain (see
+materials by scanning `pinax-files-dir` against the keys it already knows; there
+is no per-entry `file` field to maintain (see
 [Breaking with JabRef's `file` field](#breaking-with-jabrefs-file-field)).
 
 ## Three sources of truth
@@ -160,15 +163,15 @@ authoritative-and-irreplaceable:
 
 The load-bearing rule:
 
-> **The manifest records provenance, never presence.** Whether a file *exists* is
-> always answered by the live filesystem.
+> **The manifest records provenance, never presence.** Whether a file *exists*
+> is always answered by the live filesystem.
 
-That preserves the engine's first principle — *the file is the source of truth;
-indexes are rebuildable*. The presence index rebuilds by scanning. Provenance for
-**re-fetchable** files (an arXiv PDF, an open-access DOI PDF) rebuilds by
-re-resolving the identifier. The only irreplaceable bit is the provenance of
-**precious** files — a manually added PDF, an annotated copy — and that bit is
-tiny.
+That preserves the engine's first principle —
+*the file is the source of truth; indexes are rebuildable*. The presence index
+rebuilds by scanning. Provenance for **re-fetchable** files (an arXiv PDF, an
+open-access DOI PDF) rebuilds by re-resolving the identifier. The only
+irreplaceable bit is the provenance of **precious** files — a manually added
+PDF, an annotated copy — and that bit is tiny.
 
 A consequence worth stating plainly: **the basic feature needs no manifest at
 all.** Re-fetchability is derivable from the entry's own identifiers (does it
@@ -177,25 +180,25 @@ is additive — it earns its place by recording provenance for precious files.
 
 ## Invariants the pinax mode adds
 
-These extend the core invariants in
-[Architecture](architecture.md). They apply only when a `pinax-files-dir` is set.
+These extend the core invariants in [Architecture](architecture.md). They apply
+only when a `pinax-files-dir` is set.
 
 1. **Unique keys are a precondition for addressing materials.** Duplicate
-   citation keys are already a problem everywhere — the BibTeX/Biber toolchain
-   warns and drops the duplicate, and pynakes `lint` flags them. The parser still
-   *tolerates* them (it must, so a broken file can be opened and repaired), and
-   that tolerance holds for a pinax too. What a pinax changes is the
-   *consequence*: because the key now addresses a file (`bohr1913` →
-   `bohr1913.preprint.pdf`), any operation that resolves materials by key — fetch,
-   rename-with-files, the presence scan — refuses to act on a duplicated key and
-   reports a conflict until it is resolved. The advisory lint finding becomes a
-   hard precondition for those operations.
+    citation keys are already a problem everywhere — the BibTeX/Biber toolchain
+    warns and drops the duplicate, and pynakes `lint` flags them. The parser
+    still *tolerates* them (it must, so a broken file can be opened and
+    repaired), and that tolerance holds for a pinax too. What a pinax changes is
+    the *consequence*: because the key now addresses a file (`bohr1913` →
+    `bohr1913.preprint.pdf`), any operation that resolves materials by key —
+    fetch, rename-with-files, the presence scan — refuses to act on a duplicated
+    key and reports a conflict until it is resolved. The advisory lint finding
+    becomes a hard precondition for those operations.
 2. **Materials are addressed, not tracked.** The filename is a pure function of
-   the citation key. pynakes derives a path and scans; it records no path per
-   entry and writes no `file` field by default. `pinax-files-dir` itself must be a
-   *relative* path that does not escape the `.bib`'s directory — a pinax never
-   reads or writes outside its own tree, so a hand-edited `pinax-files-dir: /etc` or
-   `../../elsewhere` is rejected.
+    the citation key. pynakes derives a path and scans; it records no path per
+    entry and writes no `file` field by default. `pinax-files-dir` itself must
+    be a *relative* path that does not escape the `.bib`'s directory — a pinax
+    never reads or writes outside its own tree, so a hand-edited
+    `pinax-files-dir: /etc` or `../../elsewhere` is rejected.
 3. **Presence is the filesystem; the manifest is provenance-only and
    rebuildable** for everything except precious files.
 4. **Source bundles are read-only fetched material.** The
@@ -205,21 +208,21 @@ These extend the core invariants in
    only boundary for `.bib` text, all material moves/downloads go through the
    `filestore`/`fetch` mechanism. When references and materials drift apart,
    pynakes **reports** it and offers a reconcile; it never silently resolves it.
-6. **Determinism and the offline default hold.** Fetching is network I/O, but it
-   only happens when the user runs the explicit `asset fetch` command or passes
-   `ref import --fetch`. Nothing about a pinax introduces hidden time, randomness, or
-   network into core logic.
-7. **Operations preserve the pinax.** Any operation that produces a `.bib` from a
-   pinax produces a *pinax* — carrying the materials and per-entry state for the
-   entries it emits. `combine` of pinakes yields a pinax whose
-   `pinax-files-dir` is the
-   union; `split` yields several pinakes, each with its entries' materials. These
-   stay **non-destructive**: materials are plainly **copied** into the outputs (no
-   hardlinks or clever sharing), so inputs remain intact and a wrong result is
-   undone by deleting the outputs. To reclaim disk after a `split`, delete the
-   source pinax — an explicit, reversible step rather than baked-in destruction.
-   Each entry's provenance row is copied alongside, so it survives the move
-   between files without having to live on the entry.
+6. **Determinism and the offline default hold.** Fetching is network I/O, but
+    it only happens when the user runs the explicit `asset fetch` command or
+    passes `ref import --fetch`. Nothing about a pinax introduces hidden time,
+    randomness, or network into core logic.
+7. **Operations preserve the pinax.** Any operation that produces a `.bib` from
+    a pinax produces a *pinax* — carrying the materials and per-entry state for
+    the entries it emits. `combine` of pinakes yields a pinax whose
+    `pinax-files-dir` is the union; `split` yields several pinakes, each with
+    its entries' materials. These stay **non-destructive**: materials are
+    plainly **copied** into the outputs (no hardlinks or clever sharing), so
+    inputs remain intact and a wrong result is undone by deleting the outputs.
+    To reclaim disk after a `split`, delete the source pinax — an explicit,
+    reversible step rather than baked-in destruction. Each entry's provenance
+    row is copied alongside, so it survives the move between files without
+    having to live on the entry.
 
 ## No separate command namespace
 
@@ -243,10 +246,10 @@ property of the data rather than a separate command.
 
 ### Python API shape
 
-The same principle holds in the Python API: **a pinax is a mode of
-`Bibliography`, not a wrapper class.** A bibliography opened from a `.bib` with a
-`pinax-files-dir` exposes a `files` handle (a `FileStore`); one without exposes `None`.
-The lifecycle object does not change.
+The same principle holds in the Python API:
+**a pinax is a mode of `Bibliography`, not a wrapper class.** A bibliography
+opened from a `.bib` with a `pinax-files-dir` exposes a `files` handle (a
+`FileStore`); one without exposes `None`. The lifecycle object does not change.
 
 ```python
 bib = Bibliography.open("refs.bib")
@@ -284,14 +287,15 @@ pynakes asset fetch refs.bib alvarez2019     # one entry
 pynakes asset fetch                          # every entry, lone .bib auto-detected
 ```
 
-(arXiv yields the preprint; a published `<citekey>.published.pdf` lands only when an
-open-access published PDF is found — see [Preprint and published
-versions](#preprint-and-published-versions).)
+(arXiv yields the preprint; a published `<citekey>.published.pdf` lands only
+when an open-access published PDF is found — see
+[Preprint and published versions](#preprint-and-published-versions).)
 
 It obeys the existing [network boundary](architecture.md#network-boundary):
 
 - **Opt-in and testable.** Network access is explicit; the default test
   suite never touches it (fetchers are injectable, as in `importer.py`).
+
 - **Sources.** arXiv first — an entry's arXiv id (via `identity.entry_arxiv_id`)
   yields the preprint PDF at `arxiv.org/pdf/<id>` and the source tarball at
   `arxiv.org/e-print/<id>`, stored as the `.preprint` and `.source` artifacts.
@@ -310,60 +314,55 @@ It obeys the existing [network boundary](architecture.md#network-boundary):
   `similarity-checking` links (e.g. `harvest.aps.org` URLs that serve the
   actual PDF). A step silently returns `None` when it does not know the paper;
   the chain stops at the first hit.
+
 - **Which URL is requested.** A resolved URL is tried as given, with two
-  adjustments ahead of it. An APS-hosted URL (`link.aps.org`,
-  `harvest.aps.org`, …) for an APS article DOI `10.1103/<Journal>.<…>` is
-  preceded by the article's canonical `https://journals.aps.org/<code>/pdf/<doi>`
-  URL (`PhysRev` → `pr`, `PhysRevLett` → `prl`, `PhysRevX` → `prx`,
-  `RevModPhys` → `rmp`, …), because the legacy redirector is often refused or
-  answered with an HTML page. A plain `http://` URL is preceded by its
-  `https://` form. Each candidate is requested once, by a single GET, and the
-  first whose bytes start with `%PDF` is stored; the provenance manifest records
-  that URL, without userinfo, fragment, or query parameters that look like
-  tokens, signatures or keys. APS's newer opaque DOIs name no journal, so they get only the HTTPS
-  upgrade. `PYNAKES_APS_API_TOKEN` is not sent with PDF downloads: it
-  authenticates APS Harvest *metadata* requests only.
-- **Zero-config.** If the `.bib` is not yet a pinax, `asset fetch` records the default
-  `pinax-files-dir` (`<stem>.files`) and creates it — one command bootstraps the pinax.
-- **Atomic writes.** A download lands in a temporary name inside `pinax-files-dir` and
-  is atomically renamed into place; a partial download never leaves a half-file
-  under a citation key. Source tarballs extract safely (no path traversal, no
-  symlinks) into `<citekey>.source/`. An old single-file submission, which
-  arXiv serves as one gzipped file rather than a tarball, lands there as that
-  file, under the name its gzip header records (`main.tex` when it records none).
-- **Bytes only, never extraction.** `asset fetch` retrieves and stores files. It does
-  **not** parse PDF content — that is [deferred](#deliberately-deferred).
-- **Graceful gaps.** `asset fetch` stores only what exists and never errors on a gap.
-  An entry with no arXiv id and no resolvable open-access DOI simply has nothing
-  to fetch — it lands in `skipped` with a reason, not `failed`. A PDF-only e-print
-  (no source tree) skips the source step, so no empty `<citekey>.source/` is
-  created. `failed` is reserved for an actual download or I/O error. When an
-  entry needs an arXiv id it does not have — `--material preprint`/`source`, or
-  `best-pdf` with no open-access published PDF — and it has a DOI, the skip
-  reason says so and names `pynakes enrich --published --online`, which looks
-  one up by DOI ([backfill](#recovering-the-arxiv-source-for-published-papers)).
-  Nothing attaches a preprint automatically.
+    adjustments ahead of it. An APS-hosted URL (`link.aps.org`,
+    `harvest.aps.org`, …) for an APS article DOI `10.1103/<Journal>.<…>` is
+    preceded by the article's canonical
+    `https://journals.aps.org/<code>/pdf/<doi>` URL (`PhysRev` → `pr`,
+    `PhysRevLett` → `prl`, `PhysRevX` → `prx`, `RevModPhys` → `rmp`, …), because
+    the legacy redirector is often refused or answered with an HTML page. A
+    plain `http://` URL is preceded by its `https://` form. Each candidate is
+    requested once, by a single GET, and the first whose bytes start with `%PDF`
+    is stored; the provenance manifest records that URL, without userinfo,
+    fragment, or query parameters that look like tokens, signatures or keys.
+    APS's newer opaque DOIs name no journal, so they get only the HTTPS upgrade.
+    `PYNAKES_APS_API_TOKEN` is not sent with PDF downloads: it authenticates APS
+    Harvest *metadata* requests only.
+
+- **Zero-config.** If the `.bib` is not yet a pinax, `asset fetch` records the
+    default `pinax-files-dir` (`<stem>.files`) and creates it — one command
+    bootstraps the pinax.
+
+- **Atomic writes.** A download lands in a temporary name inside
+    `pinax-files-dir` and is atomically renamed into place; a partial download
+    never leaves a half-file under a citation key. Source tarballs extract
+    safely (no path traversal, no symlinks) into `<citekey>.source/`. An old
+    single-file submission, which arXiv serves as one gzipped file rather than a
+    tarball, lands there as that file, under the name its gzip header records
+    (`main.tex` when it records none).
+
+- **Bytes only, never extraction.** `asset fetch` retrieves and stores files.
+    It does **not** parse PDF content — that is
+    [deferred](#deliberately-deferred).
+
+- **Graceful gaps.** `asset fetch` stores only what exists and never errors on
+    a gap. An entry with no arXiv id and no resolvable open-access DOI simply
+    has nothing to fetch — it lands in `skipped` with a reason, not `failed`. A
+    PDF-only e-print (no source tree) skips the source step, so no empty
+    `<citekey>.source/` is created. `failed` is reserved for an actual download
+    or I/O error. When an entry needs an arXiv id it does not have —
+    `--material preprint`/`source`, or `best-pdf` with no open-access published
+    PDF — and it has a DOI, the skip reason says so and names
+    `pynakes enrich --published --online`, which looks one up by DOI
+    ([backfill](#recovering-the-arxiv-source-for-published-papers)). Nothing
+    attaches a preprint automatically.
+
 - **`best-pdf` falls back on failure too.** When the published PDF is
   unavailable *or* its download fails, `best-pdf` fetches the preprint PDF
   instead. A failure the preprint made up for is not in `failed`; it is
   reported as a `download_failed` warning with `fallback: "preprint_pdf"`.
-- **Envelope.** `asset fetch` extends the standard JSON envelope with `fetched` /
-  `skipped` / `failed` lists; `modified` reflects whether the `.bib` changed (e.g.
-  a `pinax-files-dir` was recorded), not the downloads themselves. The counts are
-  in `summary`:
 
-  | Key | Counts |
-  | --- | --- |
-  | `requested` | entries the run considered (the selection, or the whole bibliography) |
-  | `fetched` | items in `fetched` |
-  | `already_present` | skips because what the policy selects is already stored |
-  | `unavailable` | skips because a requested material could not be had: no identifier, no open-access copy, a page that was not a PDF, … |
-  | `failed` | items in `failed` |
-  | `planned` | a dry run's would-fetch items |
-
-  `already_present + unavailable + planned` is the length of `skipped`. Each
-  failed download also adds a warning object
-  `{"type": "download_failed", "key", "artifact", "message"}`.
 - **Attempts.** Every failed item, and every skipped published or supplement
   PDF, carries `attempts`: one object per request, in order, with `url` (as
   requested), `final_url` (after redirects), the HTTP `status`, the response
@@ -374,6 +373,7 @@ It obeys the existing [network boundary](architecture.md#network-boundary):
   is kept. Human output summarizes them as host, status and content type. A skip
   that needed no request (an entry with no DOI, say) has no `attempts`; a
   published PDF for which resolution found no URL has `attempts: []`.
+
 - **`--strict`.** By default a partial run exits `0` with `status: "success"`.
   `--strict` makes it a completeness gate: exit `1` when `summary.failed` or
   `summary.unavailable` is non-zero. Already-present materials pass. The full
@@ -386,10 +386,27 @@ It obeys the existing [network boundary](architecture.md#network-boundary):
   `doi` or `arxiv_id` it would be requested by, and `fallback: true` on the
   preprint `best-pdf` only falls back to when no published PDF is found.
 
+The `asset fetch` JSON envelope adds `fetched`, `skipped` and `failed` lists.
+The `modified` field reports changes to the `.bib`, such as recording a
+`pinax-files-dir`. Download counts appear in `summary`.
+
+| Key | Counts |
+| --- | --- |
+| `requested` | entries the run considered (the selection, or the whole bibliography) |
+| `fetched` | items in `fetched` |
+| `already_present` | skips because what the policy selects is already stored |
+| `unavailable` | skips because a requested material could not be had: no identifier, no open-access copy, a page that was not a PDF, … |
+| `failed` | items in `failed` |
+| `planned` | a dry run's would-fetch items |
+
+`already_present + unavailable + planned` is the length of `skipped`. Each
+failed download also adds a warning object
+`{"type": "download_failed", "key", "artifact", "message"}`.
+
 What `asset fetch` downloads is **governed by metadata** — a single
-`pinax-fetch-policy`
-key, a comma-separated list of artifact names, selects what to download (it never
-triggers network access on its own during offline operations). A repeatable
+`pinax-fetch-policy` key, a comma-separated list of artifact names, selects what
+to download (it never triggers network access on its own during offline
+operations). A repeatable
 `--material preprint|published|source|supplement|best-pdf` overrides the
 metadata policy for one call:
 
@@ -408,36 +425,39 @@ metadata (`doi`, `journal`, …) and the arXiv `eprint` on the *same* entry, and
 and the two version classes hang off it by name:
 
 - `<citekey>.published.pdf` — the **published** version of record.
-- `<citekey>.preprint.pdf` and `<citekey>.source/` — the **arXiv** PDF and source.
+- `<citekey>.preprint.pdf` and `<citekey>.source/` — the **arXiv** PDF and
+    source.
 
-The `pinax-fetch-policy` key selects what `asset fetch` downloads: `preprint` the arXiv
-PDF, `source` the arXiv source tree, `published` the `.published.pdf`
+The `pinax-fetch-policy` key selects what `asset fetch` downloads: `preprint`
+the arXiv PDF, `source` the arXiv source tree, `published` the `.published.pdf`
 PDF, and `supplement` the `.supplement.pdf` PDF — set in metadata (or overridden
-per invocation with `--material`). Supplement fetching writes one unambiguous publisher-advertised
-PDF; when several files are advertised it reports the candidates without
-choosing one. The `bestpdf` policy (the default)
-tries the published PDF first and falls back to the preprint when no open-access
-copy is available. Because
-published PDFs are usually paywalled, the preprint is what reliably arrives; the
-published `<citekey>.published.pdf` shows up only when it is open-access.
-The resolution chain handles the gap: OpenAlex's `best_oa_location` is filtered
-to publisher-hosted URLs only, and when no direct `pdf_url` is available,
-[publisher-specific overrides](#published-pdf-resolution-chain) or CrossRef
-are tried as fallbacks.
+per invocation with `--material`). Supplement fetching writes one unambiguous
+publisher-advertised PDF; when several files are advertised it reports the
+candidates without choosing one. The `bestpdf` policy (the default) tries the
+published PDF first and falls back to the preprint when no open-access copy is
+available. Because published PDFs are usually paywalled, the preprint is what
+reliably arrives; the published `<citekey>.published.pdf` shows up only when it
+is open-access. The resolution chain handles the gap: OpenAlex's
+`best_oa_location` is filtered to publisher-hosted URLs only, and when no direct
+`pdf_url` is available,
+[publisher-specific overrides](#published-pdf-resolution-chain) or CrossRef are
+tried as fallbacks.
 
-For subscription content, `asset fetch --material published --access institutional`
-adds an explicit publisher-landing-page fallback. It relies only on where the
-request comes from: publishers that grant access by network address accept it
-from a campus network, or from an institutional VPN that routes the traffic
-through the institution. Requests connect directly; environment proxy settings
-(`HTTP_PROXY`, `HTTPS_PROXY`) are ignored, and a library proxy that rewrites
-URLs (EZproxy and the like) is not used. The landing-page request and every
-download go through the same guarded client as all other requests (public
-destinations only, redirects included; see
-[Network and privacy](network-and-privacy.md#headers-and-credentials)). It
-does not collect credentials, import browser cookies, automate SSO, or bypass
+For subscription content,
+`asset fetch --material published --access institutional` adds an explicit
+publisher-landing-page fallback. It relies only on where the request comes from:
+publishers that grant access by network address accept it from a campus network,
+or from an institutional VPN that routes the traffic through the institution.
+Requests connect directly; environment proxy settings (`HTTP_PROXY`,
+`HTTPS_PROXY`) are ignored, and a library proxy that rewrites URLs (EZproxy and
+the like) is not used. The landing-page request and every download go through
+the same guarded client as all other requests (public destinations only,
+redirects included; see
+[Network and privacy](network-and-privacy.md#headers-and-credentials)). It does
+not collect credentials, import browser cookies, automate SSO, or bypass
 publisher controls. A login page is reported as authentication required rather
-than stored as a PDF. The same access mode can be combined with `--material supplement`.
+than stored as a PDF. The same access mode can be combined with
+`--material supplement`.
 
 **The version of record is the canonical copy.** `<citekey>.published.pdf` is
 the *version of record* (what you cite), and it is also the **canonical**
@@ -477,20 +497,25 @@ by DOI and, when a preprint exists, backfills the arXiv id.
   work's `locations[]` for an `arxiv.org/abs/<id>` URL and parses it with the
   shared identifier helpers. When OpenAlex has the work but not the arXiv
   location, the resolver falls back to Semantic Scholar's `externalIds.ArXiv`.
+
 - **Network boundary.** Behind `--online`, provider fetchers are injectable
-  exactly like `importer.fetch_arxiv_atom`, and share the one cache seam
-  (`provider_cache.open_cache`), which memoizes in process and writes a file only
-  when `--cache-file` names one. The default test suite never touches the network.
+    exactly like `importer.fetch_arxiv_atom`, and share the one cache seam
+    (`provider_cache.open_cache`), which memoizes in process and writes a file
+    only when `--cache-file` names one. The default test suite never touches the
+    network.
+
 - **Fields written**, dialect-aware (via `library_dialect`), through the
   surgical `editing.set_entry_field` and never overwriting an existing value:
-  - biblatex → `eprint = {<id>}`, `eprinttype = {arxiv}`
-  - bibtex → `eprint = {<id>}`, `archiveprefix = {arXiv}`
+    - biblatex → `eprint = {<id>}`, `eprinttype = {arxiv}`
+    - bibtex → `eprint = {<id>}`, `archiveprefix = {arXiv}`
 
-  Both pairs are read back as the entry's arXiv id, so either makes the source
-  fetchable; the dialect choice is only about idiomatic output.
+    Both pairs are read back as the entry's arXiv id, so either makes the source
+    fetchable; the dialect choice is only about idiomatic output.
+
 - **Graceful gaps.** No provider record, or records with no arXiv id, is a skip
   with a reason — never an error. The backfill only *adds* an identifier; it
   never changes the citation identity (`doi` / `journal` / type stay put).
+
 - **Envelope.** It reports through `enrich`'s `updates` (a `FieldUpdate` per
   `eprint`/`eprinttype` written) and `changed_entries` / `changed_fields`, with
   no other top-level keys. It writes no provenance manifest entry — the
@@ -523,8 +548,8 @@ mutates an existing `pinax-files-dir` rather than writing fresh outputs the way
 
 ## Provenance manifest
 
-The manifest is additive and optional, at `<pinax-files-dir>/.pinax/manifest.json`, and
-records **provenance only**:
+The manifest is additive and optional, at
+`<pinax-files-dir>/.pinax/manifest.json`, and records **provenance only**:
 
 ```json
 {
@@ -542,18 +567,19 @@ records **provenance only**:
 }
 ```
 
-- **Keyed by citation key** for human-diffability and to mirror the filenames; a
-  `keys rename` re-keys the row (a cheap JSON edit that cannot half-fail like a
-  binary move). The durable identity lives *inside* each row (`source`), so even a
-  botched rename is recoverable.
+- **Keyed by citation key** for human-diffability and to mirror the filenames;
+    a `keys rename` re-keys the row (a cheap JSON edit that cannot half-fail
+    like a binary move). The durable identity lives *inside* each row
+    (`source`), so even a botched rename is recoverable.
 - It never records presence. A row may exist for a deleted file; that is drift,
   surfaced by `asset check`, not a second source of truth.
 - `refetchable: false` marks a precious file — the one thing in `.pinax/` worth
   keeping for its own sake.
 - Each artifact records when it was obtained — `fetched_date` (downloaded by
-  `asset fetch`) or `added_date` (manually placed) — as provenance. It is not a
-  canonical-selection input: `canonical_*` is derived from which files are
-  present. See [Preprint and published versions](#preprint-and-published-versions).
+    `asset fetch`) or `added_date` (manually placed) — as provenance. It is not
+    a canonical-selection input: `canonical_*` is derived from which files are
+    present. See
+    [Preprint and published versions](#preprint-and-published-versions).
 
 ## Agent surface
 
@@ -572,22 +598,22 @@ pinax annotates every entry with what is available locally:
 }
 ```
 
-This is the contract that lets an agent working in the repository **resolve a
-local path and read the paper without re-downloading it** — it reads
+This is the contract that lets an agent working in the repository
+**resolve a local path and read the paper without re-downloading it** — it reads
 `canonical_pdf` (here the published version; with no published PDF it would be
-the arXiv version, and `canonical_source` its source tree) — and knows, for what is missing, whether a
-`asset fetch` could retrieve it. It is a derived view over the
-filesystem scan, emitted through the same documented JSON envelope as every other
-command.
+the arXiv version, and `canonical_source` its source tree) — and knows, for what
+is missing, whether a `asset fetch` could retrieve it. It is a derived view over
+the filesystem scan, emitted through the same documented JSON envelope as every
+other command.
 
 ## Breaking with JabRef's `file` field
 
-JabRef records attachments in a per-entry `file` field. A pinax deliberately does
-**not** use it as the source of truth: the naming convention
+JabRef records attachments in a per-entry `file` field. A pinax deliberately
+does **not** use it as the source of truth: the naming convention
 (`<citekey>.published.pdf`, `<citekey>.preprint.pdf`, …) is canonical, so there
-is no per-entry path to drift from the filesystem. This is a
-conscious break with JabRef compatibility for this one relationship — acceptable
-for a materials directory driven by pynakes and read by agents.
+is no per-entry path to drift from the filesystem. This is a conscious break
+with JabRef compatibility for this one relationship — acceptable for a materials
+directory driven by pynakes and read by agents.
 
 Because the convention is canonical, the `file` field is *derivable*: emitting
 `file` descriptors for JabRef users would be an explicit, opt-in export, never
@@ -604,8 +630,8 @@ tool, such as the library-scoped Bimas application — never woven into the core
 write path.
 
 - **Full-text extraction** of PDF/source content into text.
-- **Search over content** and any derived index (e.g. SQLite FTS) — distinct from
-  `search` over `.bib` fields.
+- **Search over content** and any derived index (e.g. SQLite FTS) — distinct
+    from `search` over `.bib` fields.
 - **RAG / embeddings** and an agent vector store.
 - **Rich notes / annotation / agent memory** (beyond a simple file-centric
   `<citekey>.md` or `note` field, which would be on-identity).

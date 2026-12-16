@@ -101,10 +101,11 @@ catalogue = ".cache/research.sqlite"
 ```
 
 Then call `Library.open("research.library.toml")`. Only `pynakes-library` and
-`members` are required; the keys above plus an optional `routing` table form the schema. Unknown
-keys are errors. All paths are relative to the manifest folder, independently of the
-working directory. Per-bibliography settings remain in each `.bib`. The
-`catalogue` path is reserved: this API does not create or read an index.
+`members` are required; the keys above plus an optional `routing` table form the
+schema. Unknown keys are errors. All paths are relative to the manifest folder,
+independently of the working directory. Per-bibliography settings remain in each
+`.bib`. The `catalogue` path is reserved: this API does not create or read an
+index.
 
 Members follow declaration order, with each pattern sorted and resolved path
 aliases read once. Patterns are case-sensitive, include hidden names and support
@@ -244,12 +245,12 @@ print(coll.diff())
 result = coll.commit()
 ```
 
-`Bibliography` owns the load → stage → preview → commit lifecycle for one `.bib` file.
-It keeps the file as the source of truth: staged operations mutate the in-memory
-`BibFile` only, `preview()` returns the would-be file text, `diff()` returns a
-unified diff, and `commit()` writes atomically through the same validation path
-as the CLI. `reset()` discards staged edits and `reload(force=True)` re-reads
-from disk.
+`Bibliography` owns the load → stage → preview → commit lifecycle for one `.bib`
+file. It keeps the file as the source of truth: staged operations mutate the
+in-memory `BibFile` only, `preview()` returns the would-be file text, `diff()`
+returns a unified diff, and `commit()` writes atomically through the same
+validation path as the CLI. `reset()` discards staged edits and
+`reload(force=True)` re-reads from disk.
 
 `commit()` checks a size/mtime/content fingerprint captured at `open`; if the
 file changed underneath, it raises `ExternalModificationError` instead of
@@ -389,14 +390,15 @@ recent_gaps.to_dict()  # JSON-friendly description of the parsed expression
 Pass `cited_keys=` to enable the `used` / `unused` predicates. Operators cover
 substring, equality, ordered comparison (numeric, partial-date, or textual),
 list membership, regular expressions, fuzzy similarity, and field
-presence/absence; see the [selector reference](../guides/usage.md#selecting-entries-where).
+presence/absence; see the
+[selector reference](../guides/usage.md#selecting-entries-where).
 
 ## Search
 
-`search_entries` is read-only. Terms are ANDed, a bare `OR` makes neighbouring terms
-alternatives, `field:term` scopes a term, and
-`fuzzy=True` also accepts misspellings. Each result carries the fields it matched
-plus one `FieldMatch` per hit explaining it:
+`search_entries` is read-only. Terms are ANDed, a bare `OR` makes neighbouring
+terms alternatives, `field:term` scopes a term, and `fuzzy=True` also accepts
+misspellings. Each result carries the fields it matched plus one `FieldMatch`
+per hit explaining it:
 
 ```python
 from pynakes.query import parse_query
@@ -428,8 +430,8 @@ print(coll.diff())
 ```
 
 `import_reference()` auto-detects the identifier type, fetches metadata only (no
-PDFs), and — for arXiv — emits `@online` for BibLaTeX bibliographies and `@misc` for
-BibTeX ones, per the bibliography's `dialect` (or JabRef's `databaseType`).
+PDFs), and — for arXiv — emits `@online` for BibLaTeX bibliographies and `@misc`
+for BibTeX ones, per the bibliography's `dialect` (or JabRef's `databaseType`).
 
 For lower-level workflows, `pynakes.importer.prepare_imported_reference`,
 `pynakes.importer.prepare_imported_entry`, and `pynakes.importer.render_entry`

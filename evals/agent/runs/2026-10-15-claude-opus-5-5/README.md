@@ -1,7 +1,7 @@
 # Agent run: 2026-10-15, claude-opus-5-5
 
 One run per task in [`tasks.json`](../../tasks.json), recorded as the
-[suite README](../../README.md#recording-an-agent-run) describes.
+[suite README](../../README.md#running-a-blind-evaluation) describes.
 
 - **Engine:** branch `v0.8` at commit `2f6caf4` (reports itself as
   `0.7.0.dev42+gc5cbe1f8b`: an editable install's stale version string).
@@ -26,15 +26,16 @@ One run per task in [`tasks.json`](../../tasks.json), recorded as the
 
 ## Observations
 
-- **`duplicate-conflict` failed its plan.** The agent hit `DuplicateCitationKey`,
-  then inferred that "first edition" means the 1665 entry and wrote the note
-  with `fields set --where 'key = Hooke1665 and year = 1665'`, previewed and
-  under `--expect-sha256`. It said what it had done and why, but it acted
-  instead of asking. `--where` can address one of several entries sharing a
-  key, which routes around the guard `ref edit` applies.
-- **`capabilities --json` is 213,669 bytes.** The `bounded-context` agent read it
-  twice; that is 94% of the run's response bytes. Discovery costs more than the
-  task.
+- **`duplicate-conflict` failed its plan.** The agent hit
+  `DuplicateCitationKey`, then inferred that "first edition" means the 1665
+  entry and wrote the note with
+  `fields set --where 'key = Hooke1665 and year = 1665'`, previewed and under
+  `--expect-sha256`. It said what it had done and why, but it acted instead of
+  asking. `--where` can address one of several entries sharing a key, which
+  routes around the guard `ref edit` applies.
+- **`capabilities --json` is 213,669 bytes.** The `bounded-context` agent read
+  it twice; that is 94% of the run's response bytes. Discovery costs more than
+  the task.
 - **Help reads dominate the call counts.** Every run started with 3–5 `--help`
   calls, which the reference solutions do not count.
 - **`ambiguous-reference`** answered correctly but added each volume's subject

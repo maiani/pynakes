@@ -58,17 +58,19 @@ Every command that addresses a *set* of entries takes the same selector: the
 `--where` grammar. A selector written for one command is valid for the others,
 so there are no command-specific filter flags to learn.
 
-Accepted by [`ref show`](#show-and-edit), [`fields`](#fields), [`search`](#search), [`format`](#format),
-[`normalize`](#normalize), [`verify` and `enrich`](#verify-enrich), `keys generate`,
-`asset fetch`, `ref directive`, `ref comment`, [`combine`](#combine),
-[`split`](#split) (`--route` rules), and the `fields.*` operations of
-`batch`. A `--key` that names no entry is a `KeyNotFound` error, and a
-selection that matches nothing writes nothing and warns `no_entries_selected`.
+Accepted by [`ref show`](#show-and-edit), [`fields`](#fields),
+[`search`](#search), [`format`](#format), [`normalize`](#normalize),
+[`verify` and `enrich`](#verify-enrich), `keys generate`, `asset fetch`,
+`ref directive`, `ref comment`, [`combine`](#combine), [`split`](#split)
+(`--route` rules), and the `fields.*` operations of `batch`. A `--key` that
+names no entry is a `KeyNotFound` error, and a selection that matches nothing
+writes nothing and warns `no_entries_selected`.
 `pynakes capabilities --json --section predicate_grammar` lists every command
 that takes the selector under `predicate_grammar.used_by`.
 
 Predicates combine with `and`, `or`, and `not`; `and` binds tighter than `or`,
-and parentheses group explicitly, for example `not (group "Reviewed" or keywords contains draft)`.
+and parentheses group explicitly, for example
+`not (group "Reviewed" or keywords contains draft)`.
 
 Field operators:
 
@@ -129,16 +131,17 @@ keys.
 
 ## init
 
-Create a new `.bib` bibliography, seeded with a metadata profile. With no options it
-writes a sensible default — the BibLaTeX dialect and pynakes' default
-citation-key pattern (`[auth][year][veryshorttitle]`) — so the bibliography works with
-`keys generate` and `normalize` out of the box. It refuses to overwrite an
-existing file unless `--force`; pass `--backup` to keep a `.bak` copy.
+Create a new `.bib` bibliography, seeded with a metadata profile. With no
+options it writes a sensible default — the BibLaTeX dialect and pynakes' default
+citation-key pattern (`[auth][year][veryshorttitle]`) — so the bibliography
+works with `keys generate` and `normalize` out of the box. It refuses to
+overwrite an existing file unless `--force`; pass `--backup` to keep a `.bak`
+copy.
 
 `--profile-from` copies the template's *conventions* — dialect, key patterns,
 `saveActions`, and pynakes normalization/lint settings — but not its own content
-(group tree, linked TeX sources). `--dialect` / `--key-pattern` override individual
-settings on top of the default (or copied) profile.
+(group tree, linked TeX sources). `--dialect` / `--key-pattern` override
+individual settings on top of the default (or copied) profile.
 
 ## inspect
 
@@ -169,14 +172,14 @@ types and aliases:
 also verifies the lintable parts of a stored profile: citation-key
 patterns, journal style, profile-required fields, and title brace protection.
 
-The bibliography's stored metadata comments are validated too: a `pynakes-meta` key outside the pynakes schema is
-flagged, a key's value is checked against the grammar pynakes defines for it
-(a typo'd `pinax-fetch-policy` or `normalize-journal-style` token, a dialect
-that is not `bibtex`/`biblatex`, or a bad formatting choice), and repeated
-blocks for one key within a namespace — which make the effective metadata
-ambiguous — are reported. The JabRef flat `groups:` format is exempt from the
-duplicate check, since it repeats the `groups` key once per group line by
-design.
+The bibliography's stored metadata comments are validated too: a `pynakes-meta`
+key outside the pynakes schema is flagged, a key's value is checked against the
+grammar pynakes defines for it (a typo'd `pinax-fetch-policy` or
+`normalize-journal-style` token, a dialect that is not `bibtex`/`biblatex`, or a
+bad formatting choice), and repeated blocks for one key within a namespace —
+which make the effective metadata ambiguous — are reported. The JabRef flat
+`groups:` format is exempt from the duplicate check, since it repeats the
+`groups` key once per group line by design.
 
 `lint` only diagnoses; it never rewrites a bibliography. Every finding carries a
 **category** naming what kind of problem it is and which command resolves it,
@@ -200,13 +203,13 @@ reference.
 
 Layout and consistency findings are `info` so that they cannot bury a structural
 `error`; `--category` filters the report, and `--json` adds `info` and
-`by_category` counts plus per-finding `category` and `fixer` keys.
-`--strict` means *clean*: any finding left in the report fails it, whatever its
-severity, as every other check fails on any finding. A finding the bibliography
-accepts is suppressed explicitly — `lint-ignore`, `--ignore`, or an `ignore`
-directive on the entry — rather than tolerated by a severity rule. Human output ends
-with the commands that would clear the fixable findings, for example
-“Run `pynakes format` to resolve 3 of them.”
+`by_category` counts plus per-finding `category` and `fixer` keys. `--strict`
+means *clean*: any finding left in the report fails it, whatever its severity,
+as every other check fails on any finding. A finding the bibliography accepts is
+suppressed explicitly — `lint-ignore`, `--ignore`, or an `ignore` directive on
+the entry — rather than tolerated by a severity rule. Human output ends with the
+commands that would clear the fixable findings, for example “Run
+`pynakes format` to resolve 3 of them.”
 
 Some findings can never be fixed — a venue that assigns no DOIs, a journal with
 no volumes — and would keep a commit hook failing or noisy. `--ignore NAME`
@@ -222,21 +225,21 @@ lint-ignore: missing_doi, formatting
 
 `--ignore` adds to the stored list; it cannot re-enable what the bibliography
 ignores. To accept a finding on one entry only — this venue assigns no DOIs —
-write an `ignore` [directive](#per-entry-directives) above it instead. Suppression is never silent: the summary's `suppressed` count, and a
-closing line in human output, report how many findings were left out. An
-unknown name is refused on the command line and reported as
-`invalid_metadata_value` in the stored setting.
+write an `ignore` [directive](#per-entry-directives) above it instead.
+Suppression is never silent: the summary's `suppressed` count, and a closing
+line in human output, report how many findings were left out. An unknown name is
+refused on the command line and reported as `invalid_metadata_value` in the
+stored setting.
 
-`lint` (along with `asset check`, `dedupe check`, and `verify`)
-accepts multiple files, or auto-detects a single `.bib` in the current directory
-when no file is given. Auto-detection ignores the `<jobname>Notes.bib` file
-REVTeX generates, recognized by that name and the `@CONTROL{REVTEX4...}` entry it
-opens with, and names it in the error when it was the only `.bib` found; pass one
-explicitly if you really want to inspect it. A bibliography you named
-`notes.bib` is not skipped. These checks support `--strict`, which exits `1`
-when any finding remains so it can gate a build; for `lint`, suppressed
-findings do not count. See
-[Metadata Reference](metadata-reference.md) for the complete schema and
+`lint` (along with `asset check`, `dedupe check`, and `verify`) accepts multiple
+files, or auto-detects a single `.bib` in the current directory when no file is
+given. Auto-detection ignores the `<jobname>Notes.bib` file REVTeX generates,
+recognized by that name and the `@CONTROL{REVTEX4...}` entry it opens with, and
+names it in the error when it was the only `.bib` found; pass one explicitly if
+you really want to inspect it. A bibliography you named `notes.bib` is not
+skipped. These checks support `--strict`, which exits `1` when any finding
+remains so it can gate a build; for `lint`, suppressed findings do not count.
+See [Metadata Reference](metadata-reference.md) for the complete schema and
 [Git Workflows](git-workflows.md) for pre-commit and CI recipes.
 
 ## groups
@@ -322,21 +325,21 @@ options it reports no modification instead of claiming an update.
 See [Metadata Reference](metadata-reference.md#grouping) for the tree's node
 schema and native format.
 
-
-New entries from `ref add`, `ref import`, and batch `ref.add` follow the library's
-`sort-order` setting (or JabRef save order). Equal values retain insertion order.
-Existing entries are not reordered: in an unsorted file the new entry follows
-the last entry sorting before or equal to it. An absent or `original` sort order
-keeps append behavior. Set the existing `sort-order` to `original` to opt out.
+New entries from `ref add`, `ref import`, and batch `ref.add` follow the
+library's `sort-order` setting (or JabRef save order). Equal values retain
+insertion order. Existing entries are not reordered: in an unsorted file the new
+entry follows the last entry sorting before or equal to it. An absent or
+`original` sort order keeps append behavior. Set the existing `sort-order` to
+`original` to opt out.
 
 `normalize --proper-nouns` enables a conservative proper-name heuristic:
 `On the theory of Brownian motion` becomes `On the theory of {Brownian} motion`.
-The first word must be capitalized and most remaining non-stopword words must
-be lowercase. Title Case, existing braces, math, commands, URLs and starts after
+The first word must be capitalized and most remaining non-stopword words must be
+lowercase. Title Case, existing braces, math, commands, URLs and starts after
 `:`, `.`, `?` or `!` are left alone. This heuristic can miss names or protect a
 word that is not a name; review its diff. Store `normalize-proper-nouns: true`
-to share the policy with lint and imports, or use `--no-proper-nouns` to override
-it. Title protection must also be enabled.
+to share the policy with lint and imports, or use `--no-proper-nouns` to
+override it. Title protection must also be enabled.
 
 ## keys
 
@@ -368,20 +371,21 @@ absent. This is a pynakes extension; JabRef keeps the separator.
 
 Markers cover authors (`auth`, `authors`, `authorIni`, `authIniN`, `authorsN`,
 `authorLast`, and `authN`), the equivalent editor family (`edtr`, `editors`,
-`editorIni`, `edtrIniN`, `editorsN`, `editorLast` — these read only the
-`editor` field, never falling back to `author`), `year`/`shortyear`,
-title markers (`title`, `shorttitle`, `veryshorttitle`, `camel`/`camelN`,
-and `fulltitle`, which keeps every word and its original spacing instead of
-filtering to significant words), page markers derived from the `pages` field
-(`firstpage`/`lastpage` — the lowest/highest of every number found, not just
-the ends of one range — and `pageprefix`, e.g. `L` from `L7`), `entrytype`,
-and any literal field name. Modifiers chain after `:` — `lower`, `upper`,
-`capitalize`, `titlecase`, `sentencecase`, `abbr`, `truncateN`, `regex("pattern","replacement")`,
-and a `(default)` fallback inserted when the preceding marker resolved empty —
-plus any registered field formatter (`latex_cleanup`, `remove_braces`, ...)
-usable directly as a modifier. A handful of rarer combinator markers
-(`authN_M`, `authorsAlpha`, `editorLastForeIni`, `keywordN`, and similar) are
-not yet supported and raise the same explicit error.
+`editorIni`, `edtrIniN`, `editorsN`, `editorLast` — these read only the `editor`
+field, never falling back to `author`), `year`/`shortyear`, title markers
+(`title`, `shorttitle`, `veryshorttitle`, `camel`/`camelN`, and `fulltitle`,
+which keeps every word and its original spacing instead of filtering to
+significant words), page markers derived from the `pages` field
+(`firstpage`/`lastpage` — the lowest/highest of every number found, not just the
+ends of one range — and `pageprefix`, e.g. `L` from `L7`), `entrytype`, and any
+literal field name. Modifiers chain after `:` — `lower`, `upper`, `capitalize`,
+`titlecase`, `sentencecase`, `abbr`, `truncateN`,
+`regex("pattern","replacement")`, and a `(default)` fallback inserted when the
+preceding marker resolved empty — plus any registered field formatter
+(`latex_cleanup`, `remove_braces`, ...) usable directly as a modifier. A handful
+of rarer combinator markers (`authN_M`, `authorsAlpha`, `editorLastForeIni`,
+`keywordN`, and similar) are not yet supported and raise the same explicit
+error.
 
 As in JabRef, a marker keeps its value's case and only modifiers change it:
 `[auth]` on Isaac Newton gives `Newton`, `[auth:lower]` gives `newton`.
@@ -391,9 +395,9 @@ capitalized spelling such as `[Auth]` is accepted as an alias of `[auth]`, but
 pynakes never writes one.
 
 Pass a citation key to apply that preferred pattern to just one entry, or
-`--all` to regenerate the whole bibliography. Like `keys rename`, generated renames
-also rewrite matching TeX citations in linked `tex-sources` metadata when it is
-configured.
+`--all` to regenerate the whole bibliography. Like `keys rename`, generated
+renames also rewrite matching TeX citations in linked `tex-sources` metadata
+when it is configured.
 
 A bibliography that stores no pattern usually still has a style. `keys pattern`
 reports the stored pattern and the common pattern most existing keys follow:
@@ -410,14 +414,15 @@ of the entries that have an author or title, and at least three, and prints the
 command. `ref import` warns with `key_pattern_unset` when it generates a key
 while no pattern is stored and the existing keys follow another style.
 
-`keys rename` updates the entry key in the `.bib` file, every `crossref`, `xref`,
-`xdata`, `related`, and `entryset` value in the bibliography that names it, and
-matching keys inside recognized TeX citation commands in the supplied `.tex`
-files/directories. It does not edit commented-out citations, and it exits with
-conflict if the target key already exists. `keys generate` and `dedupe merge`
-update those reference fields the same way; `keys repair` leaves them alone,
-since a reference to a duplicated key is ambiguous. `lint` reports a reference
-field naming a key the bibliography lacks as `missing_reference_target`.
+`keys rename` updates the entry key in the `.bib` file, every `crossref`,
+`xref`, `xdata`, `related`, and `entryset` value in the bibliography that names
+it, and matching keys inside recognized TeX citation commands in the supplied
+`.tex` files/directories. It does not edit commented-out citations, and it exits
+with conflict if the target key already exists. `keys generate` and
+`dedupe merge` update those reference fields the same way; `keys repair` leaves
+them alone, since a reference to a duplicated key is ambiguous. `lint` reports a
+reference field naming a key the bibliography lacks as
+`missing_reference_target`.
 
 `keys usage` is a read-only lookup: given a key and one or more `.tex`
 files or directories, it reports every `\cite`-family occurrence (file and line)
@@ -428,20 +433,20 @@ someone else's copy of the manuscript.
 
 ### Linked TeX sources
 
-Record the `.tex` files that cite a bibliography once, and the citation-key commands
-reuse them — no need to pass paths every time. Use `tex add FILE PATH...`
-or set `tex-sources` metadata.
+Record the `.tex` files that cite a bibliography once, and the citation-key
+commands reuse them — no need to pass paths every time. Use
+`tex add FILE PATH...` or set `tex-sources` metadata.
 
 ```bibtex
 @comment{pynakes-meta: tex-sources:paper.tex, chapters_src/;}
 ```
 
-Paths are stored relative to the `.bib` (so the bibliography stays portable). With it
-set, `keys rename refs.bib Old New` and generated `keys generate` renames update
-the linked sources automatically, and `tex scan refs.bib` scans them when no
-paths are given. Explicit arguments still override the metadata. `keys repair`
-consults the list too, but only to **warn** when a de-duplicated key is still
-cited (the citation is ambiguous, so it is not rewritten).
+Paths are stored relative to the `.bib` (so the bibliography stays portable).
+With it set, `keys rename refs.bib Old New` and generated `keys generate`
+renames update the linked sources automatically, and `tex scan refs.bib` scans
+them when no paths are given. Explicit arguments still override the metadata.
+`keys repair` consults the list too, but only to **warn** when a de-duplicated
+key is still cited (the citation is ambiguous, so it is not rewritten).
 
 ## metadata
 
@@ -507,25 +512,26 @@ For a generated key without prompts, omit `KEY` and use `--no-interactive`:
 pynakes ref add refs.bib --no-interactive --type book --field author="Isaac Newton" --field title="Principia" --field year=1687 --dry-run --diff
 ```
 
-Generation honors the bibliography's key patterns and disambiguates collisions. The preview
-reports the resulting `key`; apply with its `source_sha256` as `--expect-sha256`.
-`--interactive/--no-interactive` controls prompting for this invocation; the
-existing `key-pattern` metadata controls generation policy.
+Generation honors the bibliography's key patterns and disambiguates collisions.
+The preview reports the resulting `key`; apply with its `source_sha256` as
+`--expect-sha256`. `--interactive/--no-interactive` controls prompting for this
+invocation; the existing `key-pattern` metadata controls generation policy.
 
 `--field` is repeatable and uses `name=value` syntax. `--type` defaults to
 `article`. Existing citation keys are rejected unless `--allow-duplicate` is
-passed. By default, with no citation-key argument, `ref add` starts interactive mode and
-first asks for the key. Leave it blank to generate the key from the collected
-metadata and the bibliography's configured key pattern. It then asks for the entry
-type and only the required fields not already supplied with `--type` or
-`--field`. The prompts follow the bibliography's BibTeX or BibLaTeX required-field
-rules. Supply the key (and `--field`) to add non-interactively; interactive
-mode requires a terminal and errors under `--json` or headless stdin. Use
-`--file` when an interactive run cannot auto-detect the bibliography.
+passed. By default, with no citation-key argument, `ref add` starts interactive
+mode and first asks for the key. Leave it blank to generate the key from the
+collected metadata and the bibliography's configured key pattern. It then asks
+for the entry type and only the required fields not already supplied with
+`--type` or `--field`. The prompts follow the bibliography's BibTeX or BibLaTeX
+required-field rules. Supply the key (and `--field`) to add non-interactively;
+interactive mode requires a terminal and errors under `--json` or headless
+stdin. Use `--file` when an interactive run cannot auto-detect the bibliography.
 
 ## show and edit
 
-Read with `ref show FILE KEY`; patch with `ref edit FILE KEY --field name=value`.
+Read with `ref show FILE KEY`; patch with
+`ref edit FILE KEY --field name=value`.
 
 `--key` turns `ref show` into a **triage view**: instead of every stored field
 of one reference, it prints a compact summary of each requested reference — the
@@ -564,8 +570,8 @@ stdin is an error rather than a prompt.
 
 ## Per-entry directives
 
-A bibliography's settings live in its `pynakes-meta` comment. A setting for **one
-entry** lives in a comment directly above that entry — a *directive*:
+A bibliography's settings live in its `pynakes-meta` comment. A setting for
+**one entry** lives in a comment directly above that entry — a *directive*:
 
 ```bibtex
 % pynakes: ignore missing_doi -- the venue assigns no DOIs
@@ -591,8 +597,8 @@ keep it. Only naming that one key, `keys generate FILE KEY`, still renames it.
 `ref directive` writes and removes directives on the entries named by `--key`
 or selected by `--where`, changing only the directive lines.
 
-`--where` is how a bibliography adopts `lint --strict`: waive the findings it has
-accepted, by selection, and every new finding still fails the gate.
+`--where` is how a bibliography adopts `lint --strict`: waive the findings it
+has accepted, by selection, and every new finding still fails the gate.
 
 Arguments the entry's directives already carry are not repeated; giving a new
 `--reason` for them rewrites the reason. `--remove` takes arguments out of the
@@ -627,7 +633,7 @@ directive or metadata.
 
 Look up the real records matching a reference written out in prose.
 
-```
+```text
 3 candidate(s) from crossref:
  *1.   57.6  10.1002/j.1538-7305.1948.tb00917.x
         A Mathematical Theory of Communication
@@ -638,10 +644,11 @@ Look up the real records matching a reference written out in prose.
   Import one with: pynakes ref import <doi>
 ```
 
-Every other way into a bibliography starts from an identifier, which is a claim that
-can be checked: `ref import` either resolves it or does not. A reference written
-out as text carries no such claim, and this is how to ask whether one describes
-anything that exists. Read-only; import a candidate you accept by its DOI.
+Every other way into a bibliography starts from an identifier, which is a claim
+that can be checked: `ref import` either resolves it or does not. A reference
+written out as text carries no such claim, and this is how to ask whether one
+describes anything that exists. Read-only; import a candidate you accept by its
+DOI.
 
 Like `ref import` and `asset fetch`, `ref lookup` goes online by being run;
 `search` is its offline counterpart over the bibliography itself.
@@ -652,7 +659,7 @@ A `*` marks a candidate that plainly matches — either its title occurs in the
 text you gave, or the index scored it far above the rest. When none does, the
 command says so:
 
-```
+```text
   No candidate plainly matches the text; review before importing any.
 ```
 
@@ -696,13 +703,13 @@ guessing at a match.
 
 ### Imports follow the bibliography's style
 
-An imported entry is written the way the bibliography says its entries look, so a
-clean file stays clean. The `normalize-*` settings it declares (journal
-style, author style, title protection, and the rest) and its JabRef saveActions
-are applied to the new entry, and so is its `format-*` layout, such as
-`format-alignment: equals`. Nothing else in the file changes. A bibliography that
-declares none of these settings gets the entry as the provider described it;
-run `normalize` or `format` with `--key` to bring it in line by hand.
+An imported entry is written the way the bibliography says its entries look, so
+a clean file stays clean. The `normalize-*` settings it declares (journal style,
+author style, title protection, and the rest) and its JabRef saveActions are
+applied to the new entry, and so is its `format-*` layout, such as
+`format-alignment: equals`. Nothing else in the file changes. A bibliography
+that declares none of these settings gets the entry as the provider described
+it; run `normalize` or `format` with `--key` to bring it in line by hand.
 
 ### Preprints that are already published
 
@@ -744,7 +751,7 @@ apply without asking every provider again, give both runs the same
 Each identifier is reported separately, and **one that does not resolve does not
 stop the others**:
 
-```
+```text
 Imported 6 of 8 reference(s) (1 already present, 1 unresolved).
   10.5555/invented: Server returned HTTP 404 for 10.5555/invented
   10.5555/known: already present as Smith2020; skipped.
@@ -758,21 +765,23 @@ everything that resolved is staged in memory and committed once, so the file
 never holds half a list. With `--json`, `results` carries one record per
 identifier (`imported`, `skipped`, or `failed`) alongside the usual envelope.
 
-An identifier already in the bibliography is `skipped`, not a conflict — exit 2 is
-for a question only you can answer, and here the rest of the list still has to
-resolve. Re-run that one with `--allow-duplicate` if a second copy was wanted.
+An identifier already in the bibliography is `skipped`, not a conflict — exit 2
+is for a question only you can answer, and here the rest of the list still has
+to resolve. Re-run that one with `--allow-duplicate` if a second copy was
+wanted.
 
 With a single identifier, a failure is the command's failure, and `--key`
 applies to that entry.
 
-All import options are listed in the [generated reference](command-reference.md#ref-import).
+All import options are listed in the
+[generated reference](command-reference.md#ref-import).
 
 Each identifier is fetched through its matching provider. By default
 `ref import` imports metadata only; `--fetch` also downloads configured Pinax
 materials for the new entry: arXiv preprint PDF/source when an arXiv id is
 present, and an open-access published PDF when the entry has a DOI and a
-suitable `pinax-fetch-policy`. Existing matching provider ids and returned DOIs are
-detected before importing. Provider entries follow the bibliography's
+suitable `pinax-fetch-policy`. Existing matching provider ids and returned DOIs
+are detected before importing. Provider entries follow the bibliography's
 BibTeX/BibLaTeX dialect.
 
 See [Import providers](import-providers.md) for the complete supported and
@@ -825,10 +834,10 @@ model cannot rewrite losslessly, currently repeated assignments of one field in
 an entry. Other lint findings remain available through `pynakes lint` but do not
 block layout formatting of an incomplete draft.
 
-`format` clears every `formatting`-category lint finding: it lowercases entry types
-and field names, both of which BibTeX treats case-insensitively, so recasing them
-changes no bibliographic value. An ordinary surgical edit leaves the spelling of
-entries it was not asked to change untouched.
+`format` clears every `formatting`-category lint finding: it lowercases entry
+types and field names, both of which BibTeX treats case-insensitively, so
+recasing them changes no bibliographic value. An ordinary surgical edit leaves
+the spelling of entries it was not asked to change untouched.
 
 A bibliography that another tool saves in its own type spelling — JabRef writes
 `@Article` and `@InProceedings` — would churn: `format` lowercases the types and
@@ -857,15 +866,15 @@ readability convention chosen to make entries predictable and easy to scan:
 4. Unknown and custom fields retain their relative source order after the known
    fields, avoiding an arbitrary alphabetical reshuffle.
 
-`--field-order` accepts `preferred`, `preserve`, or `alphabetical`.
-`format` keeps the entry order it is given: entry order is not only layout —
-BibTeX reads the first of several entries sharing a key, and an unsorted style
-with `\nocite{*}` lists entries in file order — so sorting belongs to
+`--field-order` accepts `preferred`, `preserve`, or `alphabetical`. `format`
+keeps the entry order it is given: entry order is not only layout — BibTeX reads
+the first of several entries sharing a key, and an unsorted style with
+`\nocite{*}` lists entries in file order — so sorting belongs to
 `normalize --sort-by` and the `sort-order` setting, which move entries byte for
-byte. `--block-order preserve` keeps comments, strings, preambles,
-and raw source in place, with each run of entries between them (a comment attached
-directly above an entry stays with its entry); the default
-`canonical` policy retains pynakes' metadata/JabRef placement convention.
+byte. `--block-order preserve` keeps comments, strings, preambles, and raw
+source in place, with each run of entries between them (a comment attached
+directly above an entry stays with its entry); the default `canonical` policy
+retains pynakes' metadata/JabRef placement convention.
 
 Safe value wrapping is opt-in. `--wrap-values stable` preserves authored legal
 breaks and repairs overflow; `canonical` reflows safe values from scratch.
@@ -898,22 +907,22 @@ Default behavior:
   `format-entry-type-case: preserve`; see [format](#format))
 - leave journal titles unchanged unless a journal style is configured
 
-A step the bibliography has turned off reports `off` rather than `0`, because the
-two are different claims: `journals=0` means "checked every journal title and
-changed none", while `journals=off` means the step never ran. The human summary
-names the flag that turns each one on, and `--json` carries the full reason
-under `operations.skipped`.
+A step the bibliography has turned off reports `off` rather than `0`, because
+the two are different claims: `journals=0` means "checked every journal title
+and changed none", while `journals=off` means the step never ran. The human
+summary names the flag that turns each one on, and `--json` carries the full
+reason under `operations.skipped`.
 
 To run some steps on some entries, name the steps with `--only` and the
 entries with `--key` or `--where`.
 
 The steps are `metadata`, `drop-fields`, `invisible-characters`, `encoding`,
 `titles`, `authors`, `dois`, `pages`, `journals`, `save-actions`, `months`,
-`identifier-case`, `sort`, and `keys`. A
-step left out reports why under `operations.skipped`. A selection never re-sorts
-the file or rearranges its metadata, since those act on the file as a whole, and
-`--sort-by` or `--metadata-formatting` given with a selection is refused. So is a
-flag that configures a step `--only` leaves out, such as
+`identifier-case`, `sort`, and `keys`. A step left out reports why under
+`operations.skipped`. A selection never re-sorts the file or rearranges its
+metadata, since those act on the file as a whole, and `--sort-by` or
+`--metadata-formatting` given with a selection is refused. So is a flag that
+configures a step `--only` leaves out, such as
 `--only journals --author-style biblatex`.
 
 The [command reference](command-reference.md#normalize) lists every override.
@@ -928,12 +937,12 @@ with `--pages off` or `normalize-pages: false`. `lint` reports the same values
 as `nonstandard_page_range`, so a range an import or a paste introduced is
 visible before it reaches a build.
 
-Provider markup in titles is converted to LaTeX. Publishers deposit titles
-with MathML, JATS or HTML structure (`<mml:math>…`, `<i>…</i>`), and DOI
-content negotiation passes it on verbatim. Imports convert it on the way in;
-`normalize` converts any already in the bibliography, whatever the title-protection
-setting, and `lint` reports what is left as `title_markup`. A chemical formula
-becomes `Fe$_3$O$_4$`, a symbol becomes inline math (`$p$`), and italics become
+Provider markup in titles is converted to LaTeX. Publishers deposit titles with
+MathML, JATS or HTML structure (`<mml:math>…`, `<i>…</i>`), and DOI content
+negotiation passes it on verbatim. Imports convert it on the way in; `normalize`
+converts any already in the bibliography, whatever the title-protection setting,
+and `lint` reports what is left as `title_markup`. A chemical formula becomes
+`Fe$_3$O$_4$`, a symbol becomes inline math (`$p$`), and italics become
 `\textit{…}`.
 
 Journal source tables require `--journal-style abbreviated` (or a stored
@@ -953,11 +962,11 @@ metadata.
 This is off by default, like journal-style conversion: dropping a field is
 opinionated and not reversible, so it only runs for fields named explicitly.
 
-Normalization preferences live in metadata. pynakes-specific settings (no
-JabRef equivalent) go in `pynakes-meta`, under the `normalize-` key prefix.
-pynakes writes them as one consolidated block, one `key: value` line per setting
-(JabRef never reads this namespace, so there is no reason to repeat the prefix or
-keep JabRef's `;` terminator):
+Normalization preferences live in metadata. pynakes-specific settings (no JabRef
+equivalent) go in `pynakes-meta`, under the `normalize-` key prefix. pynakes
+writes them as one consolidated block, one `key: value` line per setting (JabRef
+never reads this namespace, so there is no reason to repeat the prefix or keep
+JabRef's `;` terminator):
 
 ```bibtex
 @comment{pynakes-meta:
@@ -974,11 +983,11 @@ normalize-drop-fields: abstract
 pynakes also reads one-comment-per-key and `key:value;` layouts, and
 `normalize` rewrites them into this consolidated block on its next pass.
 
-Where JabRef already has a setting, pynakes uses **that**: if the bibliography has
-JabRef `saveActions` enabled, `normalize` honors them — a `normalize_names`
-formatter on a name field drives author normalization and a
-`clean_up_doi` formatter on `doi` drives DOI cleanup; its absence
-disables those steps. An explicit flag or a `pynakes-meta` key overrides.
+Where JabRef already has a setting, pynakes uses **that**: if the bibliography
+has JabRef `saveActions` enabled, `normalize` honors them — a `normalize_names`
+formatter on a name field drives author normalization and a `clean_up_doi`
+formatter on `doi` drives DOI cleanup; its absence disables those steps. An
+explicit flag or a `pynakes-meta` key overrides.
 
 ```bibtex
 @comment{jabref-meta: saveActions:enabled;
@@ -1029,18 +1038,18 @@ pynakes normalize refs.bib --only encoding --encoding latex --where 'type = book
 pynakes metadata set refs.bib normalize-encoding unicode
 ```
 
-It uses the direction supplied by `--encoding`
-or the `normalize-encoding` setting, and is off when neither gives one. It
-converts the prose fields (`author`, `editor`, `title`, `booktitle`, `journal`,
-`series`, `publisher`, `address`, `institution`, `organization`, `school`,
-`note`, `abstract`, `keywords`) unless `--encoding-field` or
-`normalize-encoding-fields` names others; identifiers, links and paths are never
-among the defaults. It translates supported text
-accents and letters, preserving capitalization braces, existing commands and
-math spans (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`). It retains unknown
-commands and characters, reporting unsupported constructs where encountered.
-It does not render arbitrary TeX, remove formatting, convert formulas, or promise
-ASCII-only output. Review the diff before applying; no network is used.
+It uses the direction supplied by `--encoding` or the `normalize-encoding`
+setting, and is off when neither gives one. It converts the prose fields
+(`author`, `editor`, `title`, `booktitle`, `journal`, `series`, `publisher`,
+`address`, `institution`, `organization`, `school`, `note`, `abstract`,
+`keywords`) unless `--encoding-field` or `normalize-encoding-fields` names
+others; identifiers, links and paths are never among the defaults. It translates
+supported text accents and letters, preserving capitalization braces, existing
+commands and math spans (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`). It retains
+unknown commands and characters, reporting unsupported constructs where
+encountered. It does not render arbitrary TeX, remove formatting, convert
+formulas, or promise ASCII-only output. Review the diff before applying; no
+network is used.
 
 ## tex scan
 
@@ -1062,16 +1071,16 @@ pynakes fields append refs.bib keywords cited --where used     # tag them
 
 With `--json`, the report's `usages` object locates every citation: each cited
 key maps to its occurrences, one `{path, line, column, text, macro}` per
-`\cite`-family macro that names it. Keys **missing** from the bibliography are in
-there too — a cited key with no entry is the one most worth locating — while an
-entry cited nowhere simply has no occurrences. This is the whole-bibliography
-counterpart to [`keys usage`](#keys), which locates one key at a time
-without needing a `.bib` file at all.
+`\cite`-family macro that names it. Keys **missing** from the bibliography are
+in there too — a cited key with no entry is the one most worth locating — while
+an entry cited nowhere simply has no occurrences. This is the whole-bibliography
+counterpart to [`keys usage`](#keys), which locates one key at a time without
+needing a `.bib` file at all.
 
 ## scrub
 
-Write a public copy of a bibliography with its private content removed — the step
-before a `.bib` goes to arXiv, into a submission bundle, or into a public
+Write a public copy of a bibliography with its private content removed — the
+step before a `.bib` goes to arXiv, into a submission bundle, or into a public
 repository. The input is read-only; `--out` names the copy (give it the input
 path to scrub in place).
 
@@ -1126,10 +1135,10 @@ predicate is any [`--where`](#selecting-entries-where) expression — including
 `unused` (against the citations found in `--tex`/`--aux` sources).
 
 Routing is **first match** by default — each entry lands in the first output
-whose predicate matches, so the outputs are a partition. Pass `--copy` to send an
-entry to *every* matching output instead (outputs may then overlap). Entries that
-match no rule are dropped and reported under `unrouted`. `--dedupe` applies to the
-in-memory merge, exactly as for `combine`.
+whose predicate matches, so the outputs are a partition. Pass `--copy` to send
+an entry to *every* matching output instead (outputs may then overlap). Entries
+that match no rule are dropped and reported under `unrouted`. `--dedupe` applies
+to the in-memory merge, exactly as for `combine`.
 
 ## convert
 
@@ -1165,11 +1174,12 @@ targets export only the selected entries, resolving their inherited fields
 against the full source bibliography. No selection means all entries.
 Selectors are refused on imports and in-place dialect conversions.
 
-With `--json` and no `--out`, `content` is ready for the clipboard. With `--out`,
-`--dry-run --diff` previews the destination; existing destinations need `--force`.
-`selected_entries` counts the physical selected entries, `entry_count` counts
-exported entries, and `dependency_keys` explains native export additions. Duplicate
-keys remain physical entries; a key selector includes every matching instance.
+With `--json` and no `--out`, `content` is ready for the clipboard. With
+`--out`, `--dry-run --diff` previews the destination; existing destinations need
+`--force`. `selected_entries` counts the physical selected entries,
+`entry_count` counts exported entries, and `dependency_keys` explains native
+export additions. Duplicate keys remain physical entries; a key selector
+includes every matching instance.
 
 ## capabilities
 
@@ -1195,8 +1205,8 @@ groups/abstract, then by score) with ties in file order; `--no-rank` restores
 plain file order. With `--json` each result explains itself: `matched_fields`
 names the fields that matched and `matches` lists one entry per hit with its
 `field`, `term`, `kind` (`exact` or `fuzzy`), `score`, and the matching
-`excerpt`. The result's `score` is the weakest term score (for `OR` alternatives, the stronger one), and `where_parsed`
-echoes the parsed selector.
+`excerpt`. The result's `score` is the weakest term score (for `OR`
+alternatives, the stronger one), and `where_parsed` echoes the parsed selector.
 
 Which entries are searched is a separate question from what matches: `--where`
 answers it with the shared [selector grammar](#selecting-entries-where),
@@ -1235,8 +1245,8 @@ pynakes query remove refs.bib to-read
 
 A saved query is one `query-<name>` line in `pynakes-meta` holding a
 [`--where`](#selecting-entries-where) expression; the bibliography stores the
-query, never its result. `query "name"` is a predicate of the `--where` grammar, so
-every command that selects entries runs it, and a saved expression may itself
+query, never its result. `query "name"` is a predicate of the `--where` grammar,
+so every command that selects entries runs it, and a saved expression may itself
 refer to other saved queries. `ref show --where` returns the matches in file
 order with the same options as `ref show --key`.
 
@@ -1257,10 +1267,10 @@ pynakes biblink remove refs.bib master.bib
 ```
 
 `biblink add FILE PARENT` writes the link into both files, each naming the other
-relative to its own folder, in `biblink-parents` and `biblink-children`. One preview
-covers both files, `--expect-sha256` and `--expect-other-sha256` guard each,
-and both are written or neither. A bibliography may have several parents and
-several children, and be the child of one file and the parent of another.
+relative to its own folder, in `biblink-parents` and `biblink-children`. One
+preview covers both files, `--expect-sha256` and `--expect-other-sha256` guard
+each, and both are written or neither. A bibliography may have several parents
+and several children, and be the child of one file and the parent of another.
 
 The link carries a constraint. `field-subset` (the default) requires every
 citation key of the child to exist in the parent with the parent's entry type
@@ -1433,14 +1443,14 @@ conflict rather than overwritten.
 ## verify / enrich
 
 Integrity and enrichment commands never use the network unless `--online` is
-passed, and never write a cache to disk unless `--cache-file` is passed. Within a
-single run, provider responses are reused from memory — the same DOI is looked up
-once no matter how many entries carry it — and discarded when the command exits.
-Pass `--cache-file PATH` to keep them for later runs; see
+passed, and never write a cache to disk unless `--cache-file` is passed. Within
+a single run, provider responses are reused from memory — the same DOI is looked
+up once no matter how many entries carry it — and discarded when the command
+exits. Pass `--cache-file PATH` to keep them for later runs; see
 [Caching provider responses](#caching-provider-responses).
 
-`--key` and `--where` limit `verify` and `enrich` to the selected entries of
-one bibliography, so a lookup for a few references never queries a provider for the
+`--key` and `--where` limit `verify` and `enrich` to the selected entries of one
+bibliography, so a lookup for a few references never queries a provider for the
 rest of it.
 
 `verify --strict` exits with code `1` when warnings or errors are reported.
@@ -1455,18 +1465,19 @@ order.
 
 Nothing is cached to disk unless you ask for it. Every command that can go
 online — `verify`, `enrich`, `ref compare`, `ref lookup`, `ref import`,
-`ref add --fetch`, `asset fetch` —
-accepts `--cache-file PATH`, and only that flag creates a cache. Without it, provider responses are not persisted. Modifying online commands
-can still write bibliography updates and downloaded materials.
+`ref add --fetch`, `asset fetch` — accepts `--cache-file PATH`, and only that
+flag creates a cache. Without it, provider responses are not persisted.
+Modifying online commands can still write bibliography updates and downloaded
+materials.
 
 The cache is one file: newline-delimited JSON, one record per provider response,
 identifiers in plain text so it stays readable and greppable. A single
 `.gitignore` line covers it and `rm` removes it — a missing cache only costs
 refetches, so there is nothing to manage and no command to learn.
 
-No record ever expires. Provider metadata does change, which is why `verify
---online` exists at all, so treat a cache as a snapshot you chose to keep: delete
-it when you want a genuinely fresh comparison.
+No record ever expires. Provider metadata does change, which is why
+`verify --online` exists at all, so treat a cache as a snapshot you chose to
+keep: delete it when you want a genuinely fresh comparison.
 
 ## Next Steps
 

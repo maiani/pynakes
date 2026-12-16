@@ -39,6 +39,11 @@ jobs:
       - name: Ruff format check
         run: ruff format --check src tests
 
+      - name: Check Markdown formatting and lint
+        run: |
+          rumdl fmt --check .
+          rumdl check .
+
       # Keep the engine fully checked without per-module rule overrides.
       - name: Ty
         run: ty check

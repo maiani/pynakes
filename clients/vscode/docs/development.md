@@ -1,8 +1,11 @@
 # Developing and packaging the editor
 
-[Editor overview](../README.md) · [User guide](usage.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md)
+[Editor overview](../README.md) · [User guide](usage.md) ·
+[Configuration](configuration.md) · [Architecture](architecture.md) ·
+[Development](development.md)
 
-Run the npm commands below from `clients/vscode/`; run the Pixi commands from the repository root.
+Run the npm commands below from `clients/vscode/`; run the Pixi commands from
+the repository root.
 
 ## Setup and checks
 
@@ -34,11 +37,13 @@ pixi run test-extension     # compile and run the tests, engine included
 pixi run clean-extension    # drop engine/, out/, and any .vsix
 ```
 
-The packaged extension is written to **`clients/vscode/pynakes-vscode-<version>.vsix`**,
-in the editor directory; `vsce` prints its absolute path when it finishes. Install it
-by hand with `code --install-extension clients/vscode/pynakes-vscode-<version>.vsix`, or
-let `pixi run install-extension` resolve the filename for you. Pixi pins Python
-to 3.12 to match CI, for dependency resolution; native runtime selection is checked separately in CI.
+The packaged extension is written to
+**`clients/vscode/pynakes-vscode-<version>.vsix`**, in the editor directory;
+`vsce` prints its absolute path when it finishes. Install it by hand with
+`code --install-extension clients/vscode/pynakes-vscode-<version>.vsix`, or let
+`pixi run install-extension` resolve the filename for you. Pixi pins Python to
+3.12 to match CI, for dependency resolution; native runtime selection is checked
+separately in CI.
 
 Most tests pin the pure modules (`model.ts`, `insights.ts`, `staging.ts`,
 `version.ts`, the material-opening decision). The rest run the real engine from
@@ -57,7 +62,7 @@ assets to `out/ui/`. Watch mode refreshes both TypeScript and browser assets.
 
 ### Layout
 
-```
+```text
 src/
   extension.ts           stable activation entry point
   vscode/                document ownership, dialogs, navigation, discovery, diagnostics
@@ -96,15 +101,14 @@ commit is one `batch` write, however many entries it covers.
 Use `npm run package:prerelease` for the 0.1.0 alpha. It sets the VSIX's
 prerelease marker and runs the same vendoring/compilation steps as `package`.
 When the engine is ready for the coordinated release, set
-`SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYNAKES` to the intended release version
-for the package command; do not reuse an earlier release number. Local RC bundles
-are validation artifacts. The extension keeps its own
-0.1.0 version. See [the release checklist](../../../RELEASE.md).
+`SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYNAKES` to the intended release version for
+the package command; do not reuse an earlier release number. Local RC bundles
+are validation artifacts. The extension keeps its own 0.1.0 version. See
+[the release checklist](../../../RELEASE.md).
 
 The VSIX is not published: the `pynakes` publisher namespace must be verified
 before publication on the Marketplace or Open VSX. The alpha has no UI/settings
 compatibility promise; its engine consumes the beta JSON envelope.
-
 
 The field editor also reads `ref schema`; its digest must match `inspect` before
 rendering. New entries use `ref add --no-interactive` rather than creating and
@@ -122,11 +126,12 @@ download or pip install.
 
 The build uses `pip download --only-binary` for every target and fails if a
 variant is missing or another unclassified native dependency appears. It also
-includes Windows' conditional Colorama dependency when built on another OS.
-The launcher uses `-I -S` to exclude ambient packages and `PYTHONPATH`. A failed
+includes Windows' conditional Colorama dependency when built on another OS. The
+launcher uses `-I -S` to exclude ambient packages and `PYTHONPATH`. A failed
 build leaves the previous bundle intact. `engine/native.json` records the exact
 wheels shipped. Packaging tests run with
-`python -m unittest discover -s scripts -p 'test_bundle_*.py'` (requires packaging).
+`python -m unittest discover -s scripts -p 'test_bundle_*.py'` (requires
+packaging).
 
 Run the packaged launcher with `--version` and `inspect <fixture> --json` on
 each supported OS/Python combination before release. Cross-downloading a wheel

@@ -1,6 +1,16 @@
 repos:
   - repo: local
     hooks:
+      - id: rumdl-format
+        name: rumdl format
+        entry: rumdl fmt --preflight
+        language: system
+        types: [markdown]
+      - id: rumdl-check
+        name: rumdl check
+        entry: rumdl check
+        language: system
+        types: [markdown]
       - id: ruff-check
         name: ruff check
         entry: ruff check --fix src tests

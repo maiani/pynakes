@@ -2,8 +2,9 @@
 
 Bibliography maintenance is offline by default. `inspect`, `search`, `lint`,
 `format`, `normalize`, metadata/group/field/key edits, `tex` operations,
-`asset check`, `asset repair`, `scrub`, `combine`, `split` and `batch` make no network
-requests. Files and bibliographies are not uploaded to an analytics service.
+`asset check`, `asset repair`, `scrub`, `combine`, `split` and `batch` make no
+network requests. Files and bibliographies are not uploaded to an analytics
+service.
 
 ## Commands that contact services
 
@@ -59,14 +60,13 @@ pinning each connection to a validated public address depends on it. A proxy,
 or a split-tunnel VPN whose DNS answers with private addresses for a
 publisher, therefore does not give access.
 
-Do not put credentials in bibliography fields, example URLs,
-committed configuration, or shared cache files. The HTTP client — every request, the institutional landing-page lookup included —
-rejects URLs with embedded username/password credentials and private/local
-network destinations, including redirect targets.
-HTTPS-to-HTTP redirects emit a warning; they are not blocked. `asset fetch`
-tries a plain-HTTP material URL's HTTPS form first.
-Each HTTP fetch has a bounded overall
-deadline, 120 seconds by default.
+Do not put credentials in bibliography fields, example URLs, committed
+configuration, or shared cache files. The HTTP client — every request, the
+institutional landing-page lookup included — rejects URLs with embedded
+username/password credentials and private/local network destinations, including
+redirect targets. HTTPS-to-HTTP redirects emit a warning; they are not blocked.
+`asset fetch` tries a plain-HTTP material URL's HTTPS form first. Each HTTP
+fetch has a bounded overall deadline, 120 seconds by default.
 
 ## Local artifacts
 

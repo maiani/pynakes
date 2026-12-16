@@ -8,22 +8,23 @@ Guidance for coding agents (and humans) **developing** this repository.
 
 ## What this project is
 
-`pynakes` is a reference management engine for BibTeX and BibLaTeX bibliographies and their research materials,
-exposed through a Python library and CLI. It acquires, curates, compares and
-validates references, tracks their use in manuscripts, and optionally manages
-PDFs and source materials through **Pinax**, addressed by citation key. Its
-custom parser preserves source fidelity; JabRef and BibTeX/BibLaTeX
-interoperability keep existing libraries usable across tools. The ambition is
-reference management across a research library's lifetime; planned Library,
-Catalogue and client integrations must build on this same engine.
-See [docs/guides/architecture.md](docs/guides/architecture.md) for the design,
+`pynakes` is a reference management engine for BibTeX and BibLaTeX
+bibliographies and their research materials, exposed through a Python library
+and CLI. It acquires, curates, compares and validates references, tracks their
+use in manuscripts, and optionally manages PDFs and source materials through
+**Pinax**, addressed by citation key. Its custom parser preserves source
+fidelity; JabRef and BibTeX/BibLaTeX interoperability keep existing libraries
+usable across tools. The ambition is reference management across a research
+library's lifetime; planned Library, Catalogue and client integrations must
+build on this same engine. See
+[docs/guides/architecture.md](docs/guides/architecture.md) for the design,
 [docs/vision.md](docs/vision.md) for the design philosophy,
 [DEVPLAN.md](DEVPLAN.md) for the phased plan, and
 [docs/guides/pinax.md](docs/guides/pinax.md) for the Pinax model and behavior.
 
 ## Layout
 
-```
+```text
 src/pynakes/
   model.py            BibEntry, BibFile, EntryStore (duplicate-key tolerant)
   bibtex_parser.py    parse_bib() — custom parser, preserves raw_content
@@ -89,61 +90,67 @@ packages/client-core/ Shared application logic and Node engine transport
 packages/client-ui/   Shared browser interface and HTML shell
 ```
 
-`clients/desktop/` is the initial standalone local bibliography editor, not yet the
-planned Library/Catalogue manager. Both clients consume `packages/client-core` and
-`packages/client-ui`; keep Electron APIs in `clients/desktop/src` and
-VS Code APIs in `clients/vscode/src/vscode`. Run `npm test --prefix clients/desktop` and
-`npm run smoke --prefix clients/desktop` for desktop changes. Both clients are excluded
-from Python artifacts. See [clients/desktop/README.md](clients/desktop/README.md).
+`clients/desktop/` is the initial standalone local bibliography editor, not yet
+the planned Library/Catalogue manager. Both clients consume
+`packages/client-core` and `packages/client-ui`; keep Electron APIs in
+`clients/desktop/src` and VS Code APIs in `clients/vscode/src/vscode`. Run
+`npm test --prefix clients/desktop` and `npm run smoke --prefix clients/desktop`
+for desktop changes. Both clients are excluded from Python artifacts. See
+[clients/desktop/README.md](clients/desktop/README.md).
 
-`clients/vscode/` is a separate client, not part of the Python distribution: it has its
-own `npm` toolchain, is excluded from the sdist and wheel, and is not touched by
-`pytest` or `ruff check src tests`. It must stay a thin consumer of the engine's
-JSON envelope — no BibTeX parser or metadata schema of its own. See
+`clients/vscode/` is a separate client, not part of the Python distribution: it
+has its own `npm` toolchain, is excluded from the sdist and wheel, and is not
+touched by `pytest` or `ruff check src tests`. It must stay a thin consumer of
+the engine's JSON envelope — no BibTeX parser or metadata schema of its own. See
 [clients/vscode/README.md](clients/vscode/README.md).
 
-When work on `clients/vscode/` reveals a gap in the engine — a command that does not
-exist, a value missing from an envelope, two failures the client cannot tell
+When work on `clients/vscode/` reveals a gap in the engine — a command that does
+not exist, a value missing from an envelope, two failures the client cannot tell
 apart — close the gap in `pynakes` itself: implement it, or document the
-intended behavior. Do not work around it on the TypeScript side. A workaround
-in the client puts bibliography logic exactly where it must never live, and it
+intended behavior. Do not work around it on the TypeScript side. A workaround in
+the client puts bibliography logic exactly where it must never live, and it
 hides a gap that every other consumer of the JSON envelope shares.
 
-`clients/vscode/` is the **project-scoped** client: a bibliography belonging to a
-document or repository being edited. VS Code hands a custom editor a single owned
-`TextDocument`, so this is imposed by the host, not chosen. Library-scoped work —
-exploring a collection that belongs to no project and outlives any workspace — is
-the future Bimas application's job, not something to grow the extension into. The
-axis is project versus library, not one file versus many: a master library is
-often a single `.bib`, and `tex ... scan` spans one `.bib` with many `.tex` files.
-The extension may *read* library-scoped things; it never owns or curates them.
-Avoid "corpus" when naming this axis — the word already has several meanings
-here, and the `corpus` command group was retired for that reason. The CLI, extension and initial desktop host are developed together in this
-monorepo; shared client logic lives in `packages/`. See
+`clients/vscode/` is the **project-scoped** client: a bibliography belonging to
+a document or repository being edited. VS Code hands a custom editor a single
+owned `TextDocument`, so this is imposed by the host, not chosen. Library-scoped
+work — exploring a collection that belongs to no project and outlives any
+workspace — is the future Bimas application's job, not something to grow the
+extension into. The axis is project versus library, not one file versus many: a
+master library is often a single `.bib`, and `tex ... scan` spans one `.bib`
+with many `.tex` files. The extension may *read* library-scoped things; it never
+owns or curates them. Avoid "corpus" when naming this axis — the word already
+has several meanings here, and the `corpus` command group was retired for that
+reason. The CLI, extension and initial desktop host are developed together in
+this monorepo; shared client logic lives in `packages/`. See
 [docs/vision.md](docs/vision.md#graphical-clients-and-their-scope).
 
-The `engine`, `analysis`, `lint`, `filestore`, `fetch` and `library` packages retain their
-existing public import paths. Keep private helpers with their owning package.
-Library adapters depend on `library.backends.base`; the native adapter alone
-imports the concrete `Library`. Project selection stays outside the backends
-because it coordinates a source read with a bibliography transaction. Keep
-`lint/__init__.py` lightweight: metadata and key operations use its private
-finding/directive definitions before the full lint engine can be imported.
-`cli/__init__.py` also stays lightweight so capability/error-schema consumers do
-not assemble the command tree. Domain packages must not depend on the CLI;
-Pinax storage must not depend on downloads or provider clients. Shared offline
-material URL semantics live below both. `tests/test_import_boundaries.py` guards
-these boundaries and declared eager imports against cycles.
+The `engine`, `analysis`, `lint`, `filestore`, `fetch` and `library` packages
+retain their existing public import paths. Keep private helpers with their
+owning package. Library adapters depend on `library.backends.base`; the native
+adapter alone imports the concrete `Library`. Project selection stays outside
+the backends because it coordinates a source read with a bibliography
+transaction. Keep `lint/__init__.py` lightweight: metadata and key operations
+use its private finding/directive definitions before the full lint engine can be
+imported. `cli/__init__.py` also stays lightweight so capability/error-schema
+consumers do not assemble the command tree. Domain packages must not depend on
+the CLI; Pinax storage must not depend on downloads or provider clients. Shared
+offline material URL semantics live below both.
+`tests/test_import_boundaries.py` guards these boundaries and declared eager
+imports against cycles.
 
 ## Setup & checks
 
 ```bash
 pip install -e ".[dev,docs]" # complete development and documentation toolchain
-pre-commit install           # enable ruff hooks on commit
+pre-commit install           # enable Ruff, ty and rumdl hooks
 pytest --cov --cov-fail-under=90
 ruff check src tests         # lint
 ruff format --check src tests
 ty check                     # type-check
+rumdl fmt --preflight .      # format Markdown
+rumdl fmt --check .          # verify formatting without writing
+rumdl check .                # lint Markdown
 python scripts/command_reference.py  # regenerate the CLI reference page
 zensical build --strict
 zensical serve               # live-preview the docs at localhost:8000
@@ -158,16 +165,17 @@ accurate rather than hand-maintaining a symbol list. The command reference is
 generated from the live CLI by `scripts/command_reference.py`; rerun it after a
 CLI change (a test fails while the committed page is stale).
 
-For code changes, run the test suite, both Ruff checks, and ty before
-considering the change done. Changes under `clients/vscode/` run their own checks instead
+For Markdown changes, run both rumdl checks from the repository root. For code
+changes, run the test suite, both Ruff checks, and ty before considering the
+change done. Changes under `clients/vscode/` run their own checks instead
 (`npm run compile && npm test` in that directory, or `pixi run test-extension`
 from the root). `pixi.toml` provides Node plus a pinned Python 3.12 for building
 the extension — `pixi run build-extension` — and does not replace the pip
-workflow above for engine work. Run the strict docs build when documentation or public APIs change;
-run the artifact checks for packaging or release work. CI runs Python 3.12–3.15
-on Linux, Windows, and macOS, a lowest-dependency job,
-the 90% coverage gate, Ruff and ty, strict docs, and wheel/sdist checks.
-The release workflow reruns the suite against the built wheel before publishing.
+workflow above for engine work. Run the strict docs build when documentation or
+public APIs change; run the artifact checks for packaging or release work. CI
+runs Python 3.12–3.15 on Linux, Windows, and macOS, a lowest-dependency job, the
+90% coverage gate, Ruff, ty, rumdl, strict docs, and wheel/sdist checks. The
+release workflow reruns the suite against the built wheel before publishing.
 
 ## Invariants to preserve
 
@@ -187,8 +195,8 @@ tests pass:
    `status, action, file, dry_run, modified, modified_entries, warnings` (+
    command-specific keys, + `diff` when `--diff`). Errors → exit 1
    (`{"status":"error",...}`); conflicts → exit 2 with `options`. New commands
-   go through the shared `_finish_mod` / `_safe` helpers in `cli/_common.py`. The
-   contract is documented in
+   go through the shared `_finish_mod` / `_safe` helpers in `cli/_common.py`.
+   The contract is documented in
    [docs/guides/llm-integration.md](docs/guides/llm-integration.md) and guarded
    by tests in `tests/test_cli.py`.
 5. **Duplicate citation keys are tolerated, not an error** — the parser keeps
@@ -199,8 +207,9 @@ tests pass:
 - Python ≥ 3.12, type hints throughout. Ruff line length 100 (E501 ignored).
 - CLI: top-level transforms/checks plus Typer resource families (`ref`,
   `groups`, `keys`, `fields`, `dedupe`, `metadata`, `tex`, `asset`, `query`).
-  Command callbacks live in `cli/commands/`; operation modules stay independently
-  unit-testable. Keep `capabilities` synchronized with the live command surface.
+  Command callbacks live in `cli/commands/`; operation modules stay
+  independently unit-testable. Keep `capabilities` synchronized with the live
+  command surface.
 - Every behaviour-shaping option has three forms: a CLI flag / Python API
   parameter, a `pynakes-meta` setting, and that setting editable through
   `metadata set` (schema, validation, `capabilities`). The flag overrides the
@@ -208,9 +217,11 @@ tests pass:
   three in the same change; a value one form cannot express is a bug.
   Exceptions — run mechanics, network enablement, search terms — are listed in
   [docs/vision.md](docs/vision.md#reviewable-automation).
-- Try to limit file length preferably to ~500 lines, with a maximum limit of 800.
+- Try to limit file length preferably to ~500 lines, with a maximum limit of
+  800.
 - Add tests and a `CHANGELOG.md` entry with each behavioral change. Changes to
-  the extension go in `clients/vscode/CHANGELOG.md` instead: it is versioned on its own.
+  the extension go in `clients/vscode/CHANGELOG.md` instead: it is versioned on
+  its own.
 - Use generic invented references or old, famous historical works in code,
   tests, comments, docstrings, and `CHANGELOG.md`. Never commit examples derived
   from private data, recent bug reports, or user-provided `.bib` entries;

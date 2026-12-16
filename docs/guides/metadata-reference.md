@@ -12,8 +12,9 @@ This page is the complete reference: every `pynakes-meta` key pynakes
 understands, every `jabref-meta` key it recognizes (whether aliased to a native
 key, group storage, or preserved pass-through), and the group-hierarchy schema.
 For the *mechanics* of the two namespaces (routing, tracking, mirror-on-write,
-round-trip fidelity), see the [JabRef compatibility guide](jabref-compatibility.md);
-this page only lists *what* the keys are.
+round-trip fidelity), see the
+[JabRef compatibility guide](jabref-compatibility.md); this page only lists
+*what* the keys are.
 
 A fresh `pynakes init` bibliography is **pynakes-native**: its settings live in
 `pynakes-meta` and it carries no `jabref-meta` at all. Pass `init --jabref` (or
@@ -32,9 +33,9 @@ not rewritten merely because it uses an alias.
 List values are comma- or semicolon-separated.
 
 pynakes writes all `pynakes-meta` keys as a single consolidated comment, one
-`key: value` line per setting — JabRef never reads this namespace, so there is no
-need to repeat the `@comment{pynakes-meta: …}` prefix per key or keep JabRef's
-`;` terminator:
+`key: value` line per setting — JabRef never reads this namespace, so there is
+no need to repeat the `@comment{pynakes-meta: …}` prefix per key or keep
+JabRef's `;` terminator:
 
 ```bibtex
 @comment{pynakes-meta:
@@ -110,10 +111,9 @@ to find the operation module that owns a key.
 | `pinax-discover-arxiv` | pinax | Boolean (default: `false`): look up a missing arXiv id by DOI when a preprint is needed; `asset fetch --discover/--no-discover` overrides it | `asset fetch` | — |
 
 `lint-required-fields` values are additive to pynakes' built-in requirements,
-which follow the bibliography's `dialect` (`bibtex` or `biblatex`, aliasing JabRef's
-`databaseType`). The
-BibLaTeX built-ins are sourced from the official BibLaTeX manual from CTAN,
-section 2.1 entry types and aliases:
+which follow the bibliography's `dialect` (`bibtex` or `biblatex`, aliasing
+JabRef's `databaseType`). The BibLaTeX built-ins are sourced from the official
+BibLaTeX manual from CTAN, section 2.1 entry types and aliases:
 <https://mirrors.ctan.org/macros/latex/contrib/biblatex/doc/biblatex.pdf>. For
 example, this makes `url` mandatory for every entry and `pages` mandatory for
 articles:
@@ -209,14 +209,14 @@ Each node in the tree (`pynakes.group_tree.GroupNode`) has:
 
 The `group-tree` value is a 13-field pipe-delimited node list:
 
-```
+```text
 group-tree: name|parent|context|color|expanded|description|group_type|field|expression|case_sensitive|separator|search_flags|entries
 ```
 
-(`entries` is itself comma-joined citation keys.) Nodes are separated by `; `
-on a single line; a tree with more than one node is instead written across
-continuation lines (one node per line) inside the consolidated `pynakes-meta`
-comment, so a single-node edit stays a one-line diff:
+(`entries` is itself comma-joined citation keys.) A semicolon and a space
+separate nodes on a single line; a tree with more than one node is instead
+written across continuation lines (one node per line) inside the consolidated
+`pynakes-meta` comment, so a single-node edit stays a one-line diff:
 
 ```bibtex
 @comment{pynakes-meta:
@@ -253,13 +253,13 @@ dynamic membership is still something only JabRef computes when it opens the
 file; pynakes commands report it as having no explicit members until JabRef
 (or a future pynakes feature) evaluates the expression.
 
-`groups assign`/`unassign` maintain flat per-entry membership, but they
-are not fully independent of the tree: when a tree already exists, adding an
-entry to a group that has no node registers one, so the tree stays a complete
-index of the groups in use. `groups list` reads both views and reports their
-union. The tree commands leave entries alone, with one opt-in exception:
-`groups rename --members` also renames the membership in every entry
-filed under the old name. See the [Usage guide](usage.md#groups) for the full CLI surface,
+`groups assign`/`unassign` maintain flat per-entry membership, but they are not
+fully independent of the tree: when a tree already exists, adding an entry to a
+group that has no node registers one, so the tree stays a complete index of the
+groups in use. `groups list` reads both views and reports their union. The tree
+commands leave entries alone, with one opt-in exception:
+`groups rename --members` also renames the membership in every entry filed under
+the old name. See the [Usage guide](usage.md#groups) for the full CLI surface,
 including the CRUD commands available on the tree.
 
 ## Lint conformance
@@ -270,8 +270,9 @@ When configured, `lint` reports each of the following as a warning:
   `key-pattern-<entrytype>` (or JabRef's `keypatterndefault`/`keypattern_*` as a
   fallback).
 - A known journal title that is not in the configured `normalize-journal-style`.
-- An unknown journal title that cannot be resolved by the `normalize-journal-source`
-  bundled table, `normalize-journal-table`, or `normalize-ltwa-table`.
+- An unknown journal title that cannot be resolved by the
+    `normalize-journal-source` bundled table, `normalize-journal-table`, or
+    `normalize-ltwa-table`.
 - A missing field named by `lint-required-fields`.
 - A title-like field whose case-sensitive terms or acronyms need brace
   protection while `normalize-protect-titles:true` is stored (or

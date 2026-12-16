@@ -1,6 +1,7 @@
 # pynakes
 
-**pynakes is a reference management engine for BibTeX and BibLaTeX bibliographies and their research materials.**
+**pynakes is a reference management engine for BibTeX and BibLaTeX
+bibliographies and their research materials.**
 
 Its Python API and CLI help researchers and automation acquire references,
 curate BibTeX and BibLaTeX bibliographies, compare and enrich records, track
@@ -10,7 +11,8 @@ reviewable. JabRef compatibility keeps existing libraries and workflows usable.
 
 The engine works with individual bibliographies and explicit operations across
 files. Collection-wide `Library` and `Catalogue` APIs and further clients are
-planned in the [roadmap](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md).
+planned in the
+[roadmap](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md).
 
 > **Development status.** The engine is Beta: the CLI and its JSON envelope
 > follow a [deprecation policy](guides/public-api.md#compatibility-policy), and

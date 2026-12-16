@@ -6,16 +6,18 @@ and converts the response into normalized metadata before creating a
 bibliography entry.
 
 For existing local PDFs, use [`ref from-pdf`](pdf-import.md): offline embedded
-metadata inspection, optional online DOI/arXiv resolution, and original-file links.
+metadata inspection, optional online DOI/arXiv resolution, and original-file
+links.
 
 This page tracks both the current metadata-import surface and asset-fetch
 support. In the **Metadata import** column, **Covered** means that a user can
 pass the listed identifier or URL directly to `ref import`; **Partly covered**
 means that some of the source's URL shapes work and the rest are described
-below; **Planned** means that it is not yet an import entry point; **Not supported**
-means that it has been considered and deliberately left out, for the reason the
-row or a section below gives. The **Asset fetch** column describes what
-`ref import --fetch` or `asset fetch` can retrieve after an entry exists.
+below; **Planned** means that it is not yet an import entry point;
+**Not supported** means that it has been considered and deliberately left out,
+for the reason the row or a section below gives. The **Asset fetch** column
+describes what `ref import --fetch` or `asset fetch` can retrieve after an entry
+exists.
 
 **DOI PDF pipeline** means the generic DOI-based published-PDF and
 single-supplement resolution path. It is not repository-native fetching and

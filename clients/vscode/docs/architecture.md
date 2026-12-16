@@ -1,6 +1,8 @@
 # Editor architecture
 
-[Editor overview](../README.md) · [User guide](usage.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md)
+[Editor overview](../README.md) · [User guide](usage.md) ·
+[Configuration](configuration.md) · [Architecture](architecture.md) ·
+[Development](development.md)
 
 ## Engine boundary
 
@@ -11,9 +13,10 @@ schema, no selector-grammar evaluator, and no separate bibliography database —
 so bibliography behavior is shared with the CLI. The client still needs tests
 for its presentation and interaction behavior.
 
-The consequence worth knowing: when this client needs something the engine cannot
-express, the fix goes into the engine, not into TypeScript here. That rule is
-recorded in [AGENTS.md](../../../AGENTS.md), and it has already been exercised:
+The consequence worth knowing: when this client needs something the engine
+cannot express, the fix goes into the engine, not into TypeScript here. That
+rule is recorded in [AGENTS.md](../../../AGENTS.md), and it has already been
+exercised:
 
 - a predicate-only `search` (`pynakes search "" --where 'doi missing'`), because
   the selector grammar had no read-only path, and the alternative was evaluating
@@ -43,8 +46,9 @@ than the values trimmed here.
 
 The engine supplies display values through `inspect --display`: cleaned titles
 and split name lists are separate from the raw fields used for editing.
-`packages/client-core/src/model.ts` and `insights.ts` project engine output into table rows,
-group trees, and findings; they do not implement bibliography semantics.
+`packages/client-core/src/model.ts` and `insights.ts` project engine output into
+table rows, group trees, and findings; they do not implement bibliography
+semantics.
 
 ## Project scope
 
@@ -72,27 +76,30 @@ Library/Catalogue management remains future work.
 
 ## Shared application boundary
 
-`packages/client-core/src/` holds host-independent projections and application operations:
-reading a bibliography, staging changes, building previews, conflict checks,
-and fetch plans. `packages/client-core/src/engine/` is the Node CLI adapter; it receives an executable
-contract and never discovers VS Code settings. Neither imports `vscode/`.
+`packages/client-core/src/` holds host-independent projections and application
+operations: reading a bibliography, staging changes, building previews, conflict
+checks, and fetch plans. `packages/client-core/src/engine/` is the Node CLI
+adapter; it receives an executable contract and never discovers VS Code
+settings. Neither imports `vscode/`.
 
-`packages/client-ui/assets/` is the shared browser interface. Its only host API is
-`window.PynakesHost`: `postMessage(message)`, `getState()`, `setState(state)` and
-`onMessage(handler)` (returning an unsubscribe function). State storage is
+`packages/client-ui/assets/` is the shared browser interface. Its only host API
+is `window.PynakesHost`: `postMessage(message)`, `getState()`, `setState(state)`
+and `onMessage(handler)` (returning an unsubscribe function). State storage is
 scoped to a view. Messages keep the existing request/response protocol; the host
-owns routing and lifecycle. `packages/client-ui/src/shell.ts` accepts resource URLs, a nonce, CSP
-source, and optional bridge/theme assets. It does not construct host URIs.
-The default theme works on its own; `media/vscode.css` maps UI tokens to VS Code
-colors, and `media/vscode.js` alone acquires the webview API.
+owns routing and lifecycle. `packages/client-ui/src/shell.ts` accepts resource
+URLs, a nonce, CSP source, and optional bridge/theme assets. It does not
+construct host URIs. The default theme works on its own; `media/vscode.css` maps
+UI tokens to VS Code colors, and `media/vscode.js` alone acquires the webview
+API.
 
-`packages/client-core/src/session.ts` owns pending field/type edits and their transaction lifecycle.
-Each document has one `BibliographySession`, shared by all its views. It exposes
-staging methods, detached snapshots, preview and commit. Its `SessionHost` port
-supplies buffer previews, preparation of a writable target, approval, messages
-and refresh. The prepared target binds one source and engine for preview and
-commit; the session passes the preview's fingerprint back for the guarded write.
-There are no filesystem, process, VS Code or browser dependencies in this module.
+`packages/client-core/src/session.ts` owns pending field/type edits and their
+transaction lifecycle. Each document has one `BibliographySession`, shared by
+all its views. It exposes staging methods, detached snapshots, preview and
+commit. Its `SessionHost` port supplies buffer previews, preparation of a
+writable target, approval, messages and refresh. The prepared target binds one
+source and engine for preview and commit; the session passes the preview's
+fingerprint back for the guarded write. There are no filesystem, process, VS
+Code or browser dependencies in this module.
 
 The session checks staged base values before approval. A change to staging while
 reconciliation, preview or approval is pending invalidates that apply attempt.
@@ -104,7 +111,7 @@ successful earlier write. Stale preview results and errors are suppressed.
 discovery, navigation and diagnostics. `vscode/stagedCommit.ts` adapts these
 capabilities to the shared session; it does not decide transaction order.
 Entry/group mutations and material-fetch orchestration still live in their
-existing host modules and are not part of the staged-edit session yet.
-A future host needs its own lifecycle and routing adapter. No standalone app
-or Electron dependency is introduced yet. Boundary tests prevent shared code from importing the host,
-and the shared UI smoke tests run with a generic in-memory bridge.
+existing host modules and are not part of the staged-edit session yet. A future
+host needs its own lifecycle and routing adapter. No standalone app or Electron
+dependency is introduced yet. Boundary tests prevent shared code from importing
+the host, and the shared UI smoke tests run with a generic in-memory bridge.

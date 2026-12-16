@@ -36,8 +36,9 @@ membership (including excluded members) are errors. Rules use the existing
 `--where` grammar; predicates needing manuscript citation state or a member's
 saved queries are unavailable here. Member-specific formatting settings remain
 in each `.bib`; cross-member placement policy belongs in this manifest, not in
-`pynakes-meta` or `metadata set`. `--destination` / `destination=` overrides that policy
-for one addition. There is no separate routing language or metadata namespace.
+`pynakes-meta` or `metadata set`. `--destination` / `destination=` overrides
+that policy for one addition. There is no separate routing language or metadata
+namespace.
 
 Selection is deterministic:
 
@@ -66,8 +67,9 @@ pynakes library add research.library.toml Example1900 \
 
 The report names the destination and reason, every matching rule with its
 priority, and the bibliography diff. Here the book rule wins over the subject
-rule. Use `--destination inbox.bib` to explicitly choose another member; relative paths
-resolve from the manifest directory, independently of the working directory.
+rule. Use `--destination inbox.bib` to explicitly choose another member;
+relative paths resolve from the manifest directory, independently of the working
+directory.
 
 Apply by omitting `--dry-run`. For a reviewed preview, pass both its
 `library_sha256` as `--expect-library-sha256` and its destination
@@ -102,14 +104,15 @@ print(addition.bibliography.diff())
 addition.bibliography.commit()  # writes one member; rechecks the entire read set
 ```
 
-`stage_entry` stages a copy of the supplied type/key/fields, using the destination
-bibliography's normal insertion behavior. It does not transfer raw source text,
-entry comments or private material ownership from another bibliography.
-`reset()` discards the staged addition. Reopen the Library after a commit before
-staging another addition: a held Library is a snapshot, not a live shared writer.
-Commit checks detect changes to the manifest and member data, including another
-member acquiring a duplicate after the preview. They are optimistic checks,
-not a filesystem lock across the collection; `force=True` does not bypass them.
+`stage_entry` stages a copy of the supplied type/key/fields, using the
+destination bibliography's normal insertion behavior. It does not transfer raw
+source text, entry comments or private material ownership from another
+bibliography. `reset()` discards the staged addition. Reopen the Library after a
+commit before staging another addition: a held Library is a snapshot, not a live
+shared writer. Commit checks detect changes to the manifest and member data,
+including another member acquiring a duplicate after the preview. They are
+optimistic checks, not a filesystem lock across the collection; `force=True`
+does not bypass them.
 
 Existing-work checks reuse the engine's conservative exact/probable/conflict
 identity evidence. A repeated citation key never proves work identity. An exact

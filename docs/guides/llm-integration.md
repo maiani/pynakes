@@ -6,8 +6,8 @@ validation, previews, structured results, and conflict reporting; callers
 remain responsible for deciding which changes to request and accept.
 
 This guide defines how an LLM or automation workflow should drive that engine:
-command discovery, the preview-and-commit workflow, exit codes, and the structured JSON
-contract. This page is the authority for that contract; the
+command discovery, the preview-and-commit workflow, exit codes, and the
+structured JSON contract. This page is the authority for that contract; the
 [usage guide](usage.md) explains what each command does, and the
 [command reference](command-reference.md) lists its options.
 
@@ -94,53 +94,53 @@ commands and their semantics.
 
 1. Inspect the bibliography and run the relevant checks.
 
-   ```bash
-   pynakes inspect refs.bib --json
-   pynakes lint refs.bib --json
-   ```
+    ```bash
+    pynakes inspect refs.bib --json
+    pynakes lint refs.bib --json
+    ```
 
 2. Preview a change and inspect `status`, `plan`, and optionally `diff`.
 
-   ```bash
-   pynakes normalize refs.bib --dry-run --diff --json
-   ```
+    ```bash
+    pynakes normalize refs.bib --dry-run --diff --json
+    ```
 
 3. Apply the same command without `--dry-run` only after accepting the plan.
 
-   ```bash
-   pynakes normalize refs.bib --json
-   ```
+    ```bash
+    pynakes normalize refs.bib --json
+    ```
 
-   When time passes between the preview and the write — a person reviewing the
-   diff, an agent waiting on approval — pass the preview's `source_sha256` back
-   as `--expect-sha256`. If the file changed in between, the command writes
-   nothing and exits `2` with an `ExternalModification` conflict instead of
-   applying the approved change on top of an edit nobody reviewed:
+    When time passes between the preview and the write — a person reviewing the
+    diff, an agent waiting on approval — pass the preview's `source_sha256` back
+    as `--expect-sha256`. If the file changed in between, the command writes
+    nothing and exits `2` with an `ExternalModification` conflict instead of
+    applying the approved change on top of an edit nobody reviewed:
 
-   ```bash
-   pynakes batch refs.bib --dry-run --diff --json --ops-file ops.json
-   # ... review; then, with the source_sha256 from that preview:
-   pynakes batch refs.bib --json --ops-file ops.json \
-     --expect-sha256 9a6660d44e528fcd22a29a915bddea03a86d6587f6c708a39b19a5f734afb786
-   ```
+    ```bash
+    pynakes batch refs.bib --dry-run --diff --json --ops-file ops.json
+    # ... review; then, with the source_sha256 from that preview:
+    pynakes batch refs.bib --json --ops-file ops.json \
+      --expect-sha256 9a6660d44e528fcd22a29a915bddea03a86d6587f6c708a39b19a5f734afb786
+    ```
 
-   `biblink add` and `biblink remove` write two bibliographies: their envelope
-   reports the second file under `other`, with its own `source_sha256`, which
-   `--expect-other-sha256` takes back.
+    `biblink add` and `biblink remove` write two bibliographies: their envelope
+    reports the second file under `other`, with its own `source_sha256`, which
+    `--expect-other-sha256` takes back.
 
-   `capabilities.write_precondition.commands` lists the commands that accept
-   it. Every modifying command accepts it; use the generated inventory rather
-   than maintaining a partial command list.
+    `capabilities.write_precondition.commands` lists the commands that accept
+    it. Every modifying command accepts it; use the generated inventory rather
+    than maintaining a partial command list.
 
 4. Run the checks affected by the edit. A complete local validation pass is:
 
-   ```bash
-   pynakes lint refs.bib --json
-   pynakes dedupe check refs.bib --json
-   pynakes tex scan refs.bib paper.tex --json
-   pynakes asset check refs.bib --json
-   pynakes verify refs.bib --json
-   ```
+    ```bash
+    pynakes lint refs.bib --json
+    pynakes dedupe check refs.bib --json
+    pynakes tex scan refs.bib paper.tex --json
+    pynakes asset check refs.bib --json
+    pynakes verify refs.bib --json
+    ```
 
 Only add `verify --online` when provider lookups are intentionally allowed.
 For several related edits, use `batch`: it stages all operations in
@@ -210,16 +210,17 @@ false, even if no matches were returned. `scan` completeness instead describes
 page coverage; its cursor still determines exhaustion.
 
 `select` and `refresh PROJECT.bib` use the standard modification envelope.
-`selections` lists each source item and independent project key. `refresh` covers
-all current-source bindings and reports foreign bindings without changing them.
-Any unresolved finding refuses the whole batch. Exit 2 includes per-item
+`selections` lists each source item and independent project key. `refresh`
+covers all current-source bindings and reports foreign bindings without changing
+them. Any unresolved finding refuses the whole batch. Exit 2 includes per-item
 `findings`, field `conflicts`, source revision digest and target SHA-256. Review
 accepted/current source and project values, then repeat with
-`--resolve ITEM:FIELD=source|project` and both preconditions. `@type` means entry
-type; null means absence. For one explicit item, unscoped `FIELD=source|project`
-and top-level `conflicts`/`changes` remain available. Unknown/nonconflicting
-choices are rejected. Decisions accept a current difference, not a permanent
-overwrite preference. See the [Zotero guide](zotero.md) for scope and privacy limits.
+`--resolve ITEM:FIELD=source|project` and both preconditions. `@type` means
+entry type; null means absence. For one explicit item, unscoped
+`FIELD=source|project` and top-level `conflicts`/`changes` remain available.
+Unknown/nonconflicting choices are rejected. Decisions accept a current
+difference, not a permanent overwrite preference. See the
+[Zotero guide](zotero.md) for scope and privacy limits.
 
 ## Choosing the right operation
 
@@ -228,10 +229,11 @@ overwrite preference. See the [Zotero guide](zotero.md) for scope and privacy li
   instead of one invocation per key. Use the
   [bounded-read options](#bounded-reads) to compare the set within a budget.
 - Use `ref edit <key>` for a multi-field patch to one reference.
-- Use `ref directive ignore <finding> --key <key> --reason "..."` to accept a lint
-  finding a human has judged unfixable for one entry (a venue with no DOIs),
-  rather than inventing a value to silence it. Record the reason; `lint`
-  reports the waiver as `unused_entry_directive` once it no longer applies.
+- Use `ref directive ignore <finding> --key <key> --reason "..."` to accept a
+    lint finding a human has judged unfixable for one entry (a venue with no
+    DOIs), rather than inventing a value to silence it. Record the reason;
+    `lint` reports the waiver as `unused_entry_directive` once it no longer
+    applies.
 - Use `ref comment "<text>" --key <key>` for a remark meant for the people
   keeping the bibliography (how a value was checked, why an entry is there),
   not a `note` field, which bibliography styles print. `scrub` removes it.
@@ -262,13 +264,13 @@ overwrite preference. See the [Zotero guide](zotero.md) for scope and privacy li
   decides. Treat an empty result as evidence rather than proof — an obscure or
   very recent work also matches nothing.
 - Use `format` for layout only and `normalize` for bibliographic conventions.
-- Use `scrub` before a bibliography leaves the author's machine — an arXiv upload, a
-  submission bundle, a public repository. It writes a copy (`--out`) without
-  private entry fields, metadata blocks, or free comments, and leaves the source
-  untouched; `--check` reports and exits `1` instead of writing. Add
-  `--where used` to release only the cited entries. Do not approximate it with
-  `fields clear`: that reaches the fields but not the group tree, the metadata
-  blocks, or the comments.
+- Use `scrub` before a bibliography leaves the author's machine — an arXiv
+    upload, a submission bundle, a public repository. It writes a copy (`--out`)
+    without private entry fields, metadata blocks, or free comments, and leaves
+    the source untouched; `--check` reports and exits `1` instead of writing.
+    Add `--where used` to release only the cited entries. Do not approximate it
+    with `fields clear`: that reaches the fields but not the group tree, the
+    metadata blocks, or the comments.
 - Use `keys rename` when a key change must also update TeX citations; use
   `keys generate` to apply the configured key pattern.
 - Before renaming a key, check its blast radius with
@@ -301,12 +303,12 @@ entry reports:
 - `--select f1,f2` returns exactly those stored fields — `abstract` is one —
   under `fields`, in place of the triage `summary` (on `search`, as each
   match's `fields`; `search --in` separately chooses the fields searched).
-- `--include materials,provenance` adds what the bibliography records outside the
-  entry's fields, each part under its own key. `materials`: the Pinax materials
-  present for the key (`pinax.configured` is `false` without
-  `pinax-files-dir`) and the BibLaTeX `file` links with their status.
-  `provenance`: the Pinax manifest record of each material (source, dates,
-  access) and the directives above the entry with their reasons.
+- `--include materials,provenance` adds what the bibliography records outside
+    the entry's fields, each part under its own key. `materials`: the Pinax
+    materials present for the key (`pinax.configured` is `false` without
+    `pinax-files-dir`) and the BibLaTeX `file` links with their status.
+    `provenance`: the Pinax manifest record of each material (source, dates,
+    access) and the directives above the entry with their reasons.
 
 For example, `ref show --key k1,k2,… --select title,abstract --include
 materials --json`. Everything comes from existing records, offline; nothing in
@@ -356,19 +358,20 @@ not present them as a measure of scientific quality.
 
 `coauthors refs.bib --json` returns the co-author network under `network`
 (schema `pynakes.coauthors/1`): `authors`, `pairs`, `components`, `variants`,
-`scope` and `warnings`; the [usage guide](usage.md#coauthors) defines each
-count and the focus view. Start with `analyze --section coauthors` for the
-bounded summary, then narrow with `--focus NAME` or `--where` before reading
-the whole network of a large bibliography. Names under `variants` may be one person; report them as
-candidates and never add their counts together yourself. A `focus_variants`
-warning means entries under another spelling of the focus are outside the
-view: pass that spelling as a second `--focus` if the user confirms it is the
-same person. An unknown `--focus` name is `InvalidInput` with `candidates`.
+`scope` and `warnings`; the [usage guide](usage.md#coauthors) defines each count
+and the focus view. Start with `analyze --section coauthors` for the bounded
+summary, then narrow with `--focus NAME` or `--where` before reading the whole
+network of a large bibliography. Names under `variants` may be one person;
+report them as candidates and never add their counts together yourself. A
+`focus_variants` warning means entries under another spelling of the focus are
+outside the view: pass that spelling as a second `--focus` if the user confirms
+it is the same person. An unknown `--focus` name is `InvalidInput` with
+`candidates`.
 
 ### Collecting materials
 
-One command collects the best available PDF for a bibliography and says whether the
-collection is complete:
+One command collects the best available PDF for a bibliography and says whether
+the collection is complete:
 
 ```bash
 pynakes asset fetch refs.bib --material best-pdf --access institutional \
@@ -430,8 +433,8 @@ imported entry, the calling agent should:
 
 1. Import the reference and retain its returned key.
 2. Read it with `ref show <key> --json`.
-3. Read candidate groups with `groups list --json` (its `tree`); descriptions provide the
-   semantic context.
+3. Read candidate groups with `groups list --json` (its `tree`); descriptions
+    provide the semantic context.
 4. Choose a group, preview `groups assign` with `--dry-run --diff --json`,
    and then apply it.
 
@@ -443,18 +446,18 @@ This choice belongs to the caller rather than to a pynakes operation.
 - `1`: error, including parse, validation, and I/O failures.
 - `2`: conflict. Read and report `options`; do not retry by guessing.
 
-Gate commands may also use exit `1` for findings when `--strict` is enabled.
-On `asset fetch`, `--strict` gates completeness rather than findings: it exits
-`1` when any requested material failed to download or was unavailable (an entry
-with nothing to fetch it by counts; a material already present does not). The
-full envelope is still emitted with `status: "success"`, so read `summary`,
+Gate commands may also use exit `1` for findings when `--strict` is enabled. On
+`asset fetch`, `--strict` gates completeness rather than findings: it exits `1`
+when any requested material failed to download or was unavailable (an entry with
+nothing to fetch it by counts; a material already present does not). The full
+envelope is still emitted with `status: "success"`, so read `summary`,
 `fetched`, `skipped`, and `failed` to see what did land. Without `--strict`, a
 partial run exits `0`: check `summary.failed` and `summary.unavailable` rather
-than `modified`, which describes only the `.bib`.
-`format --check` exits `1` when formatting is needed, and `scrub --check` exits
-`1` when private content is present, but their JSON still has
-`status: "success"` (with `modified: true` and `clean: false` respectively). A genuine failure has
-`status: "error"` and an `error` code.
+than `modified`, which describes only the `.bib`. `format --check` exits `1`
+when formatting is needed, and `scrub --check` exits `1` when private content is
+present, but their JSON still has `status: "success"` (with `modified: true` and
+`clean: false` respectively). A genuine failure has `status: "error"` and an
+`error` code.
 
 Always evaluate both the process exit code and the JSON `status`.
 
@@ -467,7 +470,7 @@ or renaming one of these keys follows the
 [deprecation policy](public-api.md#compatibility-policy).
 
 | Family | Commands | Keys always present on success |
-|---|---|---|
+| --- | --- | --- |
 | modify | edits one bibliography in place (`normalize`, `ref edit`, `fields set`, `tex add`, …) | `status`, `action`, `file`, `dry_run`, `modified`, `modified_entries`, `warnings`, `source_sha256` |
 | create | writes new files (`init`, `scrub`, `combine`, `split`) | `status`, `action`, `dry_run`, `warnings`, plus `out`/`written` or `outputs` |
 | read | reports without writing (`ref show`, `search`, `inspect`, `tex list`, …) | `status`, `action`, `warnings`, `source_sha256` |
@@ -481,11 +484,12 @@ Shared rules:
   `ref show` reports `ref_show`, `groups assign` reports `groups_assign`.
 - `warnings` is always an array of objects, each with at least `type` and
   `message`. Branch on `type`.
-- `source_sha256` is the sha256 of the bibliography as this invocation read it —
-  before the write, also on a real run. Pass it back as `--expect-sha256` to
-  make a later write conditional on the file being unchanged. A create command
-  reports it for the bibliography it read, or `sources_sha256` when it read several;
-  `init`, `capabilities`, and `keys usage` read no bibliography and omit it.
+- `source_sha256` is the sha256 of the bibliography as this invocation read it
+    — before the write, also on a real run. Pass it back as `--expect-sha256` to
+    make a later write conditional on the file being unchanged. A create command
+    reports it for the bibliography it read, or `sources_sha256` when it read
+    several; `init`, `capabilities`, and `keys usage` read no bibliography and
+    omit it.
 - `diff` is included when `--diff` was passed and a textual change exists.
 
 A modify envelope looks like this:
@@ -520,8 +524,8 @@ counts the changed entries, and `plan` describes the staged changes (below).
 
 A check envelope puts its counts under `summary` and its findings beside it
 (`issues` for `lint`). Given several bibliographies, a check reports them under
-`files`, one object per bibliography, with an aggregate `summary` that also counts
-`files` and `failed_files`; the top level then has no `file` or
+`files`, one object per bibliography, with an aggregate `summary` that also
+counts `files` and `failed_files`; the top level then has no `file` or
 `source_sha256`, and each item carries its own.
 
 ### The `plan` object
@@ -586,13 +590,13 @@ from `capabilities.error_codes`.
 
 ### Commands that create files
 
-File-producing commands retain the common envelope where applicable.
-`scrub` and `combine` report the input in `file` and the destination
-in `out`; `split` reports destinations as `outputs` objects with `path`.
-Command-specific fields include `inputs`, `entries`, `removed` and `unrouted`.
-Do not assume every file-producing command has an `out` key or omits `modified`
-and `plan`. The `status` and exit-code rules are the same, and every create command
-supports `--dry-run`, `--diff`, and `--json`.
+File-producing commands retain the common envelope where applicable. `scrub` and
+`combine` report the input in `file` and the destination in `out`; `split`
+reports destinations as `outputs` objects with `path`. Command-specific fields
+include `inputs`, `entries`, `removed` and `unrouted`. Do not assume every
+file-producing command has an `out` key or omits `modified` and `plan`. The
+`status` and exit-code rules are the same, and every create command supports
+`--dry-run`, `--diff`, and `--json`.
 
 For `split`, inspect every output bucket and `unrouted`; warnings report
 duplicate or unrouted entries. With `--dedupe`, incompatible same-key entries
@@ -635,18 +639,18 @@ only to JSON output; ordinary inspection is unchanged. Pass `--origin` when
 inspecting an unsaved buffer through a temporary file so linked TeX sources and
 materials resolve relative to the saved bibliography.
 
-
 ## Entry editing contracts
 
-Before building an entry form, read `pynakes ref schema refs.bib article --json`.
-Omit `article` to enumerate supported and existing custom types. The read-only
-response includes `source_sha256`, resolved `dialect`, and `entry_schemas`:
+Before building an entry form, read
+`pynakes ref schema refs.bib article --json`. Omit `article` to enumerate
+supported and existing custom types. The read-only response includes
+`source_sha256`, resolved `dialect`, and `entry_schemas`:
 
 - `required`: a list of groups. Every group needs at least one populated field;
   `['author', 'editor']` means either field satisfies that requirement.
-- `profile_required`: additional exact-field requirements from the bibliography's
-  lint profile, separate from built-in requirements because lint treats them
-  as profile findings.
+- `profile_required`: additional exact-field requirements from the
+    bibliography's lint profile, separate from built-in requirements because
+    lint treats them as profile findings.
 - `optional`: ordered editing suggestions, not a complete style whitelist.
 - `other`: existing field names outside those lists. Preserve them, including
   custom fields on unknown types (`known_type: false`).
@@ -661,34 +665,32 @@ preview and apply responses, just as `keys rename` does. `keys repair` also
 returns the list, but leaves shared materials under a surviving original key.
 Preview material collisions fail before any bibliography or material is written.
 
-
-Selection export uses `convert FILE --to bib|csl-json|ris|mods|endnote|csv`
-with `--key` / `--where`. Read `content` for clipboard output, or supply `--out`.
-The envelope distinguishes `selected_entries` from exported `entry_count` and
-lists `dependency_keys` for native output. Native output retains the
-bibliography's metadata and comments; this is not a privacy scrub. Interchange output resolves
+Selection export uses `convert FILE --to bib|csl-json|ris|mods|endnote|csv` with
+`--key` / `--where`. Read `content` for clipboard output, or supply `--out`. The
+envelope distinguishes `selected_entries` from exported `entry_count` and lists
+`dependency_keys` for native output. Native output retains the bibliography's
+metadata and comments; this is not a privacy scrub. Interchange output resolves
 inheritance without exporting unselected parent records.
 
-Text encoding edits use `normalize FILE --only encoding --encoding
-latex|unicode` (`--encoding-field FIELD` to narrow the prose fields it converts)
-with the usual selectors, preview and hash precondition. `normalize-encoding`
-supplies an optional stored default. Preserve and display `encoding_retained` warnings;
+Text encoding edits use
+`normalize FILE --only encoding --encoding latex|unicode`
+(`--encoding-field FIELD` to narrow the prose fields it converts) with the usual
+selectors, preview and hash precondition. `normalize-encoding` supplies an
+optional stored default. Preserve and display `encoding_retained` warnings;
 these conversions cover a text subset, not arbitrary TeX rendering.
-
 
 For headless entry creation with a generated key, use `ref add FILE
 --no-interactive --type TYPE --field name=value --dry-run --diff --json`.
 The envelope names the generated key. Apply the same inputs with the preview's
 `--expect-sha256`; do not create a temporary entry and then rename it.
 
-
 For `verify --published`, `summary.checked` counts DOI verifications, whereas
 `preprints.checked` counts preprint and DOI-to-arXiv candidate results and
 excludes failed lookups. Compare the same scope when reconciling reports.
-`preprints.published` is the total; `newly_found` and `already_present`
-separate discovered publication metadata from metadata already recorded.
-`by_status` reconciles with `checked`; lookup failures appear in warnings.
-An `unparsed_journal_reference` warning preserves an unrecognized citation string
+`preprints.published` is the total; `newly_found` and `already_present` separate
+discovered publication metadata from metadata already recorded. `by_status`
+reconciles with `checked`; lookup failures appear in warnings. An
+`unparsed_journal_reference` warning preserves an unrecognized citation string
 for review rather than treating it as a journal title.
 
 Use `pynakes capabilities --section settings --json` to discover every

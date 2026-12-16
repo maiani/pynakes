@@ -15,11 +15,11 @@
     "package": "npm run build && node scripts/package.mjs"
   },
   "devDependencies": {
-    "@electron/packager": "20.3.0",
-    "@types/node": "26.6.6",
-    "electron": "45.4.1",
-    "esbuild": "0.28.2",
-    "typescript": "7.0.2"
+    "@electron/packager": "^20.3.1",
+    "@types/node": "^26.6.12",
+    "electron": "^45.7.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=22.12.0"

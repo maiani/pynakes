@@ -73,9 +73,10 @@ reduces overlapping edits.
 Git's text merge does not understand work identity. A clean merge may still
 introduce duplicate keys, duplicate works or inconsistent identifiers. After
 merging, use the offline lint and duplicate checks below. Resolve Git conflicts
-before asking the engine to edit affected files; check `git diff --name-only
---diff-filter=U` and `git diff --check`. Reopen held `Bibliography` and `Library`
-objects after switching branches or merging so they read the new bytes.
+before asking the engine to edit affected files; check
+`git diff --name-only --diff-filter=U` and `git diff --check`. Reopen held
+`Bibliography` and `Library` objects after switching branches or merging so they
+read the new bytes.
 
 Project bibliographies remain independently owned files. Exchange selected,
 reviewed records rather than publishing the personal Library's entire Git
@@ -117,8 +118,8 @@ envelope (see [Pinax](pinax.md#fetch)). It takes one bibliography.
 `verify --strict` is intentionally broader: its warnings flag integrity
 mismatches against authoritative DOI metadata, which you usually *do* want to
 block on. `lint` profile warnings are intentionally gated: they say the
-bibliography does not match its declared preferences. Other warnings (e.g. a missing DOI)
-remain advisory. See [Metadata Reference](metadata-reference.md).
+bibliography does not match its declared preferences. Other warnings (e.g. a
+missing DOI) remain advisory. See [Metadata Reference](metadata-reference.md).
 
 ## Multiple files
 
@@ -188,7 +189,8 @@ For layout alone, use the same hook with an argument:
         args: [--mode, layout-only]
 ```
 
-Or store that policy with `pynakes metadata set references.bib fix-mode layout-only`.
+Or store that policy with
+`pynakes metadata set references.bib fix-mode layout-only`.
 `--mode normalize-and-format` overrides it in the other direction. The Python
 API is `Bibliography.fix(mode=None)`, followed by preview/commit as usual.
 
@@ -239,8 +241,8 @@ therefore reports a placeholder such as `0.1.0.dev1`. The code is the release
 `rev` names; only the label is missing. To check which release a hook runs, read
 `rev`, not the version string.
 
-The file and duplicate-work checks use pre-commit's `manual` stage because they have
-preconditions you may not always meet (linked PDFs checked into the repo;
+The file and duplicate-work checks use pre-commit's `manual` stage because they
+have preconditions you may not always meet (linked PDFs checked into the repo;
 deciding duplicates are truly unwanted):
 
 ```yaml
@@ -257,24 +259,26 @@ pre-commit run pynakes-dedupe-check --hook-stage manual --all-files
 Move them into the default stages (drop the `stages: [manual]`) if you want
 them on every commit.
 
-The `pynakes-lint` hook runs `lint --strict --severity warning`: it fails on warnings
-and errors, while info findings, such as a field most entries define but one lacks,
-are suggestions that do not block a commit. To gate on info findings too, override
-the severity; the last `--severity` wins:
+The `pynakes-lint` hook runs `lint --strict --severity warning`: it fails on
+warnings and errors, while info findings, such as a field most entries define
+but one lacks, are suggestions that do not block a commit. To gate on info
+findings too, override the severity; the last `--severity` wins:
 
 ```yaml
       - id: pynakes-lint
         args: [--severity, info]
 ```
 
-Because `lint --strict` fails on any finding it reports, an existing bibliography usually needs
-its known, accepted findings recorded before the hook passes — for a group of
-entries at once with `ref directive ... --where`, or for the whole bibliography with
-`lint-ignore`. New findings then fail the commit that introduces them.
+Because `lint --strict` fails on any finding it reports, an existing
+bibliography usually needs its known, accepted findings recorded before the hook
+passes — for a group of entries at once with `ref directive ... --where`, or for
+the whole bibliography with `lint-ignore`. New findings then fail the commit
+that introduces them.
 
-A finding your bibliography can never clear fails the lint hook on every commit. Leave
-it out either for the hook alone, with `args`, or for the bibliography itself, with a
-`lint-ignore` setting that every `pynakes lint` run then honors (see
+A finding your bibliography can never clear fails the lint hook on every commit.
+Leave it out either for the hook alone, with `args`, or for the bibliography
+itself, with a `lint-ignore` setting that every `pynakes lint` run then honors
+(see
 [lint](usage.md#lint)):
 
 ```yaml
@@ -306,8 +310,8 @@ jobs:
 ```
 
 To verify entries against authoritative DOI metadata (network access required),
-add an online step. Nothing is cached to disk unless you pass `--cache-file`, so a
-plain online step leaves no artifact in the checkout:
+add an online step. Nothing is cached to disk unless you pass `--cache-file`, so
+a plain online step leaves no artifact in the checkout:
 
 ```yaml
       - name: Verify references online

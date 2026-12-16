@@ -4,8 +4,8 @@ This reference is generated directly from the source docstrings, so it always
 matches the installed version rather than a hand-maintained copy. Every
 non-underscore name in the modules below is part of the public API; the
 stability guarantees are defined in
-[Public API and compatibility](../guides/public-api.md). For a task-oriented tour
-with usage examples, see the [API overview](index.md).
+[Public API and compatibility](../guides/public-api.md). For a task-oriented
+tour with usage examples, see the [API overview](index.md).
 
 ## Curated package API
 
@@ -94,7 +94,6 @@ with usage examples, see the [API overview](index.md).
 ::: pynakes.saved_queries
 
 ::: pynakes.analysis
-
 
 ## Introspection
 

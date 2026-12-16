@@ -58,9 +58,10 @@ dev = [
     "pytest-cov>=4.1.0",
     "coverage>=7.10",
     "hypothesis>=6.100.0",
-    "ty==0.0.112",
+    "ty>=1.4,<2",
     "pyyaml>=6.0",
     "ruff>=0.16,<0.18",
+    "rumdl>=0.4,<0.5",
     "build>=1.2.0",
     "twine>=5.0.0",
 ]
@@ -113,6 +114,29 @@ ignore = ["E501"]
 # open()/read_text() uses the locale's code page on Windows, not UTF-8.
 preview = true
 explicit-preview-rules = true
+
+[tool.rumdl]
+line-length = 80
+cache-dir = ".cache/rumdl"
+
+[tool.rumdl.per-file-flavor]
+"docs/**/*.md" = "mkdocs"
+
+[tool.rumdl.per-file-ignores]
+# The CLI generator owns help text, stability labels and table cells.
+"docs/guides/command-reference.md" = ["MD013", "MD036", "MD060"]
+
+[tool.rumdl.MD013]
+code-blocks = false
+reflow = true
+
+[tool.rumdl.MD033]
+# README logo and explicit anchors in the guides.
+allowed-elements = ["a", "img", "p"]
+
+[tool.rumdl.MD060]
+enabled = true
+style = "compact"
 
 [tool.coverage.run]
 source = ["src/pynakes"]

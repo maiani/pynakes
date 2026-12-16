@@ -6,11 +6,11 @@ usage see the [Usage guide](usage.md); for direct Python use see the
 
 ## Purpose
 
-pynakes is a reference management engine for BibTeX and BibLaTeX bibliographies and their research materials. Its
-Python API and CLI expose reference acquisition, curation, comparison,
-validation, citation tracking and optional material management. BibTeX and
-BibLaTeX bibliographies remain authoritative; derived buffers and future indexes
-serve those files.
+pynakes is a reference management engine for BibTeX and BibLaTeX bibliographies
+and their research materials. Its Python API and CLI expose reference
+acquisition, curation, comparison, validation, citation tracking and optional
+material management. BibTeX and BibLaTeX bibliographies remain authoritative;
+derived buffers and future indexes serve those files.
 
 Preservation, reviewable changes and explicit conflicts are the architectural
 foundation. Researchers, graphical clients, scripts, CI and agents consume the
@@ -24,8 +24,9 @@ These constraints apply across operation modules, interfaces, and releases:
    canonical whole-file formatting is explicitly requested.
 2. **Preserve before normalizing.** Unknown fields, duplicate citation keys,
    comments, JabRef metadata, line endings, and source encodings remain data.
-3. **Make minimal edits.** Entry mutations go through `editing.py`, which changes
-   the relevant raw field/key text while keeping the rest of the entry intact.
+3. **Make minimal edits.** Entry mutations go through `editing.py`, which
+    changes the relevant raw field/key text while keeping the rest of the entry
+    intact.
 4. **Keep operation behavior consistent.** Operations mutate in place and
    return a count or structured report.
 5. **Keep the CLI contract consistent.** Modifying commands use the shared JSON
@@ -59,8 +60,8 @@ Bibliography when `pynakes-meta` declares a `pinax-files-dir`.
 `BibEntry.fields` is intentionally an unrestricted `dict[str, str]`: standard,
 BibLaTeX, JabRef, and user-defined fields all belong in the same model. An entry
 also carries `raw_content`, its original source block. For a parsed entry,
-`editing.py` synchronizes `fields` and `raw_content` so a single field edit has a
-single-field diff. Entries created only in memory have no raw source and are
+`editing.py` synchronizes `fields` and `raw_content` so a single field edit has
+a single-field diff. Entries created only in memory have no raw source and are
 marked modified; the writer reconstructs them when necessary.
 
 ### EntryStore: a safe alternative to a dict
@@ -105,9 +106,9 @@ count or domain report; they do not return a replacement BibFile.
 
 ### Bibliography: lifecycle and optimistic concurrency
 
-Bibliography is the engine facade for one .bib file. It binds the mutable BibFile
-to pristine text, entry snapshots, and a file fingerprint. A bibliography is a
-*derived editing buffer*, not a second source of truth.
+Bibliography is the engine facade for one .bib file. It binds the mutable
+BibFile to pristine text, entry snapshots, and a file fingerprint. A
+bibliography is a *derived editing buffer*, not a second source of truth.
 
 ~~~text
 open / from_text / from_bibfile
@@ -126,8 +127,8 @@ open / from_text / from_bibfile
 
 `commit()` rejects an externally modified bound file with
 `ExternalModificationError` unless `force=True` is selected deliberately.
-`externally_changed()` exposes the same check to long-lived consumers; `reload()`
-refuses to discard dirty staged state without `force=True`.
+`externally_changed()` exposes the same check to long-lived consumers;
+`reload()` refuses to discard dirty staged state without `force=True`.
 
 `FileFingerprint` is the observed state used by that optimistic-concurrency
 check; `CommitResult` reports whether a commit wrote, its staged diff, and the
@@ -138,16 +139,16 @@ number of changed entries.
 The lifecycle above follows directly from two core invariants — the file is
 authoritative, and behavior is deterministic:
 
-- **Bibliography is a thin stateful *handle*** bundling `{path, lib, pristine
-  snapshot, fingerprint, is_dirty}`. Its in-memory state is a derived buffer over
-  the file, never an authoritative model.
+- **Bibliography is a thin stateful *handle*** bundling
+    `{path, lib, pristine snapshot, fingerprint, is_dirty}`. Its in-memory state
+    is a derived buffer over the file, never an authoritative model.
 - **Rendering and diffing are derived from explicit snapshots.** Bibliography
   retains pristine text plus identity-aware entry/comment source spans, then
   derives preview text and a diff from its staged `BibFile`. Offset-based edits
   keep byte-identical duplicate blocks distinct.
-- **Litmus test for any state:** *if I delete it and re-read from disk, do I lose
-  anything?* No → a safe derived buffer. Yes → a second source of truth, which is
-  not allowed.
+- **Litmus test for any state:**
+    *if I delete it and re-read from disk, do I lose anything?* No → a safe
+    derived buffer. Yes → a second source of truth, which is not allowed.
 
 The same object serves both consumer shapes: the CLI uses it transactionally
 (`open → op → commit`); a long-lived application may hold it open across edits.
@@ -160,8 +161,8 @@ Several actors can edit the same file — the application, the user's text edito
 and an agent — so the engine treats the file as truth and the buffer as derived,
 reconciling like an editor reloading a changed file:
 
-- **Clean buffer + file changed on disk → reload cleanly.** Nothing is staged, so
-  the buffer can mirror the new disk content.
+- **Clean buffer + file changed on disk → reload cleanly.** Nothing is staged,
+    so the buffer can mirror the new disk content.
 - **Dirty buffer + file changed on disk → conflict, never silent clobber.** The
   consumer is notified and decides; the engine does not auto-resolve.
 - **`commit()` while the disk changed since open → `ExternalModificationError`**
@@ -170,9 +171,9 @@ reconciling like an editor reloading a changed file:
 The engine exposes only the *pull* primitives this needs — `fingerprint` /
 `externally_changed()`, `reload(force=False)`, and `is_dirty`. A push-style
 filesystem watcher is intentionally **not** in core: it is a background thread
-(non-deterministic, dependency-bearing, and a UX concern), so the watch loop is a
-consumer's job. If a push helper ever earns its place it would ship as an opt-in
-extra, never required by core.
+(non-deterministic, dependency-bearing, and a UX concern), so the watch loop is
+a consumer's job. If a push helper ever earns its place it would ship as an
+opt-in extra, never required by core.
 
 ### Library: a declared set of bibliographies
 
@@ -188,17 +189,17 @@ source-fidelity contract. See the [Zotero guide](zotero.md) for supported reads
 and guarded project selection.
 
 The v0.10 development API implements membership, direct reads, key lookup and
-cross-file search and routed additions in `pynakes.library`. Reports retain source locations,
-duplicate-key occurrences and partial-read diagnostics. The
+cross-file search and routed additions in `pynakes.library`. Reports retain
+source locations, duplicate-key occurrences and partial-read diagnostics. The
 [API guide](../api/index.md#reading-a-library-v010-development) documents the
 manifest and read semantics. General work-identity reports, rollups and the
 Catalogue below describe the remaining design, not implemented features.
 
 A **file-backed library** is a set of bibliographies chosen to be searched and
-reconciled as one collection. Its members are `.bib` files, each with its Pinax when it
-has one. The library adds **membership** and **routing**, and is the scope for
-**work identity across members** and a future, rebuildable **Catalogue**.
-Reference data stays in the members:
+reconciled as one collection. Its members are `.bib` files, each with its Pinax
+when it has one. The library adds **membership** and **routing**, and is the
+scope for **work identity across members** and a future, rebuildable
+**Catalogue**. Reference data stays in the members:
 
 - **Reference data stays in the members.** Entries, formatting settings and
   Pinax materials remain authoritative there. The Library owns membership and
@@ -264,11 +265,12 @@ same `open → op → diff/commit` flow the CLI does.
 
 ### Package boundaries
 
-`engine/`, `analysis/`, `lint/`, `filestore/`, `fetch/` and `library/` group each domain's
-implementation with its private helpers. Existing imports such as
-`from pynakes.engine import Bibliography` and `from pynakes.analysis import analyze`
-remain supported. Small foundational modules (`model`, `editing`, `identity`,
-parser/writer and I/O) stay directly under `pynakes`.
+`engine/`, `analysis/`, `lint/`, `filestore/`, `fetch/` and `library/` group
+each domain's implementation with its private helpers. Existing imports such as
+`from pynakes.engine import Bibliography` and
+`from pynakes.analysis import analyze` remain supported. Small foundational
+modules (`model`, `editing`, `identity`, parser/writer and I/O) stay directly
+under `pynakes`.
 
 `library/backends/base.py` owns source-neutral records, the read protocol,
 pagination and query filtering. `bibtex.py` adapts the native Library;
@@ -284,12 +286,12 @@ finding definitions without a parser/metadata/lint import cycle. Within the
 engine, `_entry_style.py` applies a destination bibliography's settings to an
 inserted entry; it is not multi-file Library policy.
 
-`cli/` owns the application assembly, shared envelopes/errors, argument discovery,
-completion and command-schema introspection. Callbacks live in `cli/commands/`.
-The `pynakes.cli:app` entry point remains supported; importing infrastructure such
-as `cli._errors` does not construct the app or register command callbacks.
-`capabilities` consumes CLI introspection deliberately; domain operation packages
-never import the CLI.
+`cli/` owns the application assembly, shared envelopes/errors, argument
+discovery, completion and command-schema introspection. Callbacks live in
+`cli/commands/`. The `pynakes.cli:app` entry point remains supported; importing
+infrastructure such as `cli._errors` does not construct the app or register
+command callbacks. `capabilities` consumes CLI introspection deliberately;
+domain operation packages never import the CLI.
 
 `fetch/` owns material acquisition, candidate discovery, request diagnostics,
 archive extraction and progress events. Pinax remains filesystem-only:
@@ -311,11 +313,11 @@ claiming that every runtime dependency is statically known.
 ### Parsing
 
 `bibtex_parser.parse_bib(text)` is a custom parser. It constructs
-BibFile/BibEntry instances, keeps duplicate keys, captures each entry's raw text,
-collects top-level comments and declarations, detects line endings, and parses
-JabRef metadata blocks. It deliberately does not use a general BibTeX dependency:
-round-trip control is more important than normalizing an input into another
-BibTeX library's data model.
+BibFile/BibEntry instances, keeps duplicate keys, captures each entry's raw
+text, collects top-level comments and declarations, detects line endings, and
+parses JabRef metadata blocks. It deliberately does not use a general BibTeX
+dependency: round-trip control is more important than normalizing an input into
+another BibTeX library's data model.
 
 Parsing is conservative, not a formatter. Field values are represented as
 strings, unknown entry fields survive, and malformed structural input raises
@@ -338,8 +340,8 @@ must use these helpers instead of assigning `raw_content` directly or rebuilding
 entries.
 
 `splice_into_text()` applies known raw-entry replacements to the original file
-text. Bibliography uses it so untouched text between entries remains stable during
-a normal staged commit.
+text. Bibliography uses it so untouched text between entries remains stable
+during a normal staged commit.
 
 ### Writing and I/O
 
@@ -352,22 +354,22 @@ Bibliography.
 
 `io.load_bib()` detects the encoding from bytes before parsing. A byte-order
 mark names it (`utf-8-sig`, `utf-16-le`/`-be`, `utf-32-le`/`-be`), and a write
-puts the same mark back, so such a file still round-trips byte for byte.
-Without a mark the file is UTF-8, or Latin-1 when it holds no UTF-8 multi-byte
-character at all. A file that is UTF-8 apart from a few stray bytes, or that
-contains a NUL byte without a mark (binary data, or UTF-16 without a mark), is
-refused with a `ParseError` naming the line rather than silently read as
-Latin-1 or as an empty bibliography. `save_bib()`
-and `save_text()` support backup creation, temporary-file writes, re-parse
-validation for BibTeX text, and replacement of the destination. They return
-`SaveResult` rather than exposing ordinary write failures as raw tracebacks to
-the CLI. With atomic writes and backups enabled, a copied backup is staged
-without moving the original, then the prepared destination replaces the
-original in one filesystem operation. The temporary file is synced to disk
-before that replace and, on POSIX, the directory after it, so a save that
-reported success survives a crash or power loss right after it. Handled
-failures clean up temporary files. These are safety mechanisms and design goals, not formal guarantees
-against every process crash, operating-system failure, or storage failure.
+puts the same mark back, so such a file still round-trips byte for byte. Without
+a mark the file is UTF-8, or Latin-1 when it holds no UTF-8 multi-byte character
+at all. A file that is UTF-8 apart from a few stray bytes, or that contains a
+NUL byte without a mark (binary data, or UTF-16 without a mark), is refused with
+a `ParseError` naming the line rather than silently read as Latin-1 or as an
+empty bibliography. `save_bib()` and `save_text()` support backup creation,
+temporary-file writes, re-parse validation for BibTeX text, and replacement of
+the destination. They return `SaveResult` rather than exposing ordinary write
+failures as raw tracebacks to the CLI. With atomic writes and backups enabled, a
+copied backup is staged without moving the original, then the prepared
+destination replaces the original in one filesystem operation. The temporary
+file is synced to disk before that replace and, on POSIX, the directory after
+it, so a save that reported success survives a crash or power loss right after
+it. Handled failures clean up temporary files. These are safety mechanisms and
+design goals, not formal guarantees against every process crash,
+operating-system failure, or storage failure.
 
 ## Analysis boundary
 
@@ -387,8 +389,9 @@ identity assertion. Identity curation uses the shared editing operations.
 Preserve selection-wide counts separately from visible collaborators and
 connectivity excluding focus. Exported documents retain warning and exclusion
 context. Time slices reuse selectors; focus and output choices are views, while
-the author-list limit is a behavior policy exposed through API, CLI and metadata.
-See the [co-authorship guide](usage.md#coauthors) for report semantics and examples.
+the author-list limit is a behavior policy exposed through API, CLI and
+metadata. See the [co-authorship guide](usage.md#coauthors) for report semantics
+and examples.
 
 ## Domain modules
 
@@ -444,8 +447,8 @@ class's behavior.
 
 ## Errors, conflicts, and CLI contract
 
-There is no artificial global exception hierarchy. Each domain exposes a specific
-exception where callers need structured recovery:
+There is no artificial global exception hierarchy. Each domain exposes a
+specific exception where callers need structured recovery:
 
 | Condition | Exception / outcome |
 | --- | --- |
@@ -459,8 +462,8 @@ exception where callers need structured recovery:
 | Concurrent file modification during a bibliography commit | ExternalModificationError |
 
 The CLI converts expected failures into the documented JSON/error envelope:
-success is exit code 0, errors exit 1, and conflicts exit 2 with options where an
-interactive choice is possible. Modifying command responses share `status`,
+success is exit code 0, errors exit 1, and conflicts exit 2 with options where
+an interactive choice is possible. Modifying command responses share `status`,
 `action`, `file`, `dry_run`, `modified`, `modified_entries`, and `warnings`;
 `--diff` adds a unified diff. The complete contract is in the
 [LLM integration guide](llm-integration.md).
@@ -477,14 +480,14 @@ provider implementations; `importer.py`, `integrity.py`, and `fetch/`
 translate provider failures into their domain errors. Tests mock or fixture
 this boundary so the normal suite never relies on external availability.
 
-Every request goes through one guarded client in `providers/_http.py`
-(publisher landing-page discovery included); it ignores environment proxy
-settings. The default HTTP transport validates every request, redirects included: only
+Every request goes through one guarded client in `providers/_http.py` (publisher
+landing-page discovery included); it ignores environment proxy settings. The
+default HTTP transport validates every request, redirects included: only
 `http`/`https` without credentials, and only to public addresses. It pins the
 validated address, so a second DNS answer cannot redirect the connection to a
 private one. Each fetch has one overall deadline, 120 seconds by default.
-Retries, DNS resolution, and every socket read and write are bounded by it, so
-a stalled resolver or a server trickling bytes cannot extend a request past it.
+Retries, DNS resolution, and every socket read and write are bounded by it, so a
+stalled resolver or a server trickling bytes cannot extend a request past it.
 Metadata responses are capped at 8 MiB and material downloads at 512 MiB.
 Provider XML with entity declarations is refused.
 
@@ -512,12 +515,15 @@ arbitrary shell execution, or LLM API calls. An MCP server is a transport
 concern too: the planned MCP companion is a separate package that adapts the
 engine, and the CLI already provides a machine-readable, safe agent interface.
 
-Pinax mode is implemented: one `Bibliography` plus its `pinax-files-dir`
-of materials. The v0.10 development `Library` API adds direct cross-file reads.
+Pinax mode is implemented: one `Bibliography` plus its `pinax-files-dir` of
+materials. The v0.10 development `Library` API adds direct cross-file reads.
 Routed additions are available through `library add`. General work-identity
-reports, rollups and the derived, rebuildable `Catalogue` are still planned — see
-[DEVPLAN.md](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md) for the roadmap.
+reports, rollups and the derived, rebuildable `Catalogue` are still planned —
+see [DEVPLAN.md](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md) for the
+roadmap.
 
 - [API reference](../api/index.md)
 - [Usage guide](usage.md)
-- [Philosophy](../vision.md) and [DEVPLAN](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md) for design and roadmap.
+- [Philosophy](../vision.md) and
+    [DEVPLAN](https://github.com/maiani/pynakes/blob/main/DEVPLAN.md) for design
+    and roadmap.

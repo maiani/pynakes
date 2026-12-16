@@ -71,9 +71,9 @@ If an aliased pair ends up disagreeing anyway — e.g. JabRef rewrote
 warning; re-setting the native key mirrors it back into `jabref-meta`.
 
 JabRef's `saveActions` has no pynakes-native equivalent; it stays a JabRef-only
-input that `normalize` consults directly (via `pynakes.metadata.jabref`) to
-seed author-normalization and DOI-cleanup defaults when a bibliography configures
-it. Absorbing `saveActions` into native `normalize-*` keys (and a symmetric
+input that `normalize` consults directly (via `pynakes.metadata.jabref`) to seed
+author-normalization and DOI-cleanup defaults when a bibliography configures it.
+Absorbing `saveActions` into native `normalize-*` keys (and a symmetric
 "go-native" operation that strips `jabref-meta` when leaving JabRef entirely) is
 planned but not yet implemented.
 
@@ -91,13 +91,13 @@ decides where a new key is written:
   Otherwise it goes to `pynakes-meta` too, so a greenfield pynakes-native
   bibliography never gains a `jabref-meta` section it didn't ask for.
 
-A fresh `pynakes init` bibliography is pynakes-native by default: its `dialect` and
-`key-pattern` are written to `pynakes-meta` and it carries no `jabref-meta`. Pass
-`init --jabref` to also emit the JabRef projection at creation time, or run
+A fresh `pynakes init` bibliography is pynakes-native by default: its `dialect`
+and `key-pattern` are written to `pynakes-meta` and it carries no `jabref-meta`.
+Pass `init --jabref` to also emit the JabRef projection at creation time, or run
 `pynakes metadata adopt-jabref <file>` later to opt an existing pynakes-native
-bibliography into JabRef tracking: it relocates any JabRef-native keys stranded in
-`pynakes-meta` and anchors a `databaseType` block, so the bibliography works in
-JabRef and future JabRef-native keys route to `jabref-meta` from then on.
+bibliography into JabRef tracking: it relocates any JabRef-native keys stranded
+in `pynakes-meta` and anchors a `databaseType` block, so the bibliography works
+in JabRef and future JabRef-native keys route to `jabref-meta` from then on.
 Running it again once tracked is a no-op. See the
 [metadata usage guide](usage.md#metadata) for the CLI workflow.
 

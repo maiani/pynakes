@@ -3,7 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Use **Breaking changes** for incompatible behavior and migrations, and
 **Deprecated** for old forms entering a deprecation period (replacement,
@@ -14,6 +15,8 @@ sections. Historical releases retain their original headings.
 
 ### Added
 
+- The development tools include rumdl for Markdown formatting and linting.
+  Pre-commit checks staged Markdown files and CI checks the whole repository.
 - The developer benchmark `scripts/bench_scale.py` now measures fresh CLI
   processes, Library searches and native backend reads. It records individual
   samples, median and p95 latency, and separate Python allocation measurements.
@@ -22,6 +25,12 @@ sections. Historical releases retain their original headings.
   default `jabref` journal source, so its rows win. Each row records the
   publisher or ISSN page that sets the abbreviation, and the refresh script
   leaves the table alone.
+
+### Changed
+
+- The development environment accepts compatible ty 1.x releases from 1.4
+  onward. The refreshed Python lockfile includes ty 1.4.0, HTTPX 0.29.0,
+  PyMuPDF 2.2 and Zensical 0.1.6.
 
 ### Fixed
 
@@ -96,15 +105,15 @@ The compatibility forms deprecated in 0.9 are removed in v0.10:
   disagreements. `--online` resolves DOI/arXiv/ISBN candidates; `--identifier`
   confirms a reviewed identity. Ambiguous works and competing editions remain
   unresolved. Explicit text lookup requires a supplied query; PDFs stay local.
-- **Managed ingestion.** `library ingest`, `library review` and `library recover`
-  combine PDF recovery, guarded routing and portable member-owned Pinax stores.
-  Every selected source receives a durable receipt or pending review record,
-  with decisions, provenance, plan/output hashes and retry history. Reviewed
-  plans guard source and Library bytes. Interrupted writes resume from verified
-  payloads, and copy mode preserves originals. Exit success does not imply every
-  source was identified. Repeating a completed batch leaves the ledger
-  byte-identical and reports `modified: false`; lock files name their holder,
-  so a crash never leaves one to remove by hand. See
+- **Managed ingestion.** `library ingest`, `library review` and
+  `library recover` combine PDF recovery, guarded routing and portable
+  member-owned Pinax stores. Every selected source receives a durable receipt or
+  pending review record, with decisions, provenance, plan/output hashes and
+  retry history. Reviewed plans guard source and Library bytes. Interrupted
+  writes resume from verified payloads, and copy mode preserves originals. Exit
+  success does not imply every source was identified. Repeating a completed
+  batch leaves the ledger byte-identical and reports `modified: false`; lock
+  files name their holder, so a crash never leaves one to remove by hand. See
   [PDF ingestion](docs/guides/pdf-import.md).
 - **Local attachment adoption.** `asset adopt`, `asset recover` and
   `Bibliography.adopt_file` store unchanged bytes with relative links and
@@ -248,17 +257,14 @@ The forms deprecated in 0.8 are removed:
   is entirely capitalized. Institution names and short initial/acronym tokens
   are excluded. The warning asks for manual recasing and explains that
   `[auth:capitalize]` changes only the citation key.
-
 - Opt-in `normalize --proper-nouns/--no-proper-nouns` (setting:
   `normalize-proper-nouns`) protects internal capitalized names in sentence-case
   titles, such as `On the theory of {Brownian} motion`. Title Case and sentence
   starts are left alone. Lint checks the same policy when enabled, even without
   a stored protected-term list.
-
 - `capabilities --section settings --json` lists every native metadata key and
   prefix, including its meaning, category, accepted values, default and CLI
   override. Key coverage and finite choices come from the metadata schema.
-
 - Bibliography links: `biblink add FILE PARENT` declares FILE a child of
   PARENT in both files (`biblink-parents` / `biblink-children` in
   `pynakes-meta`, each path relative to its own file), with a constraint
@@ -319,9 +325,10 @@ The forms deprecated in 0.8 are removed:
 - `ref import --cache-file` now also caches the import's own metadata lookups
   (DOI BibTeX, arXiv records and every other provider), not only `--fetch`
   downloads, so a `--dry-run` followed by the real run asks each provider once.
-  The DOI and arXiv entries are shared with `enrich`. `Bibliography.import_reference`
-  takes `cache_file`, and `pynakes.provider_cache.cache_scope` sets the cache
-  for a block of provider calls.
+  The DOI and arXiv entries are shared with `enrich`.
+  `Bibliography.import_reference` takes `cache_file`, and
+  `pynakes.provider_cache.cache_scope` sets the cache for a block of provider
+  calls.
 - `ref import` with several identifiers reports each one on stderr once it is
   looked up, naming what it became: `[3/18] arXiv:… → Key — Title`, or that it
   was skipped or failed. A mistyped identifier that resolves to an unrelated
@@ -363,7 +370,6 @@ The forms deprecated in 0.8 are removed:
   entries and their attached comments retain their exact source. In an unsorted
   file, insertion follows the last entry sorting before or equal to the new
   entry; absent or `original` order keeps appending.
-
 - Institution authors now use JabRef-style abbreviations in generated keys:
   inline abbreviations take precedence, otherwise capitalized words supply
   initials (or joined words for short names), with university, school and
@@ -371,11 +377,11 @@ The forms deprecated in 0.8 are removed:
 - Empty key-pattern markers drop one adjacent punctuation separator, so a
   missing year in `[auth]_[year]_[veryshorttitle]` gives `Newton_Principia`.
   This is a pynakes extension to JabRef's pattern behavior.
-
-- The `pynakes-lint` pre-commit hook runs `lint --strict --severity warning`,
-  so info findings no longer fail a commit; warnings and errors still do, as
+- The `pynakes-lint` pre-commit hook runs `lint --strict --severity warning`, so
+  info findings no longer fail a commit; warnings and errors still do, as
   `init --agent-guide` already recommended. `lint --strict` itself is unchanged.
-  To gate on info findings as before, add `args: [--severity, info]` to the hook.
+  To gate on info findings as before, add `args: [--severity, info]` to the
+  hook.
 - Conflicts say to stop and ask. The `DuplicateCitationKey` option
   `select_one` now applies once the person has chosen a candidate, a batch
   duplicate-key conflict offers `ask_which` first, and the
@@ -448,7 +454,6 @@ The forms deprecated in 0.8 are removed:
 - Sorted insertion of an explicitly allowed duplicate key keeps the existing
   record first, preserving which record a citation resolves to. Removing an
   entry added in the same staged transaction cancels its insertion cleanly.
-
 - An option a command does not have is reported as `No such option`, where the
   positional check used to take its value for a misplaced bibliography
   (`tex scan refs.bib --out cited.bib` blamed `cited.bib`). For the options
@@ -547,20 +552,23 @@ failures, while compact CLI output reduces the cost of automated workflows.
 
 - `fields encode FILE FIELD --to latex|unicode` converts supported text accents
   and named characters through surgical field edits, with selection, dry-run,
-  diff and stale-write protection. `fields-encoding` stores the default direction.
-  Math, unknown commands and capitalization braces are retained; unsupported
-  text is reported. This is not full TeX rendering or an ASCII-only conversion.
+  diff and stale-write protection. `fields-encoding` stores the default
+  direction. Math, unknown commands and capitalization braces are retained;
+  unsupported text is reported. This is not full TeX rendering or an ASCII-only
+  conversion.
 
 - **Entry field schemas.** `ref schema FILE [ENTRY_TYPE] --json` and
   `entry_types.entry_field_schema()` expose dialect-aware required alternatives
   from lint, additional library-profile requirements, optional editing
   suggestions, and existing custom fields. Unknown types remain editable.
-- **Group separators.** Group reads, edits, selectors, analysis, TeX tagging
-  and lint share library-wide detection of comma or semicolon memberships.
-  A stored JabRef `keywordSeparator` is respected before detection.
-  New libraries default to comma; existing semicolon libraries retain their
-  separator. Mixed punctuation requires an explicit `groups-separator`
-  setting (`auto`, `comma`, `semicolon`) or global `--groups-separator` override.
+
+- **Group separators.** Group reads, edits, selectors, analysis, TeX tagging and
+  lint share library-wide detection of comma or semicolon memberships. A stored
+  JabRef `keywordSeparator` is respected before detection. New libraries default
+  to comma; existing semicolon libraries retain their separator. Mixed
+  punctuation requires an explicit `groups-separator` setting (`auto`, `comma`,
+  `semicolon`) or global `--groups-separator` override.
+
 - **Material-move reports.** `keys generate` and `keys repair` include
   `pinax_materials` in preview and apply envelopes. Generation checks material
   collisions during preview. Repair retains materials under an original
@@ -749,8 +757,8 @@ These forms still work with warnings in 0.8 and are scheduled for removal in
   references remain reported evidence instead of becoming journal titles.
 - Published-version reports distinguish `newly_found` from `already_present`,
   expose candidate counts by status and clarify their scope. Verification also
-  surfaces publication-lookup warnings; the legacy `published` total is retained.
-
+  surfaces publication-lookup warnings; the legacy `published` total is
+  retained.
 - Sorting preserves the relative order of entries sharing a citation key,
   avoiding changes to which entry BibTeX reads.
 - PDFs served by arXiv are classified as preprints even when found through a
@@ -797,8 +805,9 @@ form is a `UsageError`, never silently reinterpreted.
 
 ### Performance
 
-- Index duplicate candidates by identifier and author/year, excluding conflicting
-  identifiers before comparison while preserving cluster order and match rules.
+- Index duplicate candidates by identifier and author/year, excluding
+  conflicting identifiers before comparison while preserving cluster order and
+  match rules.
 - Reuse string resolution within a parse and skip unnecessary comment and
   concatenation scans, preserving source round trips.
 - Add `inspect --insights --json` for group hierarchy, membership, and advisory
@@ -830,6 +839,7 @@ form is a `UsageError`, never silently reinterpreted.
   is a `UsageError` naming the right synopsis, so the old operand-first order
   (`ref show KEY FILE`) fails. `keys usage KEY SOURCES...` takes its TeX
   sources as positionals.
+
 - **One meaning per flag.** Renamed options and values:
 
   | Command | Before 0.7 | From 0.7 |
@@ -851,6 +861,7 @@ form is a `UsageError`, never silently reinterpreted.
 
   `-f` means `--file` everywhere, including on `ref add`/`ref edit`, where it
   used to set a field (use `--field`).
+
 - **The beta JSON envelope.** `action` is the command path joined by `_`
   (`ref_add`, `ref_import`, `ref_remove`, `tex_scan`, `asset_fetch`,
   `asset_check`, `corpus_combine`, `corpus_split`, `corpus_batch`), replacing
@@ -867,6 +878,7 @@ form is a `UsageError`, never silently reinterpreted.
   `sources_sha256`. `asset check` no longer reports `fixed`. The five envelope
   families (modify, create, read, check, error) and the keys each always
   carries are documented in the LLM integration guide.
+
 - **Exit codes and error codes.** Usage errors exit 1 in both output modes
   (they exited 2, the conflict code, without `--json`), and human-mode errors
   and conflicts go to stderr, conflicts listing their options. One catalogue,
@@ -881,6 +893,7 @@ form is a `UsageError`, never silently reinterpreted.
   `CitationKeyConflict`; a missing group is `KeyNotFound` everywhere. `corpus
   batch` errors carry the code the standalone command would report, with the
   failing `index` and `op`.
+
 - **`lint --strict` fails on any finding left after suppression.** It used to
   fail only on errors and stored-profile deviations, so a library could pass
   with hundreds of info findings, and `lint` was the one check whose `--strict`
@@ -891,12 +904,15 @@ form is a `UsageError`, never silently reinterpreted.
   waive the accepted findings first, e.g.
   `ref directive refs.bib ignore missing_doi --where 'doi missing and year < 1950'`
   ([#2](https://github.com/maiani/pynakes/issues/2)).
+
 - **The `layout` lint category is renamed `formatting`.** It holds the findings
   `format` fixes: spelling BibTeX ignores, such as `@Article` vs `@article`.
   "layout" suggested whitespace and indentation, which `lint` never reports.
   JSON output (`category`, `by_category`) reports `formatting`.
+
 - **`asset check` only reports.** Reconciling the Pinax manifest moved to the
   new `asset repair` (see Added), so every check command is read-only.
+
 - **Stricter validation.** `groups add-entry` refuses a group the library lacks
   unless `--create` is given. `groups remove-entry`, and `--parent` on
   `add-group`, `move-group`, and `update-group`, refuse a missing group.
@@ -905,6 +921,7 @@ form is a `UsageError`, never silently reinterpreted.
   output file needs `--force`: `convert --out`, `tex scan --out`,
   `corpus combine --out`, `corpus split` outputs, `format --out`, and
   `scrub --out` (except in place).
+
 - **Python 3.12 is the minimum.** Python 3.11 is no longer supported; 3.12
   through 3.15 are, and each runs the full suite on Linux, Windows, and macOS.
 
@@ -913,10 +930,9 @@ form is a `UsageError`, never silently reinterpreted.
 - Document `true` and `false` as the standard Boolean metadata values across
   pynakes. Other supported spellings remain nonstandard compatibility aliases;
   existing metadata is not automatically rewritten.
-
-- `inspect --json` exposes `metadata_value_choices`, sharing the engine validation
-  registries so clients can offer dropdowns for finite, single-valued metadata.
-
+- `inspect --json` exposes `metadata_value_choices`, sharing the engine
+  validation registries so clients can offer dropdowns for finite, single-valued
+  metadata.
 - `asset fetch` reports a `summary` (`requested`, `fetched`,
   `already_present`, `unavailable`, `failed`, `planned`) and one
   `download_failed` warning per failed download; failed items name their
@@ -933,16 +949,15 @@ form is a `UsageError`, never silently reinterpreted.
 - Property tests for encoded whole-file fidelity, isolated field edits,
   parseable commits, format/normalize idempotence, and combine/split entry
   preservation; adversarial input and CLI output-policy regression tests.
-
 - **One entry selector on every command that edits entries.** `enrich`,
-  `normalize`, `keys generate`, and `asset fetch` now take `--key` and `--where`,
-  like `fields`, `format`, and `ref directive`. A lookup for a few references no
-  longer has to run over the whole library or be done by hand. A `--key` naming
-  no entry is a `KeyNotFound` error; a selection that matches nothing writes
-  nothing and warns `no_entries_selected`. A contract test now fails any
-  entry-editing command that lacks the selector without a recorded reason.
-  `keys generate` had its `--key` removed in 0.6 when its positional key became
-  the way to name one entry; it returns as the shared selector.
+  `normalize`, `keys generate`, and `asset fetch` now take `--key` and
+  `--where`, like `fields`, `format`, and `ref directive`. A lookup for a few
+  references no longer has to run over the whole library or be done by hand. A
+  `--key` naming no entry is a `KeyNotFound` error; a selection that matches
+  nothing writes nothing and warns `no_entries_selected`. A contract test now
+  fails any entry-editing command that lacks the selector without a recorded
+  reason. `keys generate` had its `--key` removed in 0.6 when its positional key
+  became the way to name one entry; it returns as the shared selector.
 - **`normalize --only STEP`** runs just the named steps (comma-separated,
   repeatable), and `--key`/`--where` just the selected entries:
   `normalize --key Newton1687,Euler1748 --only journals` abbreviates two journal
@@ -981,12 +996,12 @@ form is a `UsageError`, never silently reinterpreted.
   `noncanonical_entry_type_case` only when `format` would recase the type.
   `init --jabref` sets it ([#2](https://github.com/maiani/pynakes/issues/2)).
 - **A write precondition.** Every envelope that reads a library reports
-  `source_sha256`, the digest of the library as that invocation read it, and every modifying command
-  accepts it back as `--expect-sha256`. When the file no longer has that
-  digest, the command exits 2 with an `ExternalModification` conflict carrying
-  `expected_sha256` and `source_sha256`, and writes nothing. Passing back the
-  digest a `--dry-run` reported means an edit made between preview and
-  approval is never overwritten.
+  `source_sha256`, the digest of the library as that invocation read it, and
+  every modifying command accepts it back as `--expect-sha256`. When the file no
+  longer has that digest, the command exits 2 with an `ExternalModification`
+  conflict carrying `expected_sha256` and `source_sha256`, and writes nothing.
+  Passing back the digest a `--dry-run` reported means an edit made between
+  preview and approval is never overwritten.
 - **`asset repair`** reconciles the Pinax manifest with the material files that
   exist, with `--dry-run` and a `--diff` of the manifest. It changes only the
   manifest: no material file and no byte of the library.
@@ -1030,10 +1045,10 @@ form is a `UsageError`, never silently reinterpreted.
 ### Changed
 
 - Describe pynakes as a reference management engine for BibTeX and BibLaTeX
-  bibliographies and their research materials across package metadata, CLI discovery and core documentation. Center
-  reference curation, citation tracking and optional material provenance;
-  distinguish implemented workflows from planned Library/Catalogue APIs.
-
+  bibliographies and their research materials across package metadata, CLI
+  discovery and core documentation. Center reference curation, citation tracking
+  and optional material provenance; distinguish implemented workflows from
+  planned Library/Catalogue APIs.
 - Validate public network destinations and every redirect, pin DNS results for
   connections while preserving Host/TLS names, warn on HTTPS downgrades, cap
   metadata responses at 8 MiB, and bound retry/redirect/stream progress by a
@@ -1047,7 +1062,6 @@ form is a `UsageError`, never silently reinterpreted.
 - Scrub additional reference-manager bookkeeping and recognizable local paths,
   plain working comments between entries, and comment lines inside entries;
   preserve literal percent signs and explicit keep options.
-
 - `inspect` reports the encoding of a file with a byte-order mark by its codec
   name: `utf-8-sig`, `utf-16-le`, `utf-16-be`, `utf-32-le`, or `utf-32-be`.
   A UTF-8 file with a mark used to report `utf-8`.
@@ -1149,7 +1163,6 @@ form is a `UsageError`, never silently reinterpreted.
   the library encoding rules, including BOM and Latin-1 detection.
 - Exit cleanly when stdout is closed instead of trying to write an error
   envelope to the same broken stream.
-
 - A value with an unmatched `{` or `}` was accepted and could leave a file that
   no longer parsed. `fields set`/`append`, `ref add`/`ref edit --field`,
   `corpus batch`, the `groups` commands, and `metadata set` now refuse it with
@@ -1264,9 +1277,10 @@ form is a `UsageError`, never silently reinterpreted.
 - `enrich --published` without `--online` reported "Enriched 0 entries" as if
   it had checked. It now fails with `OnlineLookupRequired`, as `ref find` does.
 - A field added to an entry (`ref edit`, `enrich`, `fields set`, ...) was
-  written as `  name = {value}` with no trailing comma, whatever the entry's
-  layout. It now takes the entry's indent, its `=` column when the entry is
-  aligned (`format-alignment: equals`), and its trailing-comma style.
+  written as `name = {value}` with two leading spaces and no trailing comma,
+  whatever the entry's layout. It now takes the entry's indent, its `=` column
+  when the entry is aligned (`format-alignment: equals`), and its trailing-comma
+  style.
 - Author normalization dotted a single initial (`Euler, L` to `Euler, L.`) but
   not spaced ones: `Euler, L P` stayed as it was. Each is now dotted
   (`Euler, L. P.`).
@@ -1363,7 +1377,8 @@ form is a `UsageError`, never silently reinterpreted.
 ### Editor
 
 The VS Code extension now keeps its own changelog,
-[clients/vscode/CHANGELOG.md](clients/vscode/CHANGELOG.md), and its own version (0.1.0).
+[clients/vscode/CHANGELOG.md](clients/vscode/CHANGELOG.md), and its own version
+(0.1.0).
 
 ## [0.6.5] - 2026-09-30
 
@@ -1536,7 +1551,7 @@ let a crafted library act outside itself. Each has a regression test.
 
 - `corpus batch` gained the operations its vocabulary was missing: `fields.set`
   — the one member of the `fields` family that could not be batched, while
-  `rename`, `move`, `append`, `clear` and `protect_title` all could —  plus
+  `rename`, `move`, `append`, `clear` and `protect_title` all could — plus
   `ref.add`, `ref.edit`, `ref.remove` and `dedupe.merge`. A batch is the right
   shape for a set of related changes because it is previewed as one diff and
   approved as one decision, and it could not previously express "add these two,
@@ -1600,20 +1615,20 @@ let a crafted library act outside itself. Each has a regression test.
   per entry like any other unreadable archive.
 
 - `ref import` of an old-style arXiv id (`<archive>/<YYMMNNN>`) failed with
-  "HTTP 406". arXiv's API front end now refuses any query string containing a slash,
-  and every old-style id has one. The import already had the route that avoids
-  it — the same work's DataCite DOI, `10.48550/arXiv.<id>`, added as a fallback
-  for a throttled arXiv — but that fallback had never run outside the tests.
-  It caught `ProviderFetchError`, while the default Atom fetcher reports failure
-  as `ArxivImportError`; the tests injected a fetcher that raised the former. It
-  now catches both, so old-style ids import through DataCite, and a throttled
-  arXiv falls back as documented.
+  "HTTP 406". arXiv's API front end now refuses any query string containing a
+  slash, and every old-style id has one. The import already had the route that
+  avoids it — the same work's DataCite DOI, `10.48550/arXiv.<id>`, added as a
+  fallback for a throttled arXiv — but that fallback had never run outside the
+  tests. It caught `ProviderFetchError`, while the default Atom fetcher reports
+  failure as `ArxivImportError`; the tests injected a fetcher that raised the
+  former. It now catches both, so old-style ids import through DataCite, and a
+  throttled arXiv falls back as documented.
 
 - `ref import` of a DOI for an article located by article number rather than a
-  page range, as a Physical Review article is, produced an entry with no `pages`.
-  DOI content negotiation renders Crossref's record as BibTeX, and that
-  rendering drops `article-number`; 0.6.2 taught `enrich --online` to recover
-  it from Crossref's structured record, but not `ref import`. An import whose
+  page range, as a Physical Review article is, produced an entry with no
+  `pages`. DOI content negotiation renders Crossref's record as BibTeX, and that
+  rendering drops `article-number`; 0.6.2 taught `enrich --online` to recover it
+  from Crossref's structured record, but not `ref import`. An import whose
   record names a volume and no page range now asks Crossref for the article
   number too, under the same condition `enrich` uses. It is best effort: a
   Crossref failure leaves the entry as the registrar described it rather than
@@ -1676,9 +1691,11 @@ let a crafted library act outside itself. Each has a regression test.
 - Online enrichment now falls back to structured Crossref metadata when DOI
   BibTeX omits an article number, maps Crossref's `article-number` to BibTeX
   `pages`, and removes inline APS markup without discarding its text.
+
 - Published-preprint promotion now parses conventional arXiv journal references
-  into journal, volume, pages, and year; replaces an arXiv DOI with the published
-  DOI; and retains `eprint` and `archiveprefix` provenance fields.
+  into journal, volume, pages, and year; replaces an arXiv DOI with the
+  published DOI; and retains `eprint` and `archiveprefix` provenance fields.
+
 - Reference comparison now recognizes known full and abbreviated journal titles
   as equivalent instead of reporting a false metadata mismatch.
 
@@ -1857,18 +1874,20 @@ let a crafted library act outside itself. Each has a regression test.
   presentation view for a UI to render, not a value to write back; combine
   with `--resolved` to clean the crossref/xdata-inherited view instead of the
   entry's own fields.
-- `ref compare <key>` reports every field where the local entry differs from
-  (or lacks a value present in) another reference — read-only, so a caller
-  can review the differences and apply only the fields they choose via
-  `ref edit <key> --field name=value`. That other reference is either a
-  fetched DOI/arXiv provider record (`--online`, preferring the entry's DOI
-  and falling back to arXiv), or another entry already in the library
-  (`--with <other-key>`, no network access — e.g. reviewing a candidate
-  duplicate pair before merging). `pynakes.integrity.compare_entry_with_remote()`/
-  `compare_entries()` and `Bibliography.compare_entry_with_remote()`/
-  `compare_entries()` are the underlying engine entry points. Complements the
-  existing whole-library, always-fill `enrich` and read-only `verify` for a
-  one-entry, human-in-the-loop workflow.
+
+- `ref compare <key>` reports every field where the local entry differs from (or
+  lacks a value present in) another reference — read-only, so a caller can
+  review the differences and apply only the fields they choose via
+  `ref edit <key> --field name=value`. That other reference is either a fetched
+  DOI/arXiv provider record (`--online`, preferring the entry's DOI and falling
+  back to arXiv), or another entry already in the library (`--with <other-key>`,
+  no network access — e.g. reviewing a candidate duplicate pair before merging).
+  `pynakes.integrity.compare_entry_with_remote()`/ `compare_entries()` and
+  `Bibliography.compare_entry_with_remote()`/ `compare_entries()` are the
+  underlying engine entry points. Complements the existing whole-library,
+  always-fill `enrich` and read-only `verify` for a one-entry, human-in-the-loop
+  workflow.
+
 - `normalize --drop-field NAME` (repeatable) removes a field from every entry
   — e.g. `--drop-field abstract` to strip abstracts on every normalize pass.
   Off by default, like journal-style conversion: dropping a field is
@@ -1884,27 +1903,28 @@ let a crafted library act outside itself. Each has a regression test.
 
 - **Provider-response caching is now opt-in, and the cache is one file.** Online
   commands (`verify`, `enrich`, `ref compare`, `ref import --fetch`,
-  `asset fetch`) used to write a `.pynakes-cache/` directory beside the `.bib` by
-  default, one sha256-named file per identifier — so a single `verify --online`
-  over a few hundred entries left a few hundred files in the user's folder,
-  unasked for and never pruned. Now nothing reaches disk unless the renamed
-  `--cache-file PATH` says so, and what it writes is a single newline-delimited
-  JSON file with identifiers in plain text: readable, greppable, covered by one
-  `.gitignore` line, removable with one `rm`. Responses are memoized for the life
-  of the process regardless, which is where most of the benefit was — one run asks
-  a provider about a given DOI once, however many entries carry it. This matches
-  the rule the project already applies to the network: explicit or not at all.
+  `asset fetch`) used to write a `.pynakes-cache/` directory beside the `.bib`
+  by default, one sha256-named file per identifier — so a single
+  `verify --online` over a few hundred entries left a few hundred files in the
+  user's folder, unasked for and never pruned. Now nothing reaches disk unless
+  the renamed `--cache-file PATH` says so, and what it writes is a single
+  newline-delimited JSON file with identifiers in plain text: readable,
+  greppable, covered by one `.gitignore` line, removable with one `rm`.
+  Responses are memoized for the life of the process regardless, which is where
+  most of the benefit was — one run asks a provider about a given DOI once,
+  however many entries carry it. This matches the rule the project already
+  applies to the network: explicit or not at all.
 
   **Breaking.** `--cache-dir` is now `--cache-file` and takes a file path; a
-  directory is rejected rather than written into. The `cache_dir=` keyword on the
-  `Bibliography`, `integrity`, `fetch`, and provider APIs is likewise
+  directory is rejected rather than written into. The `cache_dir=` keyword on
+  the `Bibliography`, `integrity`, `fetch`, and provider APIs is likewise
   `cache_file=`. Nothing reads the old cache layout: delete any
   `.pynakes-cache/` directory a previous release left behind, which costs only
   refetches.
 
-  No record expires. A cache is a snapshot the caller chose to keep, and provider
-  metadata does change, so a long-lived cache should be deleted rather than
-  trusted indefinitely; this is now stated in the docs.
+  No record expires. A cache is a snapshot the caller chose to keep, and
+  provider metadata does change, so a long-lived cache should be deleted rather
+  than trusted indefinitely; this is now stated in the docs.
 
 #### Fixed
 
@@ -1942,6 +1962,7 @@ let a crafted library act outside itself. Each has a regression test.
   restricted to entries whose text happened to contain a period, and entries
   without one were dropped from answers like `--where 'abstract missing'`. The
   guides now use the empty query added above.
+
 - The test suite imported whichever copy of pynakes was installed in the
   environment rather than the working tree, because nothing put `src/` on the
   import path and a non-editable install shadows it. A green run therefore said
@@ -1995,12 +2016,11 @@ let a crafted library act outside itself. Each has a regression test.
   economics journals normalize to slightly different abbreviations than
   before (e.g. `American Economic Review` now abbreviates to
   `Amer. Econ. Rev.` instead of `Am. Econ. Rev.`, matching JabRef's own list).
-
-- Commands that consume ``tex-sources`` metadata (``tex scan``, ``keys
-  generate``, ``keys rename``, ``keys repair``) now emit a ``missing_tex_source``
-  warning when a configured path does not exist on disk, instead of raising an
-  unhandled ``FileNotFoundError``. The missing paths are skipped and the command
-  succeeds with the remaining sources.
+- Commands that consume ``tex-sources`` metadata (``tex scan``,
+  ``keys generate``, ``keys rename``, ``keys repair``) now emit a
+  ``missing_tex_source`` warning when a configured path does not exist on disk,
+  instead of raising an unhandled ``FileNotFoundError``. The missing paths are
+  skipped and the command succeeds with the remaining sources.
 - `lint` now reports the same `missing_tex_source` finding (category
   `correctness`) when the library's `tex-sources` metadata points at a path
   that doesn't exist relative to the `.bib` file, so a broken link surfaces
@@ -2036,6 +2056,7 @@ let a crafted library act outside itself. Each has a regression test.
   generate` and `keys rename`.
 
 ## [0.6.0] - 2026-08-18
+
 ### Added
 
 - `ref import` now accepts the scholarly metadata indexes as import entry
@@ -2066,11 +2087,10 @@ let a crafted library act outside itself. Each has a regression test.
 - `ref import` now resolves ACM Digital Library, American Chemical Society,
   Royal Society of Chemistry, and Project Euclid article URLs. ACM and ACS carry
   the DOI in the path, with or without a view segment (`abs`, `full`, `pdf`,
-  `epdf`, `fullHtml`, `book`); an RSC `articlelanding`/`articlehtml`/`articlepdf`
-  URL maps its article suffix to a `10.1039/<suffix>` DOI; and a Project Euclid
-  journal URL carries a DOI containing an internal slash, with an optional
-  `.full` or `.short` suffix.
-
+  `epdf`, `fullHtml`, `book`); an RSC
+  `articlelanding`/`articlehtml`/`articlepdf` URL maps its article suffix to a
+  `10.1039/<suffix>` DOI; and a Project Euclid journal URL carries a DOI
+  containing an internal slash, with an optional `.full` or `.short` suffix.
 - A multi-entry triage view: `ref show --keys k1,k2,…` summarizes a set of
   candidate references in one call instead of one invocation per key. Each
   entry reports its title, the first present of `author`/`editor`, the first
@@ -2084,22 +2104,22 @@ let a crafted library act outside itself. Each has a regression test.
   before any entry is opened. The new public `pynakes.triage` module exposes
   the summary and excerpt selection.
 - One transversal entry selector: the new public `pynakes.query` module compiles
-  the `--where` grammar shared by `fields`, `search`, `format`, `corpus combine`,
-  `corpus split --to`, and the `fields.*` batch operations. Predicates now
-  compose with `and`, `or`, `not`, and parentheses, and the operator set grows
-  beyond `contains`/`=`/`exists` to `!=`, ordered comparison (`>`, `>=`, `<`,
-  `<=`), `in [a, b]` / `not in [...]`, `matches` (regular expression), `~`
-  (fuzzy), and `missing`. Ordered comparison is numeric for numbers, partial-date
-  for `YYYY[-MM[-DD]]` dates, and textual otherwise, so `year >= 2025` and
-  `date >= 2020-06` mean what they read as. The special fields are `key`, `type`,
-  `year` (falling back to the year inside `date`), and `date` (falling back to
-  `year`/`month`/`day`); `corpus split` buckets keep `*`, `used`, `unused`, and
-  `group "Name"`, which now compose with everything else
-  (`used and year >= 2020`). `capabilities --json` reports the grammar under
-  `predicate_grammar`.
+  the `--where` grammar shared by `fields`, `search`, `format`,
+  `corpus combine`, `corpus split --to`, and the `fields.*` batch operations.
+  Predicates now compose with `and`, `or`, `not`, and parentheses, and the
+  operator set grows beyond `contains`/`=`/`exists` to `!=`, ordered comparison
+  (`>`, `>=`, `<`, `<=`), `in [a, b]` / `not in [...]`, `matches` (regular
+  expression), `~` (fuzzy), and `missing`. Ordered comparison is numeric for
+  numbers, partial-date for `YYYY[-MM[-DD]]` dates, and textual otherwise, so
+  `year >= 2025` and `date >= 2020-06` mean what they read as. The special
+  fields are `key`, `type`, `year` (falling back to the year inside `date`), and
+  `date` (falling back to `year`/`month`/`day`); `corpus split` buckets keep
+  `*`, `used`, `unused`, and `group "Name"`, which now compose with everything
+  else (`used and year >= 2020`). `capabilities --json` reports the grammar
+  under `predicate_grammar`.
 - `search --fuzzy` matches misspelled and inflected terms by normalized
-  similarity, and every result now explains itself: `matches` lists one entry per
-  hit with its field, term, `exact`/`fuzzy` kind, score, and the matching
+  similarity, and every result now explains itself: `matches` lists one entry
+  per hit with its field, term, `exact`/`fuzzy` kind, score, and the matching
   excerpt, alongside a result `score` and the parsed selector in `where_parsed`.
   Ranking breaks within-tier ties by score, so exact hits outrank fuzzy ones.
 - `format --where` reformats only the entries a selector matches, leaving every
@@ -2232,7 +2252,6 @@ let a crafted library act outside itself. Each has a regression test.
   IEEE Xplore addresses articles by an internal document number with no
   published offline mapping to a DOI, so it joins the hosts that are recognized
   and explained instead of scraped.
-
 - `validate_metadata_value` now enforces the `normalize-journal-style` enum
   (`none`, `abbreviated`, or `full`), so `metadata set` refuses a typo'd journal
   style at write time and `lint` reports it as `invalid_metadata_value` rather
@@ -2256,7 +2275,6 @@ let a crafted library act outside itself. Each has a regression test.
   `noncanonical_field_name_case`, `inconsistent_field`, and `missing_doi`. This
   keeps advisory findings from burying a structural `error`. Exit-code behavior
   is unchanged — only errors and metadata-profile deviations gate `--strict`.
-
 - `dedupe`, reference-import duplicate checks, and integrity preprint routing
   now share `pynakes.identity` extraction and comparison. The former
   `dedupe.WorkIdentity` name is replaced by `identity.WorkIdentifier`; no
@@ -2310,17 +2328,16 @@ let a crafted library act outside itself. Each has a regression test.
   `article`, `book`, `monograph`, `edited-book`, `reference-book`, `book-part`,
   `book-section`, and `proceedings`; types whose BibTeX and BibLaTeX names
   differ still fall back to `misc` rather than guessing per dialect.
-
 - **`asset fetch` can always name its library.** The whole-library form (no
   citation key) had no way to say *which* `.bib` when siblings shared the
   directory: the first positional is the citation key, so `asset fetch refs.bib`
   fell through to auto-detection and failed with "Multiple *.bib files found;
   specify one as an argument" — while the user had just specified one. It now
-  accepts `--file` for that form (the same option `ref add` already uses when its
-  key argument is omitted), reports a pointed error when a `.bib` path is passed
-  where the citation key goes, and treats a blank key as "every entry" instead of
-  looking up the empty key. `asset check` was never affected — it takes libraries
-  as variadic positionals.
+  accepts `--file` for that form (the same option `ref add` already uses when
+  its key argument is omitted), reports a pointed error when a `.bib` path is
+  passed where the citation key goes, and treats a blank key as "every entry"
+  instead of looking up the empty key. `asset check` was never affected — it
+  takes libraries as variadic positionals.
 
 ### Removed
 
@@ -2418,10 +2435,10 @@ Pinax corpus layer (opt-in materials on disk, addressed by citation key):
 Metadata and groups:
 
 - **pynakes-native metadata by default.** A fresh `init` seeds native `dialect`
-  and `key-pattern` keys in `pynakes-meta` and emits no `jabref-meta`; `--jabref`
-  (or `metadata adopt-jabref`) opts into a JabRef projection, after which aliased
-  native keys are mirrored into their `jabref-meta` counterparts so JabRef never
-  sees a stale value. Introduces a canonical metadata schema
+  and `key-pattern` keys in `pynakes-meta` and emits no `jabref-meta`;
+  `--jabref` (or `metadata adopt-jabref`) opts into a JabRef projection, after
+  which aliased native keys are mirrored into their `jabref-meta` counterparts
+  so JabRef never sees a stale value. Introduces a canonical metadata schema
   (`core` / `schema` / `jabref`) read through fallback-aware accessors, and
   `metadata set` value validation for known keys.
 - **Native hierarchical group tree.** A `group-tree` key in `pynakes-meta`
@@ -2549,9 +2566,9 @@ Interop, CLI, and API:
 - Declare Click as a direct runtime dependency for CLI discovery and shell
   completion, fixing clean CI installs with newer Typer releases.
 - **Group-tree CRUD persists metadata-only changes.** `groups add-group` (and
-  `remove`/`rename`/`move`/`update-group`) reported success while writing nothing
-  when the change touched only the `group-tree` metadata with no entry edit: the
-  engine staged metadata mutations for the surgical renderer only on
+  `remove`/`rename`/`move`/`update-group`) reported success while writing
+  nothing when the change touched only the `group-tree` metadata with no entry
+  edit: the engine staged metadata mutations for the surgical renderer only on
   `metadata set`, so group-tree edits made straight to the model were never
   emitted (`modified: false` despite `metadata_changed: 1`). Metadata rendering
   is now derived from the pristine source snapshot, so all supported metadata
@@ -2572,18 +2589,20 @@ Interop, CLI, and API:
   resolve to the same file. A self-combine also keeps the library's own
   `files-dir` instead of silently renaming it to the `--out` basename, and a
   non-self combine that changes the derived `files-dir` emits a warning.
-- **`keys rename`/`generate` succeed on a library with no TeX sources.** Renaming
-  a key when none are configured (no argument and no `tex-sources` metadata) is
-  now a zero-update success with a warning rather than a `NoTeXSources` error — a
-  fresh library has no manuscript linked yet. Explicitly passing sources that
-  resolve to no `.tex` files remains an error.
-- **`groups add-entry` keeps the group-tree in sync.** Adding an entry to a group
-  absent from an existing `group-tree` previously wrote only the entry's
+- **`keys rename`/`generate` succeed on a library with no TeX sources.**
+  Renaming a key when none are configured (no argument and no `tex-sources`
+  metadata) is now a zero-update success with a warning rather than a
+  `NoTeXSources` error — a fresh library has no manuscript linked yet.
+  Explicitly passing sources that resolve to no `.tex` files remains an error.
+- **`groups add-entry` keeps the group-tree in sync.** Adding an entry to a
+  group absent from an existing `group-tree` previously wrote only the entry's
   `groups={}` field, leaving an orphan membership invisible to `groups tree`,
   `groups list`, and JabRef. When a tree exists the group is now registered as a
-  node so the views agree; flat, tree-less libraries keep entry-field-only groups.
+  node so the views agree; flat, tree-less libraries keep entry-field-only
+  groups.
 
 ## [0.4.0] - 2026-06-26
+
 Complete single-file BibTeX/BibLaTeX maintenance engine
 with parser conformance later pinned for the public alpha to TeX Live 2026
 (BibTeX 0.99d, BibLaTeX 3.21, Biber 2.21).
@@ -2592,47 +2611,47 @@ with parser conformance later pinned for the public alpha to TeX Live 2026
 
 - Custom BibTeX/BibLaTeX parser with byte-for-byte round-trip fidelity; atomic,
   re-parse-validated writes; surgical minimal-diff editing.
-- Handles `{…}`/`(…)` entry delimiters, nested/quoted values, escaped characters,
-  multiline fields, `@string` macros (with concatenation and case-insensitive
-  lookup), `@preamble`, and `@comment` blocks.
+- Handles `{…}`/`(…)` entry delimiters, nested/quoted values, escaped
+  characters, multiline fields, `@string` macros (with concatenation and
+  case-insensitive lookup), `@preamble`, and `@comment` blocks.
 - `@string`, `#` concatenation, and BibLaTeX inheritance (`crossref`, `xdata`,
   `xref`, sets) resolved for field consumers while the original source remains
   available for round-trip writes. `BibFile.resolved_fields()` follows biber's
   default data-model inheritance (own > xdata > crossref; `xref`/sets opaque).
 - Arbitrary BibLaTeX entry types (`@online`, `@set`, `@xdata`, …) and custom
   data-model fields pass through without a closed schema.
-- Versioned conformance corpus pinned to TeX Live 2026; differential tests against
-  `bibtex 0.99d` and `biber --tool`; property-based tests (Hypothesis) for
-  parenthesis-delimited entries and all modifying operations.
+- Versioned conformance corpus pinned to TeX Live 2026; differential tests
+  against `bibtex 0.99d` and `biber --tool`; property-based tests (Hypothesis)
+  for parenthesis-delimited entries and all modifying operations.
 
 ### Commands
 
 - **`init`** — create a new library with a metadata profile (`--type`,
   `--key-pattern`); `--from <file>` copies another library's maintenance
-  conventions (dialect, key pattern, `saveActions`, journal/lint settings). Atomic
-  write; refuses to overwrite unless `--force`.
+  conventions (dialect, key pattern, `saveActions`, journal/lint settings).
+  Atomic write; refuses to overwrite unless `--force`.
 - **`inspect`** — structured read of entries, strings, preamble, and comments;
   `--resolved` includes each entry's inherited field view.
 - **`lint`** — required-field validation, key-pattern and journal-style checks,
-  undefined BibTeX string references, cross-entry consistency findings (`--strict`
-  for CI gating; multi-file aggregate envelope).
+  undefined BibTeX string references, cross-entry consistency findings
+  (`--strict` for CI gating; multi-file aggregate envelope).
 - **`keys generate|check|rename|repair`** — JabRef-compatible key generation
-  (honors `keypatterndefault` and per-type metadata); passing a key regenerates a
-  single entry, while `--all` regenerates the whole library.
-- **`fields rename|move|append|clear|protect-title`** — surgical field edits with
-  optional `--where` predicate filtering.
+  (honors `keypatterndefault` and per-type metadata); passing a key regenerates
+  a single entry, while `--all` regenerates the whole library.
+- **`fields rename|move|append|clear|protect-title`** — surgical field edits
+  with optional `--where` predicate filtering.
 - **`groups list|add-entry|remove-entry`** — manage JabRef group membership.
 - **`asset check`** — validate linked-file references.
-- **`normalize`** — `saveActions`-driven formatter pipeline; DOI canonicalization;
-  month macro normalization; author normalization; journal abbreviation/expansion
-  (`--journal-style abbreviated|full`). Consolidates metadata with
-  `pynakes-meta` at the top and `jabref-meta` at the file end.
+- **`normalize`** — `saveActions`-driven formatter pipeline; DOI
+  canonicalization; month macro normalization; author normalization; journal
+  abbreviation/expansion (`--journal-style abbreviated|full`). Consolidates
+  metadata with `pynakes-meta` at the top and `jabref-meta` at the file end.
 - **`convert`** — BibTeX↔BibLaTeX dialect conversion; export to CSL-JSON, RIS,
   MODS, or EndNote tagged text (`--to csl-json|ris|mods|endnote`); import from
   those interchange formats (`--from csl-json|ris|mods|endnote`).
-- **`add`** — import a reference by DOI, arXiv identifier, or journal article URL
-  (nature.com articles, APS journals). Auto-detects identifier type; inserts before
-  trailing metadata. Only metadata is fetched — no PDFs downloaded.
+- **`add`** — import a reference by DOI, arXiv identifier, or journal article
+  URL (nature.com articles, APS journals). Auto-detects identifier type; inserts
+  before trailing metadata. Only metadata is fetched — no PDFs downloaded.
 - **`search`** — free-text and field-scoped library search with `--where`
   filtering, field restriction, limits, and JSON output.
 - **`used`** — detect/tag/export entries cited in LaTeX `.tex`/`.aux` sources;
@@ -2640,8 +2659,8 @@ with parser conformance later pinned for the public alpha to TeX Live 2026
   metadata.
 - **`dedupe check|merge`** — detect and conservatively merge duplicate works.
 - **`verify`** / **`enrich`** — opt-in `--online` lookups against authoritative
-  metadata; `--published` checks (verify) or promotes (enrich) preprints to their
-  published version.
+  metadata; `--published` checks (verify) or promotes (enrich) preprints to
+  their published version.
 - **`metadata list|set`** — inspect and update `jabref-meta`/`pynakes-meta`
   library settings.
 - **`combine`** — union several `.bib` files into one; `--dedupe` collapses
@@ -2663,7 +2682,7 @@ with parser conformance later pinned for the public alpha to TeX Live 2026
 
 - Stable JSON envelope + exit codes (0/1/2) on every command; `--dry-run`,
   `--diff`, `--json`; structured `plan` objects on every modifying command.
-- `capabilities --json` — self-describing per-command schemas, error-code catalog,
-  and predicate/search-query grammars.
-- Single-library auto-discovery: when the current directory has exactly one `.bib`
-  file, the library path can be omitted.
+- `capabilities --json` — self-describing per-command schemas, error-code
+  catalog, and predicate/search-query grammars.
+- Single-library auto-discovery: when the current directory has exactly one
+  `.bib` file, the library path can be omitted.

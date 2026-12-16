@@ -5,7 +5,8 @@ file. Changes to the engine it runs are in the
 [repository changelog](https://github.com/maiani/pynakes/blob/main/CHANGELOG.md).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The extension is versioned on its own, starting at 0.1.0: an odd minor version
 marks a Marketplace pre-release, and an even one will mark the first stable
@@ -16,7 +17,6 @@ release. Its version says nothing about which engine it runs.
 - Organize hosts under `clients/vscode` and `clients/desktop`, with shared
   application and UI sources in `packages/client-core` and `packages/client-ui`.
 
-
 ### Fixed
 
 - Invalidate staged Apply when pending edits change during reconciliation or
@@ -26,6 +26,7 @@ release. Its version says nothing about which engine it runs.
 - Bundle Pydantic Core for CPython 3.12–3.15 on the four supported platform
   targets, select by wheel tags, and isolate the launcher from ambient packages.
   Failed builds preserve the last working bundle.
+
 - Keep search and toolbar actions reachable in narrow editor columns, provide
   visible keyboard focus, and ignore malformed incoming view messages.
 
@@ -41,7 +42,8 @@ release. Its version says nothing about which engine it runs.
 
 - Move staged-edit ownership, preview, base-conflict checks and guarded commit
   coordination into a host-independent bibliography session. VS Code supplies
-  document reconciliation, engine access and approval dialogs through an adapter.
+  document reconciliation, engine access and approval dialogs through an
+  adapter.
 
 - Separate shared models, staging, engine transport and browser UI from VS Code
   adapters. The UI uses a host messaging/state bridge and theme tokens; its
@@ -52,34 +54,52 @@ release. Its version says nothing about which engine it runs.
 
 - Staged commits run the engine's top-level `batch` command, replacing the
   deprecated `corpus batch`, and expect its `batch` action.
+
 - Group edits use the engine's renamed `groups` subcommands (`add`, `rename`,
   `update`, `remove`, `assign`, `unassign`) and batch operations
   (`groups.assign`, `groups.unassign`). The sidebar reads the declared
   hierarchy and the memberships from the one `groups list` report instead of
   the deprecated `groups tree` read.
+
 - Refresh the whole view — inspection, groups, lint, citations, and material
   state — through one engine invocation that parses the bibliography once,
   reducing those reads from six processes to one. A separate `ref schema` read
-  supplies field panels; source digests must agree before the view renders. An unsaved buffer's citations
-  and materials now reflect its unsaved edits: the engine resolves its
-  neighbours from the saved location (`inspect --origin`).
+  supplies field panels; source digests must agree before the view renders. An
+  unsaved buffer's citations and materials now reflect its unsaved edits: the
+  engine resolves its neighbours from the saved location (`inspect --origin`).
+
+- The client is labeled an alpha, and the manifest marks it as a preview.
+  `npm run package:prerelease` produces a VSIX carrying the pre-release
+  marker; with `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYNAKES` set, the bundled
+  engine identifies itself as that release version.
+
+- **The extension uses the 0.7 command surface.** `search`, `ref compare`,
+  `ref add`, and `ref import` pass the library first; the view expects the
+  actions `tex_scan`, `asset_check`, and `corpus_batch`; lint counts are read
+  from the envelope's `summary`; and engine warnings, now objects, are shown by
+  their message. Citation keys, group names and identifiers are passed after
+  `--`, so one beginning with `-` is never read as an option.
+
+- The view's panes (the entry editor, Findings, Staged diff, and Compare) can
+  be moved between two docks: the right dock (where the editor normally sits)
+  and the bottom dock (where findings and the diff live). A pane moves via the
+  small arrow beside its tab, and a dock holding more than one pane shows a tab
+  row. Each pane's location and the active tab per dock are remembered per
+  workspace, and the panes fill the window below the toolbar.
 
 ### Added
 
 - New metadata offers a namespace-specific key dropdown supplied by the engine,
   with a custom-key option for named settings and extensions. Missing engine
   catalogues explain how to reload or select the bundled engine.
-
-
 - Type-aware Required, Optional and Other field sections from `ref schema`.
   New entry asks for the type and fields first, then offers library-pattern key
   generation or a manual key; the resulting entry is previewed before writing.
 - Generate keys for a selection with a reviewed diff covering linked TeX
   citations and reported Pinax moves.
-- Copy selected entries as native BibTeX, or export to a new document in
-  BibTeX, CSL-JSON, RIS, MODS, EndNote or CSV. Native exports include dependencies
-  and library metadata. Pending selected edits must be applied or discarded.
-
+- Copy selected entries as native BibTeX, or export to a new document in BibTeX,
+  CSL-JSON, RIS, MODS, EndNote or CSV. Native exports include dependencies and
+  library metadata. Pending selected edits must be applied or discarded.
 - Cite entries in a manuscript. **Cite** in the detail pane (or for a
   multi-selection) inserts the keys at the cursor of the TeX editor last used,
   joining the `\cite{…}` the cursor stands in without repeating a key, or
@@ -92,34 +112,30 @@ release. Its version says nothing about which engine it runs.
   `citation_grammar`, the rule `tex scan` applies, so what it completes or
   inserts is what the view counts as cited. Citing into a source the library
   does not link offers to link it, through `tex add`'s preview and approval.
-
 - Focused user, configuration, architecture, and development guides under
-  `clients/vscode/docs/`; the README now provides a short introduction and setup links.
-
+  `clients/vscode/docs/`; the README now provides a short introduction and setup
+  links.
 - Metadata values with finite choices use engine-supplied dropdowns, including
   dialect, journal and formatting settings, and Boolean options. Existing values
   are preserved until explicitly changed; free-form values retain a text area.
-
 - A Metadata dock tab for adding, editing, and removing pynakes/JabRef metadata
   through engine validation and the existing diff-and-approval flow. Drafts
   survive switching tabs.
 - A Materials tab for bibliography-wide fetching. The Duplicates tab now owns
   its scan button; the top bar keeps search/filter controls, Import, and New
   entry. Clicking a bottom tab also expands a collapsed dock.
-
 - Multi-selection with Ctrl/Cmd-click, Shift-click, Shift+arrow keys, and
   Ctrl/Cmd+A. The selection can be added to or removed from a group, or deleted,
   through one combined preview and approval. Hidden rows leave the selection
   when filtering. Drag entries onto a group to add membership while preserving
-  their other memberships; group changes use the engine's atomic batch operation.
-
-- Configurable entry double-click action: `pynakes.doubleClickAction` defaults to
-  `openPdf`, using the material viewer preference and offering a choice for
+  their other memberships; group changes use the engine's atomic batch
+  operation.
+- Configurable entry double-click action: `pynakes.doubleClickAction` defaults
+  to `openPdf`, using the material viewer preference and offering a choice for
   multiple PDFs. Select `source` to restore the previous source-jump behavior.
   Entries without a local PDF show a notification.
-
-- `clients/vscode/`: a VS Code / Open VSX extension companion. It opens a `.bib` file
-  as a sortable, filterable entry table (blank values sort last in either
+- `clients/vscode/`: a VS Code / Open VSX extension companion. It opens a `.bib`
+  file as a sortable, filterable entry table (blank values sort last in either
   direction) with a field detail pane, browses the declared group hierarchy,
   runs the engine's own search, surfaces lint findings per entry, and stages
   field edits for review as an exact diff before commit. It flags duplicate
@@ -139,28 +155,29 @@ release. Its version says nothing about which engine it runs.
   `constructor`, `toString` or `__proto__` opens like any other.
 - The extension bundles the engine, so it needs a Python 3.12+ interpreter but
   no pynakes install. `npm run vendor-engine` builds the engine and its
-  dependencies into `clients/vscode/engine/` (generated, git-ignored, shipped only
-  inside the VSIX), clearing setuptools' `build/` first so a bundle never
+  dependencies into `clients/vscode/engine/` (generated, git-ignored, shipped
+  only inside the VSIX), clearing setuptools' `build/` first so a bundle never
   carries modules since deleted from `src/`. Every runtime dependency is a
   pure-Python `py3-none-any` wheel, so one universal bundle covers every
   platform with no per-platform build and nothing to code-sign. An engine the
-  user installed themselves is preferred when its version is strictly newer
-  than the bundled one, so upgrading pynakes takes effect without an extension
+  user installed themselves is preferred when its version is strictly newer than
+  the bundled one, so upgrading pynakes takes effect without an extension
   release. The interpreter is taken from the Python extension's selection, then
   a workspace virtual environment, then `PATH`; `pynakes.executable` still
-  overrides everything, and `pynakes.engine` can force `bundled` or
-  `installed`. Discovery is cached per workspace folder and settings; an engine
-  that was not found is looked for again on the next read and on Refresh.
+  overrides everything, and `pynakes.engine` can force `bundled` or `installed`.
+  Discovery is cached per workspace folder and settings; an engine that was not
+  found is looked for again on the next read and on Refresh.
 - The status bar names the engine in use while a view is active. Its tooltip
   gives the file's details and why that engine was chosen; it is plain text,
   so a key in the file cannot render as a command link.
-- `pixi.toml` at the repository root provides the toolchain the extension
-  needs, Node plus a Python pinned to 3.12 (the floor of `requires-python`), so
+- `pixi.toml` at the repository root provides the toolchain the extension needs,
+  Node plus a Python pinned to 3.12 (the floor of `requires-python`), so
   `pixi run build-extension` produces an installable
-  `clients/vscode/pynakes-vscode-<version>.vsix` on a machine set up for neither.
-  `install-extension`, `test-extension`, and `clean-extension` round out the
-  set. This is additive: the pip workflow remains how the engine is developed.
-  Local Python coverage and test-cache artifacts are excluded from the VSIX.
+  `clients/vscode/pynakes-vscode-<version>.vsix` on a machine set up for
+  neither. `install-extension`, `test-extension`, and `clean-extension` round
+  out the set. This is additive: the pip workflow remains how the engine is
+  developed. Local Python coverage and test-cache artifacts are excluded from
+  the VSIX.
 - The view can change *which* entries exist, not only their fields.
   **Import…** resolves a DOI, arXiv id, ISBN, or supported URL into a new
   entry; **New entry** appends an empty entry of a chosen type and selects it
@@ -267,12 +284,12 @@ release. Its version says nothing about which engine it runs.
   columns already were; each size is remembered per workspace. Icon buttons
   (undo or remove a field, collapse toggles, compare) are bigger, with a wider
   hit target and hover highlight.
-- `clients/vscode/src/test/cliContract.test.ts` runs the real engine, not a mock,
-  against a temporary `.bib`, checking argument order and envelope shapes for
-  the commands the view calls, including `groups add-entry --create`. Webview
-  smoke tests load the real view in jsdom, drive it through the real engine,
-  and fail on any error it raises. Both need a `python3` that can import this
-  repository's `src/pynakes`, and skip themselves with a clear reason
+- `clients/vscode/src/test/cliContract.test.ts` runs the real engine, not a
+  mock, against a temporary `.bib`, checking argument order and envelope shapes
+  for the commands the view calls, including `groups add-entry --create`.
+  Webview smoke tests load the real view in jsdom, drive it through the real
+  engine, and fail on any error it raises. Both need a `python3` that can import
+  this repository's `src/pynakes`, and skip themselves with a clear reason
   otherwise, so `npm test` still works for editor-only contributors.
 - The groups sidebar edits the group hierarchy. **+** adds a top-level group,
   and each group's **⋯** button or context menu adds a subgroup, renames,
@@ -288,22 +305,3 @@ release. Its version says nothing about which engine it runs.
   Space filters by a group, and Shift+F10 opens its actions. Enter on any
   button activates only that button, never also opening the selected entry's
   source.
-
-### Changed
-
-- The client is labeled an alpha, and the manifest marks it as a preview.
-  `npm run package:prerelease` produces a VSIX carrying the pre-release
-  marker; with `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYNAKES` set, the bundled
-  engine identifies itself as that release version.
-- **The extension uses the 0.7 command surface.** `search`, `ref compare`,
-  `ref add`, and `ref import` pass the library first; the view expects the
-  actions `tex_scan`, `asset_check`, and `corpus_batch`; lint counts are read
-  from the envelope's `summary`; and engine warnings, now objects, are shown by
-  their message. Citation keys, group names and identifiers are passed after
-  `--`, so one beginning with `-` is never read as an option.
-- The view's panes (the entry editor, Findings, Staged diff, and Compare) can
-  be moved between two docks: the right dock (where the editor normally sits)
-  and the bottom dock (where findings and the diff live). A pane moves via the
-  small arrow beside its tab, and a dock holding more than one pane shows a tab
-  row. Each pane's location and the active tab per dock are remembered per
-  workspace, and the panes fill the window below the toolbar.

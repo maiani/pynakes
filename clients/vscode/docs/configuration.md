@@ -1,8 +1,11 @@
 # Editor configuration
 
-[Editor overview](../README.md) · [User guide](usage.md) · [Configuration](configuration.md) · [Architecture](architecture.md) · [Development](development.md)
+[Editor overview](../README.md) · [User guide](usage.md) ·
+[Configuration](configuration.md) · [Architecture](architecture.md) ·
+[Development](development.md)
 
-Set these options in VS Code’s Settings UI (search for **Pynakes**) or in `settings.json`.
+Set these options in VS Code’s Settings UI (search for **Pynakes**) or in
+`settings.json`.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
@@ -37,9 +40,9 @@ So upgrading pynakes yourself takes effect without waiting for an extension
 release. VS Code's status bar names the engine in use while a bibliography view
 is active; hover it for the file's details — entry and finding counts, duplicate
 keys, metadata namespaces, encoding and line endings — and the reason a
-particular engine was chosen. Clicking it re-reads the file. This is deliberately
-*not* a row inside the view: it is ambient information that is rarely read, and
-the view's vertical space is better spent on entries.
+particular engine was chosen. Clicking it re-reads the file. This is
+deliberately *not* a row inside the view: it is ambient information that is
+rarely read, and the view's vertical space is better spent on entries.
 
 Two settings cover the escape hatches:
 
@@ -56,4 +59,6 @@ When developing the engine in this repo, note that a same-version tie keeps the
 re-run `npm run vendor-engine` or set `pynakes.engine` to `installed` against an
 editable install.
 
-See the [user guide](usage.md) for PDF viewers, keyboard controls, and metadata editing. Bibliography metadata is stored in the `.bib`; it is separate from these VS Code settings.
+See the [user guide](usage.md) for PDF viewers, keyboard controls, and metadata
+editing. Bibliography metadata is stored in the `.bib`; it is separate from
+these VS Code settings.
