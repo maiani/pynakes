@@ -1,32 +1,58 @@
 # pynakes development plan
 
-pynakes is a **reference management engine for BibTeX and BibLaTeX bibliographies and their research materials**,
-exposed through a Python library and CLI. The product ambition is to support a
-research library throughout its life: reference acquisition and curation,
-material provenance, project bibliographies, manuscript citation maintenance,
-and public release copies.
+pynakes is a **reference management engine for BibTeX and BibLaTeX
+bibliographies and their research materials**. The next goal is to let a
+researcher or an agent follow a citation from a manuscript to the exact source
+passage, record a judgment, and revisit only the evidence affected by a revision.
 
-The current foundation is authoritative `Bibliography` (`.bib`) files, optional
-Pinax materials, bounded research reads, and a direct-read `Library` with guarded
-routing of supplied records. Initial PDF recovery links external originals;
-joining recovery, routing and managed material ingestion is the immediate gap.
-A rebuildable `Catalogue`, a long-lived engine service, and source-linked
-evidence build on these contracts.
-Applications for capture, reading, graphical interaction,
-and sync consume the same engine; they share its parser, data model and review
-contract. Planned integrations are tracked here without being advertised as
-implemented features.
-
-This document is the **road to 1.0** and possible extensions beyond it.
-Completed work is recorded in [CHANGELOG.md](CHANGELOG.md) and the git log.
+The [v0.10 release](CHANGELOG.md) provides bounded reads, native Library routing,
+managed PDF ingestion and recovery through Pinax, and read-only Zotero access
+with guarded selection and refresh into project bibliographies. The selected
+backend remains authoritative. A standalone `.bib` stays useful without an
+index, service, network connection or model.
 
 ## Road to 1.0
 
-### Standing commitments
+| Release | Research workflow | Main dependency |
+| --- | --- | --- |
+| [0.11](#v011--fast-library-sessions-and-agent-access) | Open a Library once, search it quickly and give agents bounded access | Existing Library and Bibliography APIs |
+| [0.12](#v012--repository-acquisition-at-scale) | Acquire papers and related files from Hexagon, GitHub and Zenodo in bulk | Provider registry, identity checks and Pinax |
+| [0.13](#v013--scientific-retrieval-from-tex-and-pdf) | Find passages, equations and figures in PDF and TeX sources | Versioned materials and rebuildable indexes |
+| [0.14](#v014--citation-context-discovery-and-integrity) | Trace citations, check publication status and find gaps in a reading list | Source locations, citation scanner and work identity |
+| [0.15](#v015--evidence-comparison-tables-and-manuscript-review) | Compare papers and review manuscript claims against saved evidence | Stable evidence anchors and citation contexts |
+| [0.16](#v016--reproducible-reviews-resumable-plans-and-receipts) | Reproduce and resume a review after papers or manuscripts change | Review records, ingestion ledger and guarded writes |
+| [0.17](#v017--project-assembly-and-synchronization-of-linked-bibliographies) | Assemble projects and synchronize linked bibliographies | Library selection, declared links and recovery |
+| [0.18](#v018--curation-decisions-and-bibliographic-consistency) | Reconcile duplicates and retain curation decisions | Editing, identity and evidence contracts |
+| [1.0](#v10--pin-the-exercised-public-api) | Pin the exercised Python API and persistence contracts | End-to-end acceptance below |
 
-0.7.0 moved the CLI to beta; 0.8.0 added research context, saved queries and
-bibliography analysis. Their scope is in [CHANGELOG.md](CHANGELOG.md). What
-they settled still constrains every later release.
+Versions give the intended order. Split oversized releases and renumber later
+milestones as needed. Acquisition can progress alongside sessions, and existing
+bibliography and editor work continues throughout. Command names and storage
+formats below are proposals until implemented. Track completed work in
+[CHANGELOG.md](CHANGELOG.md) and release evidence in [RELEASE.md](RELEASE.md).
+
+See the [performance budgets](#performance-budgets) for targets and measurement conditions.
+
+### Two end-to-end acceptance cases
+
+1. **Acquire 100 mixed links.** Start with arXiv, journal, Hexagon, GitHub and
+   Zenodo URLs, including mirrors, different versions, a multi-paper repository
+   and unavailable files. By v0.13, account for every input, review uncertain
+   matches, acquire selected materials and search their contents. Repeat with
+   one changed source. Report requests, bytes transferred, parses, extractions,
+   index updates and elapsed time. Reuse unchanged verified work.
+2. **Review a manuscript twice.** Start with a draft and 30 papers. By v0.16,
+   compare methods, trace claims to evidence and record disagreements. Hand the
+   review to a different agent, revise one claim and add six papers. Show the
+   new and stale items, retain unaffected judgments and export a scrubbed
+   bibliography. A reviewer must be able to inspect each finding offline when
+   its cited material is present.
+
+Use invented fixtures for repeatable runs and separate, explicit live checks for
+provider access. Pynakes verifies identities, locations and freshness. People
+and external agents author interpretations. Researchers judge scientific merit.
+
+### Standing commitments
 
 #### The beta promise
 
@@ -108,7 +134,7 @@ changes documented but not deprecated — until 1.0 pins it.
   and identity semantics; future Library rollups must preserve them.
 - BibLaTeX extended names (`family=..., given=...`) are not parsed yet. Add any
   future support to `authors.py` so all consumers share it. Identity corrections
-  remain ordinary reviewed edits or future v0.13 directives. Editors as
+  remain ordinary reviewed edits or future v0.18 directives. Editors as
   co-authors (with an explicit role choice), per-year pair counts beyond
   first/last year, and fractional counting remain unscheduled extensions.
 - The surface contract is enforced by `tests/test_contract.py`, read from the
@@ -134,10 +160,11 @@ repository being edited, not library-scoped exploration (see
   truth in the client. When the view needs something the engine does not
   expose, the engine grows it; a workaround in TypeScript is a regression even
   when it works.
-- **Concurrent development** — until the library-scoped client starts, the CLI
-  and the extension evolve together in this repository, so an engine gap and
-  its client consumer land in one reviewable change. A second client is what
-  would justify splitting them apart.
+- **Shared clients.** Keep the VS Code extension and the standalone Electron
+  bibliography editor on the same engine, `packages/client-core` and
+  `packages/client-ui`. Keep host APIs in their respective clients. Library
+  management remains a separate future application.
+
 - **Bundle release validation** — exercise the packaged native runtime on every
   supported OS/Python combination before distribution. Cross-platform downloads
   and source-based tests alone do not establish bundle portability.
@@ -149,14 +176,11 @@ repository being edited, not library-scoped exploration (see
     `asset fetch --progress jsonl` (also under `--json`); the view does not yet
     consume it or offer `--access institutional`.
 
-The editor consumes the 0.8 group memberships, entry-field schemas and selection
-exports. Pending companion changes add citation insertion/completion, type-aware
-creation with generated keys, selected-key regeneration and copy/export actions;
-see [clients/vscode/CHANGELOG.md](clients/vscode/CHANGELOG.md). The engine additions for citation
-grammar and headless generated-key creation must ship with that companion.
-Host-level acceptance still needs interactive VS Code checks of these workflows.
-Local attachment, exact lint repair actions, and identifier discovery for an
-existing entry remain separate engine work.
+Exercise citation insertion/completion, type-aware creation with generated
+keys, selected-key regeneration and copy/export in the host. Track extension
+changes in [its changelog](clients/vscode/CHANGELOG.md). Local attachment, exact
+lint repair actions and identifier discovery for an existing entry remain
+separate engine work.
 
 **Editor alpha gate**: the `.vsix` is published as a pre-release; its checks run
 in CI against the beta envelope; every gap it surfaced was closed in the engine
@@ -164,322 +188,122 @@ rather than worked around in the client.
 
 ---
 
-### Release approach
-
-Each minor release should deliver a coherent set of related workflows with
-bounded acceptance cases. The versions below express an intended sequence, not calendar promises.
-Do not accumulate unrelated features to fill a release, or make one release
-wait for a companion application. If a slice remains too large, split it again
-and renumber the later milestones. CLI compatibility follows the beta promise.
-Command names and schema sketches below are proposals until implemented.
-
-Pynakes owns bibliography operations, material identity, evidence locations, and
-reviewable persistence. External agents supply interpretations and proposed
-changes; researchers decide whether those interpretations are scientifically
-sound. Missing evidence stays explicit. No built-in semantic classifier,
-model dependency, or hidden network call is implied by this roadmap.
-
-| Release | Cohesive scope | Main dependency |
-| --- | --- | --- |
-| 0.9 | Settled command surface, bibliography links, documentation on Zensical | Existing reads and checks |
-| 0.10 | Native PDF ingestion and Zotero-backed Library integration | PDF evidence, routing, Pinax and common bounded reads |
-| 0.11 | Library discovery, measured indexing and engine sessions | The two v0.10 Library workflows and Bibliography lifecycle |
-| 0.12 | Project assembly and synchronization of linked bibliographies | Library, declared links and guarded writes |
-| 0.13 | Curation: merges, directives and normalization | Existing editing and identity APIs |
-| 0.14 | Broader material linking, source-linked extraction and providers | Managed ingestion, Pinax and bounded reads |
-| 0.15 | Evidence-linked research annotations | Material locations and hashes |
-| 0.16 | Generalized resumable plans and execution receipts | Import recovery, batch and material operations |
-| 1.0 | Pin the exercised API and end-to-end contracts | Accepted workflows below |
-
-The two v0.10 goals are **native PDF ingestion** and **Zotero integration**.
-Prioritize the useful Zotero read/select/project workflow first, while developing
-native managed ingestion against the same identity, material and review contracts.
-Neither backend requires migrating into the other. The native import ledger and
-Pinax adoption move forward from v0.14/v0.16 because safe archive migration needs
-them now. Catalogue indexing, aggregate analysis, services and GUIs do not gate
-v0.10. MCP and editor releases remain independently versioned companions.
-
-#### Checks and evaluation throughout
+### Checks and evaluation throughout
 
 - Every release has correctness tests, documentation, a changelog, and the
   applicable checks from `AGENTS.md`: full engine tests with coverage ≥90%,
-  Ruff lint/format, ty, strict docs, and artifact checks for releases. Changed
-  editor code also passes compilation and its tests.
+  Ruff lint/format, ty, strict docs, and artifact checks for releases. Run the
+  relevant client checks, including the desktop smoke test for desktop changes.
 - Keep the **agent evaluation suite** (`evals/agent/`) separate from
   deterministic contract tests. Use invented or public historical fixtures and
   record task, engine/model versions, tool calls, outcomes, and evaluation
   conditions. It covers ambiguous references, duplicate conflicts, concurrent
-  edits, bounded reads and co-author interpretation; add cross-library assembly
+  edits, bounded reads and co-author interpretation. Add cross-library assembly
   and evidence-grounded comparisons as their engine support ships. Mock
-  provider responses for reproducible runs; keep explicit live-network
+  provider responses for reproducible runs. Keep explicit live-network
   exercises separate.
 - Measure task correctness, unsupported claims, preservation of uncertainty,
   unnecessary calls, response size, and whether edits match the approved plan.
   Do not treat a passing CLI test as proof that an agent uses it correctly.
-- Performance is a continuing requirement, not a release-sized catch-all.
-  Extend `scripts/bench_scale.py` with representative corpus shapes, Python
-  and platform details, peak memory, and timings for changed workflows.
-  Include dense fuzzy-match cases as well as unrelated references. Establish
-  baselines before regression budgets; avoid brittle timing assertions in
-  correctness tests. Profile bulk source-span edits, index refreshes, and
-  cross-file reconciliation when those paths show material cost.
+- Keep [Zotero project acceptance](docs/guides/zotero.md) passing with
+  `python scripts/zotero_agent_eval.py`. Allow four calls from initialization to
+  an applied collection selection and one to refresh all bindings. Test
+  all-or-nothing selection, revisions, pagination, disabled access, missing
+  materials and three-way conflict review. Exercise new client/API versions
+  against live read-only access before widening support. See the
+  [backend design](docs/design/library-backends.md) and
+  [local API study](docs/design/zotero-local-api-study.md).
+- Maintain [native ingestion](docs/guides/pdf-import.md) coverage for misleading
+  filenames, weak titles, conflicting identifiers, variants, duplicate bytes,
+  source changes, interrupted writes and restoration at another root. Count
+  source occurrences, distinct bytes, identified works, accepted references,
+  exclusions and pending cases separately. Corroborate metadata before accepting
+  a reference. Preserve originals and annotations in copy-mode rehearsals.
+  Private archive migration and Zotero uploads require separate authorization.
+  Keep private records, extracted text and credentials out of fixtures.
 
-### v0.9 — A settled command surface, bibliography links and documentation
+#### Performance budgets
 
-**Workflow:** declare and validate a manuscript bibliography's relationship to
-its source bibliography, on a command surface and documentation settled before
-Library and the service layer build on them.
+Extend [the scale benchmark](scripts/bench_scale.py) before optimizing. Measure
+fresh processes, open sessions and warm indexes separately. A CLI invocation
+in a test runner misses interpreter startup. Compare 100 individual reads with a
+batch and with 100 reads in one session, including the first open. Time parsing,
+index construction, refresh, result serialization and host round trips separately.
 
-The completed scope is recorded under `[0.9.0]` in
-[CHANGELOG.md](CHANGELOG.md). Release validation and the historical agent
-assessment are recorded in [RELEASE.md](RELEASE.md). The final review includes
-institution-aware keys, sorted insertion, settings discovery, optional
-proper-name protection and all-capital author warnings.
+Use the following as initial engineering targets for local workloads. Establish
+a repeatable baseline on a named reference machine before setting regression
+thresholds. Publish median and p95 latency, sample count, peak memory, Python
+version, hardware, fixture size and shape, cache state and benchmark revision.
+Keep wall-clock assertions out of correctness tests.
 
-### v0.10 — Native PDF ingestion and Zotero integration
+| Operation | Fixture and measurement | Median target |
+| --- | --- | ---: |
+| CLI startup | Fresh process through command dispatch, excluding file I/O | <100 ms |
+| Parse | 10,000 mixed entries from the scale benchmark | <300 ms |
+| Exact lookup | Open Library of 100,000 entries, one hit | <1 ms |
+| Batch summary | 20 keys in that Library, projected metadata | <10 ms |
+| Metadata search | Warm index, 100,000 entries, first 20 ranked hits with total | <30 ms |
+| Editor update | Single field edit in 10,000 entries through refreshed findings | <50 ms |
+| Full-text search | 10,000 indexed papers, first 20 passages with locations | <100 ms |
+| Passage read | One bounded passage from a warm local index | <10 ms |
 
-**Workflows:** recover a local PDF archive into a private file-backed Library
-with reviewable metadata, routed bibliography ownership and portable Pinax
-materials; or use Zotero as the authoritative Library, start a project
-bibliography from a Zotero collection or search, and keep it refreshed through
-pynakes. Both workflows are release goals.
+Use sparse and dense queries, duplicate keys, unrelated references, large
+abstracts and multiple member files. Profile Python imports, CLI assembly, parser
+hot spots, fuzzy matching, bulk edits and reconciliation. Consider compiled
+acceleration only for a measured bottleneck, with differential tests against
+the Python implementation and the existing byte-for-byte round trip.
 
-The direct-read file Library, routing of supplied metadata, and initial
-single-bibliography PDF importer are implemented on the development branch; see
-[CHANGELOG.md](CHANGELOG.md), [Library routing](docs/guides/library-routing.md)
-and [PDF import](docs/guides/pdf-import.md). The
-[backend design](docs/design/library-backends.md) is accepted and
-[initial live Zotero checks](docs/design/zotero-local-api-study.md) exercise public
-APIs. The bounded read-only backend and guarded project selection/refresh are
-implemented; see [Zotero integration](docs/guides/zotero.md) and the changelog.
-The read/select/refresh workflow includes direct collection browsing, local
-budgeted multi-page queries, native quick search, batch selection, all-bindings
-refresh, structured field conflicts and guarded per-field reconciliation.
-Managed native ingestion, review, variant adoption and recovery are implemented;
-see [PDF ingestion](docs/guides/pdf-import.md#managed-library-ingestion-and-review).
-Release validation and remaining operational gates are tracked in [RELEASE.md](RELEASE.md).
+### Library contracts and follow-up work
 
-#### Order of work and release gates
+#### Optional one-way transfer from Zotero
 
-1. **Maintain the Zotero read/select gate.** Keep the synthetic transport and
-   project-refresh checks passing. Repeat live acceptance on newly supported
-   Zotero versions/platforms before widening support beyond Zotero 10/API 3.
-   Cover bounded enumeration, instance/revision changes, disabled access,
-   missing materials and three-way project refresh. See the guide for the
-   implemented scope and explicit unsupported capabilities.
-2. **Maintain the Zotero project acceptance gate.** Keep the
-   [reference workflow below](#zotero-project-acceptance) within its call budget
-   and verify the all-or-nothing batch contract.
-3. **Extend only from demonstrated needs.** Group libraries, richer citation
-   projections, cross-instance rebinding and a persistent connection registry
-   require their own reviewable contracts. Keep source writes, two-way sync and
-   multi-source project assembly (v0.12 `pick`) outside this release gate.
-4. **Maintain native ingestion acceptance.** Keep evidence review, variant
-   adoption, guarded routing, durable accounting and interruption recovery
-   covered by the synthetic and private trial gates recorded in RELEASE.md.
-   Ambiguous/unidentified PDFs stay pending without invented entries.
-5. **Private archive rehearsal.** Use an explicitly authorized old PDF archive
-   to exercise native ingestion with reviewed plans and copy mode. Reuse locally
-   cached recovery evidence, preserving uncertain candidates. Private data and
-   credentials never enter the engine repository. This operational migration is
-   not proof that a reusable adapter or native ingestion feature has shipped.
-   Preserving the same PDFs in a dedicated Zotero review collection, with
-   stored-byte verification and source-occurrence receipts, needs Zotero
-   writes that pynakes never makes. It is deferred out of the v0.10 gate to a
-   separately authorized rehearsal; bibliographic recognition stays a
-   separate, reported outcome.
-
-**Done when:** the Zotero read/select/project gate and native migration gate both
-pass with reproducible synthetic coverage and separately recorded live trials.
-Setting up a project from one Zotero collection takes at most four calls from
-`init` to an applied selection, and refreshing every binding takes one, as
-recorded by an agent evaluation task. Every selected archive source is
-accepted, explicitly excluded, duplicated by bytes, or durably pending with a
-reason. Verify hashes, repeat runs, stale-source
-handling and recovery. Unresolved metadata may remain; it must not be hidden by
-an attachment count or reported as completed reference recovery. State tested
-Zotero versions/platforms and unsupported capabilities explicitly. General
-Zotero writes, automatic recognition, annotation transfer, two-way sync, index
-performance and a GUI are not release prerequisites.
-
-#### Zotero project acceptance
-
-Keep the four-call collection setup and one-call all-bindings refresh contract
-passing with `python scripts/zotero_agent_eval.py`. This measures the reference
-solution against a synthetic transport, not a blind agent run. The commands,
-budgeted search semantics, direct-member hierarchy policy, project-owned keys
-and scoped conflict review are documented in the [Zotero guide](docs/guides/zotero.md).
-Keep live acceptance read-only against the supported local API, using temporary
-project outputs. Expand version/platform support only after testing its identity,
-revision, pagination and quick-search behavior. Collections-to-groups, copied
-project attachments and optional source citation keys remain future work.
-
-#### Ingestion acceptance: references, not attachment labels
-
-A copied PDF is preserved material, not a recovered reference. Report separate
-counts for source occurrences, distinct stored bytes, identified works, accepted
-bibliographic records and pending review. An attachment filename or PDF document
-property must never silently become an accepted paper title.
-
-- Preserve the original filename as material provenance. Resolve the paper title
-  from attributable metadata corroborated by document evidence; keep conflicts
-  and weak PDF properties visible for review.
-- Create or match a bibliographic parent before presenting a PDF as an imported
-  reference. Validate title, creators, date, type and identifiers together. In
-  Zotero, distinguish parent metadata from the child attachment's display label;
-  in native Libraries, distinguish the owning entry from its Pinax materials.
-- Give unresolved files a separate review view with an explicit reason and next
-  action. A flat collection of filename-labelled attachments does not satisfy
-  the usable-Library gate, even when all byte copies are verified.
-- Test misleading filenames, generic/stale PDF titles, preprint/publication
-  variants, reference-list identifiers, repeated runs and manually edited labels.
-  Metadata resolution must not rename originals or overwrite user edits.
-- Demonstrate a complete accepted path: inspect, resolve, corroborate, match or
-  create the record, attach unchanged bytes, route or assign collections, verify
-  the visible title and persist the receipt. Report uncertain cases separately.
-
-#### Native sequence: PDF archive to managed Library
-
-The acquisition, review, routing, variant adoption and recovery sequence is
-implemented. Its user contract, private version-1 ledger/journal formats,
-resource limits and restoration workflow are documented in
-[PDF ingestion](docs/guides/pdf-import.md). Completed changes belong in
-[CHANGELOG.md](CHANGELOG.md); reproducible and live validation is recorded in
-[RELEASE.md](RELEASE.md).
-
-Keep those gates passing as the engine evolves: invented fixtures must retain
-ambiguous identities and competing editions for review, preserve bytes and
-annotations, guard source/member/routing changes, resume interrupted writes,
-recognize completed receipts and resolve relative links after restoration.
-Continue reporting accepted references separately from stored bytes and pending
-sources. No diagnostic private sample establishes an archive-wide recovery rate.
-
-Remaining operational work is explicit review of pending private cases and any
-separately authorized Zotero upload/recognition rehearsal. Preserve originals in
-copy mode for rehearsals; never publish inventories, extracted text, caches or
-private records. OCR, corrupt-PDF repair, general cross-member material moves,
-annotation extraction and general-purpose transaction receipts remain later
-features. Pinax acquisition moves originals by default after durable commit;
-copy mode is the explicit archive-preservation choice.
-
-#### Accepted Library backend design
-
-The [accepted Library backend design](docs/design/library-backends.md) defines
-a common read interface over our file-backed Library and an optional Zotero-backed
-Library. In the latter mode Zotero remains authoritative: users need not migrate
-their collection into `.bib` members or Pinax to select references for a project.
-The initial read protocol, native wrapper, Zotero adapter and project binding
-schema are implemented; see the [Zotero guide](docs/guides/zotero.md). Existing
-file-based APIs keep their current behavior.
-
-Extend the synthetic adapter fixtures and live compatibility checks as support
-expands. Keep placement, native edits and material writes as distinct
-capabilities, and preserve existing Bibliography contracts.
-
-Zotero support is conditional. Test the exact client/API versions, completeness,
-unsynced edits, identity, concurrent paging and material access before claiming
-compatibility. Restrict support or drop the live backend if reliable behavior
-requires weakening core guarantees or depending on private APIs. Native Library
-development continues independently. The design gives acceptance and stopping
-criteria; no full reference-management framework or two-way sync is committed.
-
-#### Optional transfer: Zotero into the file-backed Library
-
-After both v0.10 gates pass, consider explicit one-way acquisition
-from Zotero as a subsequent workflow. This is an optional transfer
-workflow, separate from using Zotero directly as the Library. For this workflow,
-accepted member bibliographies, Pinax materials and persisted review records are
-authoritative. Zotero is the capture/source application. The transfer reuses the
-acquisition pipeline above and does not require the Catalogue or service layer.
-
-- Start with selected items from the supported
-  [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api).
-  Declare and test supported client/API versions; report unavailable clients or
-  disabled access explicitly. Keep source access read-only, with no direct
-  SQLite manipulation, cloud-sync requirement or background polling.
-- Map metadata into the existing staged review, identity checks and routing.
-  Preserve source library/item identity, instance context where applicable,
-  versions and the last accepted source values independently of citation keys.
-  Repeated imports recognize previously accepted items; source changes produce
-  reviewed proposals rather than overwriting local edits. Source deletion does
-  not delete a Library entry or its materials.
-- Treat Zotero collections as overlapping memberships, not automatic ownership
-  of member files. Preview tag/collection mappings; explicit Library rules still
-  choose one home. Report unsupported fields and item types without silently
-  claiming lossless conversion. Notes and other private content need explicit
-  selection and a documented destination.
-- Adopt selected attachments through the same guarded Pinax copy operation,
-  preserving originals and variants. Missing or unavailable files remain visible
-  in the review queue. Zotero stores its own annotations separately from PDF
-  bytes: preserve them through an explicit supported export or structured import,
-  or report them as not transferred. Copying the original PDF alone must not be
-  reported as complete annotation migration. See
-  [Zotero annotation storage](https://www.zotero.org/support/kb/annotations_in_database).
-- Keep optional Better BibTeX exports as source snapshots outside authoritative
-  member files. Its [automatic export](https://retorque.re/zotero-better-bibtex/exporting/auto/)
-  rewrites an export from Zotero; it is not a merge of edits made in both tools.
-- **Gate:** synthetic fixtures cover repeat import, changed source metadata plus
-  local edits, citation-key changes, overlapping collections, duplicate works,
-  missing attachments and annotations. Accepted items remain usable with Zotero
-  unavailable; unsupported or omitted content is accounted for. Validate API
-  compatibility separately against a disposable local Zotero library.
-
-Two-way synchronization is deferred and unscheduled. It needs a separate design
-for field ownership, synchronization baselines, conflicts, deletions and material
-or annotation changes. The first bridge never writes back to Zotero. Reusing its
-capture workflow does not commit pynakes to implementing a browser extension,
-reader, mobile application or hosted synchronization service.
+- Reuse the [local API](https://www.zotero.org/support/dev/web_api/v3/local_api)
+  and staged ingestion for selected items. Keep Zotero read-only. Report
+  disabled access, unsupported types and unavailable attachments. Avoid direct
+  SQLite access, background polling and dependencies on cloud sync.
+- Persist source instance, library, item, version and last accepted values
+  independently of local keys. Review changed metadata against local edits.
+  Source deletion never deletes local records. Map overlapping collections and
+  tags explicitly while routing each addition to a single owner.
+- Copy selected materials through Pinax with variant and original preservation.
+  Require explicit destinations for private content. Account separately for
+  [annotations stored outside PDFs](https://www.zotero.org/support/kb/annotations_in_database).
+  Keep [Better BibTeX exports](https://retorque.re/zotero-better-bibtex/exporting/auto/)
+  as source snapshots outside authoritative member files.
+- Test repeated imports, source and key changes, local edits, duplicates, missing
+  files and omitted annotations with fixtures and a disposable live library.
+  Accepted records must remain usable with Zotero offline. Two-way sync stays
+  unscheduled pending ownership, deletion, conflict and baseline rules.
 
 #### Subsequent Library material moves
 
-After ingestion is reliable, add a reviewed move between member bibliographies.
+Design a reviewed move between member bibliographies.
 Preview the destination key and settings, material/variant mappings, provenance,
 links and entry comments; check both members and stores before writing. Preserve
 material identity and recover interrupted moves. A rule edit only changes future
 routing until an explicit repartition operation is requested. Shared storage
 independent of member keys needs its own design; the initial implementation must
-remain safe with separate roots. The minimal project selection workflow belongs
-to v0.10; broader project copies and synchronization remain the separate v0.12 workflow.
+remain safe with separate roots. Broader project copies and synchronization belong to v0.17.
 
-#### Command surface: direction, not destination
+#### Command scope
 
-The read-side direction remains shared commands over Library inputs; routed
-writes refine the boundary. The end state is revisited as each phase lands:
+- Extend `search`, `ref show`, `dedupe check`, `analyze`, `coauthors` and
+  multi-file writers with explicit `--library` inputs. Positional files on
+  `lint`, `verify` and `dedupe check` continue to select independent checks.
+- Reserve the `library` group for membership, cross-member identity, routing
+  and Catalogue management. Add manifest creation and member diagnostics.
+  Coordinate multi-member recovery while routing edits through `Bibliography`.
+- Keep `combine`, `split`, `batch` and the proposed `pick` at top level. They
+  also work on plain bibliography files.
 
-- **Reuse operations across input scopes.** An operation belongs to the
-  Library only if it needs what a Library adds: membership, cross-member work
-  identity, destination routing or the Catalogue. Commands that can read
-  several files also accept a library through a `--library` option naming a
-  manifest or member files, rather than gaining `library` twins: `search`,
-  `ref show`, `dedupe check`, `analyze`, `coauthors`, and the multi-file
-  writers below. Several positional files on `lint`, `verify` and
-  `dedupe check` keep meaning "check each file on its own"; they never
-  silently become a library.
-- **A small `library` group for Library-owned decisions.** `library add`
-  already routes supplied metadata into one member. Acquisition will compose
-  this placement contract with existing recovery and material APIs. Manifest
-  creation, member diagnostics and Catalogue refresh remain planned. Every
-  bibliography edit still goes through `Bibliography`; multi-member workflows
-  need explicit coordination and recovery.
-- **No multi-file group.** `combine`, `split` and `batch` are top-level commands:
-  they use nothing a library adds. v0.12's `pick` follows the same rule: bare
-  source files, optionally given as a library.
+### v0.11 — Fast Library sessions and agent access
 
-### v0.11 — Library discovery, indexing and engine sessions
+**Workflow.** Open a Library once, locate relevant papers and inspect a
+selection within a response budget. Start with the process, parse and session
+benchmarks above. Profile eager imports and defer unused command and provider
+dependencies while preserving the public imports and live command schema.
 
-**Workflow:** keep a library open across many operations, so an interactive
-client pays for parsing and full-library checks once rather than on every
-action, and start the MCP companion and the library-scoped client from
-`pynakes` itself.
-
-The service layer opens a `Library`, and the MCP companion is built against
-the Library read contract, so both follow the release that settles that
-contract. A Catalogue is an optional optimization, not a service prerequisite.
-The 2026-10 measurements also put full-library work, not process startup, at most
-of a large refresh; what a
-session saves depends on recomputing only what an operation touched.
-
-#### Discovery beyond the v0.10 minimum
+#### Discovery and indexing
 
 - Extend bounded Library search and cross-file identity reports, preserving
   occurrence provenance, exact versus probable matches and partial-read errors.
@@ -488,89 +312,253 @@ session saves depends on recomputing only what an operation touched.
   into either backend.
 - Lift bibliography analysis into Library rollups. Count identified works rather
   than duplicate occurrences; retain all source locations and reconcile counts.
-- Measure multi-library read cost and memory before adding a rebuildable
-  `Catalogue`. Test freshness, deletion, rename and corruption recovery. The
-  selected backend remains authoritative; an index is derived. Direct reads and
-  service sessions must remain usable without this optimization.
+- Index exact keys and identifiers in memory with all matching occurrences in
+  source order. Bound the work to return the first ranked page where possible,
+  preserving stable ties, total counts and duplicate diagnostics.
+- Benchmark a rebuildable `Catalogue` for repeated searches across member files.
+  Compare SQLite with FTS5 against direct reads for query parity, build time,
+  storage cost and incremental refresh. Start with metadata. Track source
+  fingerprints and schema versions, invalidate changed members and recover
+  from deletion, rename or corruption. Keep direct reads available independently.
+- Extend [bounded reads](docs/guides/llm-integration.md#bounded-reads) with a
+  total response budget, compact task-specific projections and a resumable
+  cursor. Let callers move from keys to abstracts, material availability,
+  provenance and eventually passages. Always expose omissions and truncation.
+- Give agents a short task guide generated from live capabilities, with
+  examples for literature review, import and citation checks. Distribute
+  reusable skills alongside the CLI. Compare discovery calls and response
+  bytes against the existing agent tasks, including the cost of retries.
 
 #### Engine service layer
 
-One long-lived, in-process service over `Library` and `Bibliography`, which
-every interactive interface adapts rather than reimplementing. The MCP companion
-needs a long-running process anyway; the library-scoped GUI needs one to be
-responsive. Neither defines the server: both are adapters over this layer.
+Share one in-process service over `Library` and `Bibliography` across clients.
 
 - **Sessions.** Open a library once and keep it parsed. A cached file is reused
   until its fingerprint changes; a change made outside the session is detected
   (`externally_changed`) and reloaded, never silently overwritten. Writes keep
   today's lifecycle — stage, preview, diff, then commit guarded by the source
   digest — with the same errors, codes and provenance as the CLI.
-- **Incremental results.** An operation reports what it changed (entries added,
-  removed, modified or re-keyed, and metadata), and lint, group, citation and
-  material insights are recomputed for the entries it touched rather than the
-  whole library. This is what a session saves over a process per action; the
-  2026-10 measurements put full-library work, not startup, at most of a large
-  refresh.
-- **Adapters.** The MCP companion (MCP over stdio, query-only tools); the
-  `pynakes gui` host (local HTTP/WebSocket, reads and writes, guarded by a
-  per-launch token because it can write files); and later a stdio JSON-RPC
-  adapter for the VS Code extension, which removes its per-action process
-  startup. Text typed directly into the extension's buffer still needs a
-  re-read, since that edit bypasses the engine. Adapters carry the JSON envelope
-  where their protocol allows and are tested for parity with the CLI.
+- **Incremental results.** Report entries added, removed, modified or re-keyed
+  and metadata changes. Invalidate affected lint, group, citation and material
+  results, including dependent entries. Recompute globally when a change to
+  shared settings or macros requires it.
+- **Adapters.** Use stdio for MCP and later JSON-RPC for VS Code, re-reading
+  externally edited buffers. Guard the future GUI's local HTTP/WebSocket
+  write interface with a per-launch token.
 - **No hidden behaviour.** A session performs no network I/O beyond what the
   equivalent CLI call would, keeps ordering deterministic, and never writes
   without an explicit commit.
 
-**Done when:** a session and the CLI produce the same results and errors for the
-same operations; external changes and stale previews are refused or reloaded,
-never overwritten; incremental insights match a full recomputation; and open,
-query and edit latency for representative library sizes is measured with
-`scripts/bench_scale.py` against the process-per-call baseline.
+**Acceptance.** In 100 reads of unchanged files, parse each member once. Compare
+direct, indexed and session results, errors and provenance. Change a file
+externally and verify cursor invalidation, stale-preview refusal and parity
+with full recomputation. Report latency against the budgets above and document
+any missed target and the measured cause.
 
 #### MCP and editor integration
 
-Develop a query-only MCP companion as an adapter over the engine service layer,
-against the v0.10 Library read contract, with bounded results and the same
-errors and provenance as the CLI. Derive its
-schemas from the engine and test adapter parity; declare an engine compatibility
-range. Add evidence reads after v0.14–v0.15. Companion publication does not gate
-an otherwise complete engine release. The editor may read library-scoped data
-but remains the project-scoped client, with no bibliography logic of its own.
+- Derive a query-only MCP companion from the engine schema. Test bounded
+  results, errors and provenance against the CLI. Add passage and evidence
+  reads as v0.13–v0.15 land. Keep the VS Code editor project-scoped.
+- Introduce thin launchers `pynakes mcp` and `pynakes gui` for MCP and the
+  future Library client respectively. Discover separately packaged companions
+  at invocation via `pynakes.companions` entry points. Run in the engine's
+  interpreter and enforce the declared compatibility range.
+- Show launcher help separately and treat transport, port and input paths as
+  run mechanics. Report installation and compatibility in `capabilities`.
+  Before handoff, use `_safe` for missing or incompatible companions with clear
+  install guidance. Document the switch to the companion's protocol on startup.
+- Keep launchers registered even when companions are absent. Test absent,
+  incompatible and working integrations. Companion publication stays independent
+  of engine releases.
 
-**Companion launchers.** `pynakes mcp` starts the MCP companion and `pynakes gui`
-the library-scoped client (Bimas). They are the documented ways in, so an MCP
-client is configured as `pynakes` with the argument `mcp` and needs nothing else
-on `PATH`. Both are thin launchers, not the companions themselves:
+### v0.12 — Repository acquisition at scale
 
-- *Dependencies point one way.* The engine never imports companion code at
-  module level. A companion registers itself under a Python entry-point group
-  (`pynakes.companions`), and the launcher resolves it when it runs, so each
-  companion stays a separate package and later a separate repository. A
-  companion may also ship its own executable for packaging or desktop
-  launchers.
-- *Same engine, checked range.* The launcher runs the companion in the engine's
-  own interpreter, then checks the companion's declared engine compatibility
-  range and refuses a mismatch before starting it.
-- *Failures before start use the envelope.* A missing companion (with its
-  install hint, such as a `pynakes[mcp]` extra) or an incompatible one is a
-  catalogued error through `_safe`, never a traceback. Once started, the
-  companion owns the process: the MCP server speaks MCP over stdio, not the
-  JSON envelope, and the contract documentation names these commands as that
-  exception.
-- *No stubs.* The commands are always registered, and `capabilities` reports
-  whether each companion is installed and compatible, so the description is the
-  same in every environment and never claims a companion that is absent.
-- *Their own help panel*, apart from transforms and checks. Their flags
-  (transport, port, which library to open) are run mechanics, exempt from the
-  flag/setting/`metadata set` triple.
-- *Scope in the help text.* `gui` is described as the library-scoped client, so
-  it is not mistaken for the project-scoped VS Code extension, which has its own
-  entry point.
+**Workflow.** Give `ref import` a mixed list of identifiers and URLs. Inspect
+candidate works and available files before downloading selected materials.
+Start with [existing provider coverage](docs/guides/import-providers.md).
+Report metadata resolution, file discovery and successful acquisition separately
+in the documentation, capabilities and per-input results.
 
-### v0.12 — Project assembly and synchronization of linked bibliographies
+#### First three repositories
 
-**Workflow:** seed a project from existing collections and maintain an explicitly
+- **[Hexagon](https://hexagonmath.org/api/v1).** Accept `hexagon:` identifiers
+  and record URLs. Keep bare arXiv-shaped numbers on the existing arXiv route.
+  Test the same number in both namespaces. Preserve requested and resolved
+  versions and credits. Retrieve PDF and TeX when available and record
+  [withdrawal status](https://hexagonmath.org/about).
+  Keep declared AI involvement, extent of human checking and links to formal
+  proofs as attributed provenance. Never infer correctness from them.
+- **GitHub.** Accept public repository, release and individual file URLs.
+  Inspect [CITATION.cff](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files),
+  `.zenodo.json`, BibTeX, manuscript sources, PDFs and release assets. Distinguish
+  software from its `preferred-citation` paper. Offer bounded selection when a
+  repository contains several papers. Resolve a branch or tag to a
+  [commit](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files)
+  and path for tracked files. Record release asset IDs and byte hashes separately.
+- **Zenodo.** Extend the existing record importer with a native file inventory,
+  file selection and checksum verification. Preserve both the
+  [concept and version DOIs](https://zenodo.org/help/versioning) when available.
+  Preserve an explicitly requested concept citation. For a selected release,
+  cite its version DOI when available and record which files were obtained.
+  Support papers, supplements, datasets and archived software independently.
+
+#### Shared acquisition contract
+
+- Separate work identity, repository record, version and stored bytes.
+  Represent relationships such as versions, mirrors, companion code, datasets
+  and formalizations explicitly. A shared URL, title or mention in a README
+  alone cannot establish identity. Keep competing matches for review.
+- Extend Pinax roles and manifests before storing new file types. Preserve
+  source attribution, rights when supplied, hashes, version identifiers and
+  selection decisions through key changes, export and recovery. Keep provider
+  clients in acquisition code and Pinax independent of network access. Offer
+  `asset link` for existing local files with previewed, opt-in filename matching.
+- Keep URL recognition offline. Use explicit network operations for discovery
+  and downloads. Bound traversal, redirects, file counts and expanded bytes.
+  Never execute repository code or TeX. Redact credentials and signed URLs.
+- Extend multi-identifier import to share parsing, duplicate checks, staging
+  and validation across inputs. Coalesce identical requests, reuse connections
+  and bound concurrency per host. Respect throttling, retry transient failures
+  within a budget and preserve input order in reports. Make verified materials
+  available as they finish. Reuse the ingestion ledger for interruption recovery.
+- Cache provider responses by provider, request and access scope with explicit
+  freshness and refresh rules. Revalidate mutable references during online
+  refresh. Never contact a provider to satisfy an offline read.
+
+**Acceptance.** Run the acquisition half of the 100-link case, interrupt and
+resume it, then repeat against unchanged fixtures. Verify one guarded commit
+per changed bibliography, no repeated transfer of verified unchanged files,
+and explicit outcomes for withdrawn, restricted, ambiguous and failed inputs.
+Check each adapter with offline fixtures and a separate live access test.
+
+#### Further providers
+
+Prioritize reusable adapters for GitLab, Hugging Face, Figshare, Dataverse,
+OSF projects, HAL, DiVA, DSpace and InvenioRDM. Evaluate structured scholarly
+metadata on personal sites and direct PDF links with the same attribution and
+resource limits. Keep NASA ADS, RePEc/IDEAS, MathSciNet, SciELO and additional
+ISBN coverage (WorldCat first) on the candidate list. Revisit OpenReview only
+through supported access. Google Books and Library of Congress remain excluded.
+Record access, credential requirements, mappings and test results per provider.
+Defer inaccessible adapters explicitly and keep them out of advertised coverage.
+
+### v0.13 — Scientific retrieval from TeX and PDF
+
+**Workflow.** Find an equation by label, read the surrounding assumptions and
+compare them across selected papers without loading entire documents.
+
+- Extend the [PDF inspection](docs/guides/pdf-import.md) and Pinax contracts.
+  Offer bounded `ref read` by page, section or source range and `ref grep`
+  across selected works. Return PDF page indices and printed labels where
+  available, or TeX paths, lines and sections, with exact material hashes.
+- Start with arXiv and Hexagon TeX trees. Inventory equations, figures, tables,
+  captions and bibliography files. Return original LaTeX, labels, surrounding
+  text and relevant macro definitions when resolvable. Report ambiguous
+  labels, unsupported macros, missing includes and uncertain PDF reading order.
+  Keep OCR optional and record language, tools and uncertainty.
+- Cache derivatives by material or source-tree hash, extractor version and
+  options within the permitted storage scope. Treat retrieved text as untrusted
+  data, never as agent instructions. Keep originals and annotations
+  intact. Bound parallel extraction and index updates. Extend the Catalogue
+  to full text while keeping direct retrieval available. Distinguish absent
+  materials, failed extraction, partial coverage and a genuine empty result.
+
+**Acceptance.** Complete the 100-link case. Inspect one equation and one figure
+in the original source. Compare direct and indexed hits, including staleness
+after replacing a source. Rebuild the index without losing authored data.
+Measure first extraction, warm search and one-document refresh independently.
+
+### v0.14 — Citation context, discovery and integrity
+
+**Workflow.** For a cited result, show where the draft uses it, what the source
+itself cites and which related works are missing from the reading list.
+
+- Extend the shared TeX scanner with `tex context` for nearby paragraphs and
+  grouped citations. Keep generated `.aux` occurrences distinct from prose.
+  Add Pandoc and Quarto citation reads with explicit grammar and exclusions.
+- Extract reference lists from `.bbl`, BibTeX and PDF sources. Separate cited
+  entries from uncited bibliography contents. Add offline `ref from-text`
+  and batch candidate review over explicit online `ref lookup`. Retain raw
+  unresolved text, locations and match reasons.
+- Derive a local citation graph with common references, missing works and
+  related-paper queries. Keep inferred links separate from authored relations.
+  Label external citing-work lookups by provider, coverage and retrieval date.
+- Extend online verification to [retractions and corrections](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/),
+  expressions of concern and publication updates. Compare available source
+  versions. Surface incomplete checks and conflicting reports alongside notices.
+
+**Acceptance.** Trace a grouped citation to its paragraph and references.
+Exercise a wrong DOI, an unresolved citation, a corrected paper and a provider
+outage. Distinguish no matching record from confirmed withdrawal. Never add a
+reference or replace a citation based on ranking alone.
+
+### v0.15 — Evidence, comparison tables and manuscript review
+
+**Workflow.** Compare assumptions across papers, save the evidence behind each
+table cell and review how the draft uses those results.
+
+- Define a portable, versioned format outside bibliographic fields for authored
+  claims, excerpts, interpretations and review decisions. Link each to stable
+  work and material identities, source anchors, creator, review state and any
+  declared support, contradiction or qualification. Keep disagreements visible.
+- Provide bounded read, preview, write, validation and scrub operations. Handle
+  renames, merges, removals and replacement materials explicitly. Mark orphaned
+  or stale anchors. Never silently retarget a reviewed statement.
+- Build editable comparison tables from selected papers and researcher-defined
+  columns. Let each cell cite several passages or record an unanswered question.
+  Preserve the reviewer, rationale and competing answers across revisions.
+- Link a judgment to the manuscript passage and cited version it concerns.
+  Compare fingerprints on both sides. A stronger claim in a revised paragraph
+  can require review even when the citation key and source are unchanged.
+- Support independent proposals from multiple agents, with explicit human
+  review of conflicts and stale inputs. Distinguish abstract-only assessments,
+  verbatim evidence and interpretations. Define private defaults and selective
+  sharing before exporting comparison tables or research bundles.
+
+**Acceptance.** Follow a table cell back to the exact passage after a key rename.
+Change one manuscript claim, then replace one source. Identify affected reviews
+in each case, preserve unrelated decisions and never report a model judgment
+as a verified scientific fact.
+
+### v0.16 — Reproducible reviews, resumable plans and receipts
+
+**Workflow.** Resume a literature review on another machine and explain what
+changed since the previous run.
+
+- Save the research question, provider queries, result snapshots, inclusion
+  and exclusion reasons, coverage limits and unresolved candidates. On explicit
+  refresh, show new, changed and unavailable works alongside earlier decisions.
+- Define a portable literature lockfile with exact identifiers, versions,
+  material hashes, evidence anchors and references to accepted decisions.
+  Compare it offline with local holdings. Separate a reproducible manifest
+  from permission to redistribute materials. Report missing or mismatched bytes
+  and require explicit network access for reacquisition.
+- Generalize the earlier import ledger and recovery protocol, retaining its
+  persisted decisions and receipts. Share schemas and recovery primitives with
+  material operations instead of creating an incompatible second job system.
+- Build on `batch` with persisted, versioned plans: operations, inputs,
+  fingerprints, dependencies, permitted network steps, and expected outputs.
+  Keep deterministic bibliography batches atomic within their existing scope.
+- Persist receipts for completed, failed and pending steps, with output hashes
+  and operation-level counts. Resume by checking recorded outputs and current
+  preconditions, not by trusting that a previous process finished a write.
+- Separate network acquisition from applying retrieved results. Record what was
+  actually obtained; changed provider data or a changed source must invalidate
+  affected expectations. An earlier approval covers only its stated plan and
+  conditions, not arbitrary changes discovered during a retry.
+- Document partial completion and recovery for filesystem/network steps; do not
+  describe the whole workflow as atomic. Use existing fetch and material
+  transaction mechanisms rather than a second write implementation.
+
+**Acceptance.** Complete the second manuscript review on a restored Library.
+Test interruption before and after writes and downloads. Resume without
+duplicating verified work or applying stale plans. Receipts explain completed
+and pending steps, and the lockfile identifies which evidence changed.
+
+### v0.17 — Project assembly and synchronization of linked bibliographies
+
+**Workflow.** Seed a project from existing collections and maintain an explicitly
 declared relationship to its master bibliography.
 
 - Add `pick` with source/entry selection, a destination preview, explicit
@@ -607,16 +595,16 @@ declared relationship to its master bibliography.
   revision-scoped selection (entries changed since a given revision) so CI and
   pre-commit can gate only what a change touched.
 
-**Done when:** project assembly leaves sources intact; accepted copies and
+**Acceptance.** Project assembly leaves sources intact; accepted copies and
 renames preserve declared relationships and references; conflicting mirror
 edits and interruptions cannot leave unreported partial changes. Do not expose
 material copying until its recovery guarantees are tested. The merge driver
 never produces an unparseable file or drops an entry either side kept, and
 `git merge` reports every conflict it leaves.
 
-### v0.13 — Curation decisions and bibliographic consistency
+### v0.18 — Curation decisions and bibliographic consistency
 
-**Workflow:** resolve duplicate and metadata problems once, record deliberate
+**Workflow.** Resolve duplicate and metadata problems once, record deliberate
 exceptions, and have later maintenance respect those decisions.
 
 - Settle enrichment value policy: apply declared normalization to incoming
@@ -631,7 +619,7 @@ exceptions, and have later maintenance respect those decisions.
 - Add field-level merge choices and provenance using existing identity evidence.
   Validate choices against source fingerprints; preserve materials and references
   and keep unresolved conflicts blocking. Extend this contract to annotations
-  when v0.15 introduces them.
+  using the v0.15 evidence format.
 - Add `distinct-from`, `keep-key`, `no-fetch` and enrichment opt-outs to the
   directive grammar. Expose reasons, specify affected commands and explicit
   overrides, and handle renamed or missing targets.
@@ -640,102 +628,12 @@ exceptions, and have later maintenance respect those decisions.
   algorithms independently inspectable; preserve existing defaults.
 - Add individually opt-in HTML entity/markup conversion, Unicode/LaTeX
   conversion and LaTeX tidying to `normalize`. Document lossy cases and operation
-  order; `format` remains layout-only. Include explicit new-entry type spelling
+  order. `format` remains layout-only. Include explicit new-entry type spelling
   for JabRef-style libraries without silently respelling existing entries.
 
-**Done when:** chosen values are attributable, stale merge choices are refused,
+**Acceptance.** Chosen values are attributable, stale merge choices are refused,
 commands honor exceptions, journal data is distributable and tested, and
 normalization preserves untouched bytes with documented loss where applicable.
-
-### v0.14 — Material acquisition and source-linked extraction
-
-**Workflow:** bring existing papers into a research library, identify their
-references, and retrieve passages tied to the exact material read.
-
-- Add `asset link`: match existing files by key and then explicitly requested
-  filename heuristics. Preview links, keep competing candidates unresolved,
-  and never silently overwrite or relocate materials.
-- Introduce optional PDF/TeX extraction. Keep rebuildable derivatives separate
-  from originals and record source hash, extractor/version, options and usable
-  locations: PDF page indices and available printed labels, or TeX paths and
-  lines/sections. Detect staleness and report scanned or incomplete text honestly;
-  OCR remains a later optional capability.
-- Expose bounded passage retrieval independently of the Catalogue, then extend
-  indexed content search through these derived records. Return source locations
-  for checking quotations, equations and methods. Source text is data, not
-  executable instructions; distinguish excerpts from external interpretations.
-- Build broader source-linked extraction on the earlier managed PDF ingestion
-  and inspection evidence contracts. Reuse portable attachment addressing,
-  variant identity, provenance and recovery; do not introduce a second material
-  adoption path. Preserve original hashes and annotations and distinguish a
-  metadata-only clone from restored material storage. See
-  [Git workflows](docs/guides/git-workflows.md#keeping-a-personal-library-in-git).
-  Add offline `ref from-text` with recognized fields and unresolved text;
-  existing `ref lookup` remains the online lookup path. Evaluate optional OCR
-  with language/tool provenance, bounded resources and explicit uncertainty;
-  extracted or OCR text remains a rebuildable derivative.
-- Extend the provider registry as one acquisition workstream: NASA ADS bibcodes,
-  RePEc/IDEAS handles, MathSciNet review numbers, institutional URNs starting
-  with DiVA, SciELO, and additional ISBN coverage (evaluate WorldCat first).
-  Verify supported access, credentials, mapping and recorded fixtures for each.
-  Google Books and Library of Congress remain excluded; reconsider OpenReview
-  only with supported access, without bypassing bot challenges.
-
-**Done when:** accepted links and imports are reviewable and ambiguity remains
-explicit; returned passages identify their material hash and supported location;
-derivatives can be rebuilt without modifying originals. Each shipped provider
-passes offline fixtures and a separate access check. Record an explicit decision
-for every provider candidate; unavailable access defers that adapter, not the
-whole release. No stub or invented metadata counts as supported ingestion.
-
-### v0.15 — Evidence-linked research annotations
-
-**Workflow:** record “uses a Markov approximation” with its supporting passage,
-author, and review status, then find it after the citation key changes.
-
-- Define a versioned, inspectable annotation format outside bibliographic fields.
-  Settle its storage and stable reference/material identity before exposing writes.
-  Annotations are authored records; unlike extracted text, they cannot be
-  discarded and reconstructed from the PDF.
-- Distinguish verbatim excerpts, agent interpretations, and human-authored notes.
-  Record creator, evidence anchors, material version, and explicit review state;
-  human review does not automatically mean a claim is scientifically correct.
-- Provide read, preview, write and validation operations; preserve links through
-  key renames and handle merges, removal, and material replacement explicitly.
-  Mark stale or orphaned evidence rather than silently retargeting it.
-- Let external tools create interpretations. Pynakes validates structure and
-  references, not whether a paper supports a scientific conclusion. Define
-  export/scrub behavior for private annotations before sharing is supported.
-
-**Done when:** annotations remain attributable and retrievable after renames;
-changed sources invalidate anchors visibly; unreviewed interpretations cannot
-be mistaken for verbatim excerpts or human-reviewed records in the envelope.
-
-### v0.16 — Resumable plans and execution receipts
-
-**Workflow:** resume a collection-maintenance job after interruption without
-repeating completed downloads or losing track of what changed.
-
-- Generalize the earlier import ledger and recovery protocol, retaining its
-  persisted decisions and receipts. Share schemas and recovery primitives with
-  material operations instead of creating an incompatible second job system.
-- Build on `batch` with persisted, versioned plans: operations, inputs,
-  fingerprints, dependencies, permitted network steps, and expected outputs.
-  Keep deterministic bibliography batches atomic within their existing scope.
-- Persist receipts for completed, failed and pending steps, with output hashes
-  and operation-level counts. Resume by checking recorded outputs and current
-  preconditions, not by trusting that a previous process finished a write.
-- Separate network acquisition from applying retrieved results. Record what was
-  actually obtained; changed provider data or a changed source must invalidate
-  affected expectations. An earlier approval covers only its stated plan and
-  conditions, not arbitrary changes discovered during a retry.
-- Document partial completion and recovery for filesystem/network steps; do not
-  describe the whole workflow as atomic. Use existing fetch and material
-  transaction mechanisms rather than a second write implementation.
-
-**Done when:** interruption tests cover before/after writes and downloads;
-retries neither duplicate successful work nor apply stale plans, and receipts
-explain both completed changes and remaining work without parsing diffs.
 
 ### v1.0 — Pin the exercised public API
 
@@ -751,14 +649,14 @@ existing deprecation promise throughout.
   restoration with materials at another filesystem root, and a project export
   that preserves the personal Library's private/shared boundary.
 - Document which records are authoritative and which are rebuildable, the
-  compatibility/migration rules for persisted annotations and plans, and the
+  migration rules for annotations, lockfiles, plans and receipts, and the
   limits of recovery across network and filesystem operations.
 - Review the outstanding editor interoperability issues before pinning affected
-  engine behavior. Complete the scheduled v0.9–v0.16 workflows before launch.
-  Bimas and MCP publication are independent; provider candidates deferred from
-  v0.14 must have a documented disposition, not an implied implementation claim.
+  engine behavior. Complete both end-to-end cases and the v0.11–v0.18 acceptance checks.
+  Record performance results and deferred provider decisions. Bimas and MCP
+  publication remain independent.
 
-**Done when:** these workflows and API boundaries have recorded acceptance
+**Acceptance.** These workflows and API boundaries have recorded acceptance
 results, all applicable checks pass, compatibility and migration policies are
 published, and 1.0.0 is on PyPI. No additional feature bundle belongs in the
 launch release.
@@ -767,15 +665,7 @@ launch release.
 
 ## Beyond 1.0
 
-The data mechanisms below extend pynakes; they are not a single scheduled
-release or a requirement to ship 2.0.
-The remaining GUI item is a separately distributed companion tracked here
-because it exercises the pinned integration boundary. Clients divide by
-**scope**, not by feature: the project-scoped editor is the
-[editor track](#editor-track), and what remains here is the library-scoped
-client — one serves a bibliography belonging to a document you are editing,
-the other a library belonging to no project at all. See
-[Graphical clients and their scope](docs/vision.md#graphical-clients-and-their-scope).
+These are independent extensions. Schedule each after its design is accepted.
 
 - **Projections** — `combine` and `split` over a `Library` input, formalized
   as first-class **views** of it, with reconciliation.
@@ -788,17 +678,14 @@ the other a library belonging to no project at all. See
   User-definable format filters, as JabRef offers them, are not planned as a
   separate mechanism: pynakes is a library, so `pynakes.interchange` is already
   the extension point for a format we do not ship.
-- **Linked-material reference graph** — extract bibliography/reference lists
-  from linked paper source or PDFs, resolve their identifiers conservatively,
-  and expose the result as a derived citation graph for analysis. Preserve
-  provenance and uncertainty; never write inferred references into the source
-  `.bib` automatically.
-- **Typed entry relationships** — a way to record non-hierarchical links between
-  entries ("is review of", "is response to", "extends") that BibTeX's `crossref`
-  and `xdata` inheritance cannot express. Zotero's related-items feature is the
-  precedent. It needs a metadata model in the `pynakes-meta` namespace and must
-  survive round-tripping, which is why it waits for the reference graph above
-  rather than arriving as a loose field convention.
+- **Cross-project research memory.** Query reviewed evidence, open questions
+  and disagreements across explicitly selected Libraries and projects. Respect
+  each source's privacy and sharing policy.
+- **Scientific dependencies.** Let researchers declare how an assumption or
+  equation informs a calculation, figure or conclusion. Use the resulting
+  links to identify what deserves review when a source changes.
+- **Evidence interchange.** Exercise the portable review format with independent
+  tools and publish conformance fixtures for exporting and reconciling records.
 - **Material metadata writing** — `asset embed-xmp`: write an entry's
   bibliographic metadata into its linked PDF as XMP, making the file
   self-describing for sharing and archival, and the natural companion to
@@ -807,27 +694,18 @@ the other a library belonging to no project at all. See
   bibliography edit and must never be implied by another command.
 - **Further material formats** — EPUB metadata extraction alongside PDF, as
   open-access monographs become common. Lower priority than PDF by usage, and
-  it shares the v0.14 extraction pipeline rather than duplicating it.
+  it shares the v0.13 extraction pipeline rather than duplicating it.
 - **Optional semantic retrieval** — RAG/embeddings and richer agent memory
   built on the source-linked extraction and annotation contracts above. Keep
   model-specific dependencies optional, results attributable, and semantic
   judgments outside automatic bibliography mutation.
-- **Library-scoped GUI (Bimas, working name)** — a standalone application for
-  exploring a generic library: one that belongs to no particular project and
-  outlives any workspace. It is *not* a fallback for the extension proving too
-  confining. A VS Code custom editor binds a view to a single owned document, so
-  library scope is out of the extension's reach however capable it becomes.
-  Bimas reuses the same envelope and service boundary rather than gaining a
-  bibliography implementation of its own. Starting it is the point at which the
-  client layer earns its own repository, and the point by which the integration
-  boundary must already be pinned — two clients cannot share an unversioned
-  contract. It starts with `pynakes gui`, a launcher on the terms set under
-  [MCP and editor integration](#mcp-and-editor-integration); the generic command
-  name outlives the working name.
+- **Library-scoped GUI (Bimas, working name).** Explore a collection across
+  projects through the pinned engine service and envelope. Keep this companion
+  independently distributed and launch it through `pynakes gui`. See
+  [MCP and editor integration](#mcp-and-editor-integration) and
+  [client scope](docs/vision.md#graphical-clients-and-their-scope).
 
-Schedule these as separate additive releases after their designs are accepted.
-Use a new major version only when a compatibility change requires one. Bimas
-begins once the integration boundary is pinned; it is not an engine release gate.
+Reserve a new major version for incompatible changes.
 
 ---
 
