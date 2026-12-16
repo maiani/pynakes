@@ -3,8 +3,8 @@
 ``Library.open()`` loads a versioned manifest; ``Library.from_files()`` loads
 explicit files. Both read member files once using the normal BibTeX reader.
 Lookup and search use that in-memory view until the caller opens it again.
-Additions select one member and stage through Bibliography. There is no index,
-background refresh. Managed ingestion explicitly stages multi-file transactions;
+Additions select one member and stage through Bibliography. Key lookups use
+in-memory member indexes. Managed ingestion explicitly stages multi-file transactions;
 metadata provider lookups require online=True.
 """
 
@@ -224,7 +224,7 @@ class Library:
         Declaration order is retained, each pattern is sorted, and resolved
         path aliases are read once. Unmatched patterns are reported as issues.
         Nested manifests and other non-``.bib`` members are reported as invalid.
-        ``catalogue`` reserves a path; indexing is not implemented.
+        ``catalogue`` reserves a path for a future persistent index.
         """
         spec = _read_manifest(manifest)
         members, issues = _resolve_members(spec.members, spec.path.parent, spec.exclude)
@@ -368,12 +368,8 @@ class Library:
         members, issues = _resolve_files(tuple(Path(path).absolute() for path in files))
         return cls(members, issues=issues)
 
-    def _report(self, hits: list[LibraryHit], limit: int | None) -> LibraryRead:
-        if limit is not None and limit < 0:
-            raise ValueError("Library read limit must be non-negative")
-        return LibraryRead(
-            tuple(hits[:limit]), len(hits), self.members, self.loaded_members, self.issues
-        )
+    def _report(self, hits: list[LibraryHit], total: int) -> LibraryRead:
+        return LibraryRead(tuple(hits), total, self.members, self.loaded_members, self.issues)
 
     @staticmethod
     def _hit(member: _Member, index: int, result: SearchResult) -> LibraryHit:
@@ -389,15 +385,24 @@ class Library:
         """Return every exact, case-sensitive citation-key occurrence.
 
         Order is member order then entry order. Repeated keys are returned
-        without inferring that the entries identify the same work.
+        without inferring that the entries identify the same work. Each member's
+        key index supplies the full count even when only a few hits are requested.
         """
-        hits = [
-            self._hit(member, index, SearchResult(entry.key, entry.type, [], dict(entry.fields)))
-            for member in self._loaded
-            for index, entry in enumerate(member.bib.entries.values())
-            if entry.key == key
-        ]
-        return self._report(hits, limit)
+        if limit is not None and limit < 0:
+            raise ValueError("Library read limit must be non-negative")
+        hits = []
+        total = 0
+        for member in self._loaded:
+            entries = member.bib.entries
+            positions = entries._positions(key)
+            total += len(positions)
+            for index in positions:
+                if limit is not None and len(hits) >= limit:
+                    break
+                entry = entries.values()[index]
+                result = SearchResult(entry.key, entry.type, [], dict(entry.fields))
+                hits.append(self._hit(member, index, result))
+        return self._report(hits, total)
 
     def search(
         self,
@@ -432,4 +437,4 @@ class Library:
             )
         ]
         hits.sort(key=lambda hit: _result_rank(hit.entry))
-        return self._report(hits, limit)
+        return self._report(hits[:limit], len(hits))

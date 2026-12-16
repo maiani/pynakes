@@ -98,3 +98,26 @@ def test_replacing_an_entry_by_key_updates_lookups() -> None:
 
     assert store["Riemann1854"] is replacement
     assert len(store) == 1
+
+
+def test_duplicate_positions_follow_edits_and_cannot_be_mutated_by_callers() -> None:
+    first, other, last = _entry("Same"), _entry("Other"), _entry("Same")
+    store = EntryStore([first, other, last])
+    positions = store.duplicate_key_instances()
+    assert positions == {"Same": [0, 2]}
+    positions["Same"].clear()
+    store.get_all("Same").clear()
+    assert store.duplicate_key_instances() == {"Same": [0, 2]}
+    assert store["Same"] is first
+
+    rename_entry_key(other, "Same")
+    assert store.duplicate_keys() == {"Same": 3}
+    store.set_order([last, other, first])
+    assert store["Same"] is last
+    store["Same"] = _entry("Replacement")
+    assert store["Same"] is other
+    assert store.duplicate_key_instances() == {"Same": [1, 2]}
+    store.remove(store["Replacement"])
+    store["Added"] = _entry("Added")
+    assert store.duplicate_key_instances() == {"Same": [0, 1]}
+    assert store["Added"] is store.values()[2]

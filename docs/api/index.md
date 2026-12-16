@@ -104,8 +104,7 @@ Then call `Library.open("research.library.toml")`. Only `pynakes-library` and
 `members` are required; the keys above plus an optional `routing` table form the
 schema. Unknown keys are errors. All paths are relative to the manifest folder,
 independently of the working directory. Per-bibliography settings remain in each
-`.bib`. The `catalogue` path is reserved: this API does not create or read an
-index.
+`.bib`. The `catalogue` path is reserved for a future persistent index.
 
 Members follow declaration order, with each pattern sorted and resolved path
 aliases read once. Patterns are case-sensitive, include hidden names and support
@@ -123,13 +122,18 @@ projecting the returned fields; `case_sensitive` and `fuzzy` follow the ordinary
 search API. Results rank globally by matched field, then score, with member and
 entry order breaking ties.
 
+Exact `lookup` uses an in-memory citation-key index for each loaded member.
+It preserves duplicate occurrences in source order. Use
+`library.lookup("Newton1687", limit=0).total` to count them without copying
+entry fields. A `key:` search still matches substrings and ranks the results.
+
 Lookup and search use the bytes held when the Library opened. Each occurrence
 includes their SHA-256, a zero-based entry index and a one-based source line.
 File checks detect common concurrent changes while loading and omit affected
 members; this is **not a globally atomic snapshot**. Reopen to refresh. Results
 are detached from the held entries, and these APIs never write the source files.
 Direct scans load all selected files into memory. Identity reports, rollups and
-indexed/bounded search remain future v0.10 work. For routed additions through
+indexed metadata search remain planned. For routed additions through
 `Library.route`, `Library.stage_entry` and `library add`, see
 [Library routing](../guides/library-routing.md).
 

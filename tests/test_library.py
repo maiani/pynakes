@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from pynakes import Library
+from pynakes import EntryStore, Library
 from pynakes import library as library_module
 from pynakes.search import search_entries
 
@@ -124,6 +124,49 @@ def test_explicit_files_keep_duplicates_in_files_but_read_each_path_once(tmp_pat
     # Return values cannot mutate the held member view.
     report.results[0].entry.fields["title"] = "Changed"
     assert lib.lookup("Same").results[0].entry.fields["title"] == "First"
+
+
+def test_indexed_lookup_counts_all_members_but_only_reads_requested_entries(tmp_path, monkeypatch):
+    first = _bib(tmp_path / "z.bib", "@book{Other,title={Other}}\n@book{Same,title={First}}")
+    second = _bib(
+        tmp_path / "a.bib",
+        "@misc{Same,title={Second}}\n@misc{same,title={Lowercase}}\n@misc{Same,title={Third}}",
+    )
+    lib = Library.from_files([first, tmp_path / "missing.bib", second])
+    expected = lib.lookup("Same")
+    assert [(hit.file, hit.entry_index) for hit in expected.results] == [
+        (first, 1),
+        (second, 0),
+        (second, 2),
+    ]
+    assert not expected.complete and expected.total == 3
+
+    # Guard the work done on the held snapshot independently of machine speed.
+    values = EntryStore.values
+    accessed = set()
+
+    class IndexedOnly:
+        def __init__(self, store):
+            self.entries = values(store)
+
+        def __iter__(self):
+            raise AssertionError("Exact lookup scanned the member")
+
+        def __getitem__(self, index):
+            entry = self.entries[index]
+            accessed.add(entry.fields["title"])
+            return entry
+
+    monkeypatch.setattr(EntryStore, "values", lambda store: IndexedOnly(store))
+    assert lib.lookup("Absent").total == 0
+    empty = lib.lookup("Same", limit=0)
+    assert empty.results == () and empty.total == 3 and empty.truncated
+    assert not accessed
+    page = lib.lookup("Same", limit=2)
+    assert page.results == expected.results[:2]
+    assert page.total == 3 and page.truncated and page.issues == expected.issues
+    assert accessed == {"First", "Second"}
+    assert lib.lookup("Same") == expected
 
 
 def test_search_retains_the_index_of_the_matching_duplicate(tmp_path):

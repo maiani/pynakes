@@ -73,8 +73,13 @@ source order and accepts duplicates. It offers familiar `keys()`, `values()`,
 that needs lossless behavior uses `values()`, `get_all(key)`, or
 `duplicate_keys()`.
 
-This distinction is load-bearing: parsing duplicate keys must not discard an
-entry, while key repair and linting must see every occurrence.
+The parser builds the `EntryStore` key index as it appends entries. Each key
+maps to one position or, for duplicates, a list of positions in source order.
+`Library.lookup` uses these positions to count all matches across members and
+copy only the requested entries. Appends extend the index. Removal,
+replacement and reordering invalidate it. Key renames advance a process-wide
+counter, so each store rebuilds its index on its next lookup. Use the store's
+methods for changes to membership or order.
 
 ### BibFile: one file's semantic view
 

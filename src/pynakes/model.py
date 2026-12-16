@@ -1,7 +1,7 @@
 """Data models representing one parsed BibTeX file."""
 
 import re
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -302,6 +302,17 @@ class BibEntry:
         )
 
 
+def _index_position(index: dict[str, int | list[int]], key: str, position: int) -> None:
+    """Keep a single position for unique keys and allocate a list only for duplicates."""
+    earlier = index.get(key)
+    if earlier is None:
+        index[key] = position
+    elif isinstance(earlier, int):
+        index[key] = [earlier, position]
+    else:
+        earlier.append(position)
+
+
 class EntryStore:
     """Ordered store of BibEntry objects that tolerates duplicate keys.
 
@@ -319,9 +330,9 @@ class EntryStore:
         entries: "EntryStore | dict[str, BibEntry] | list[BibEntry] | None" = None,
     ) -> None:
         self._entries: list[BibEntry] = []
-        # Key -> entries in store order, built on first lookup. ``None`` once
-        # the list changes; rebuilt when any entry's key has changed since.
-        self._index: dict[str, list[BibEntry]] | None = None
+        # Positions preserve occurrence provenance for Library reads. Appends
+        # extend this index; other structural edits invalidate it.
+        self._index: dict[str, int | list[int]] | None = None
         self._index_generation = -1
         if entries is None:
             return
@@ -355,42 +366,45 @@ class EntryStore:
 
     # --- dict-like access (first match wins) ---
 
-    def _lookup(self, key: str) -> list[BibEntry]:
-        """Return the entries with ``key`` in store order, through the key index.
-
-        Lookups by key used to scan the whole list, which made every loop that
-        looks an entry up per entry — parsing, lint, key generation — quadratic.
-        """
+    def _key_index(self) -> dict[str, int | list[int]]:
+        """Build once on first use and rebuild after a key or order change."""
         if self._index is None or self._index_generation != _key_generation:
-            index: dict[str, list[BibEntry]] = {}
-            for entry in self._entries:
-                index.setdefault(entry.key, []).append(entry)
+            index: dict[str, int | list[int]] = {}
+            for position, entry in enumerate(self._entries):
+                _index_position(index, entry.key, position)
             self._index = index
             self._index_generation = _key_generation
-        return self._index.get(key, [])
+        return self._index
+
+    def _positions(self, key: str) -> Sequence[int]:
+        """Borrow all positions for a key in source order until the next edit."""
+        positions = self._key_index().get(key)
+        if positions is None:
+            return ()
+        return (positions,) if isinstance(positions, int) else positions
 
     def __contains__(self, key: str) -> bool:
-        return bool(self._lookup(key))
+        return key in self._key_index()
 
     def __getitem__(self, key: str) -> BibEntry:
-        matches = self._lookup(key)
+        matches = self._positions(key)
         if not matches:
             raise KeyError(key)
-        return matches[0]
+        return self._entries[matches[0]]
 
     def __setitem__(self, key: str, entry: BibEntry) -> None:
         """Replace the first entry with ``key``, or append if none exists."""
-        matches = self._lookup(key)
+        matches = self._positions(key)
         if matches:
-            self._entries[self._entries.index(matches[0])] = entry
+            self._entries[matches[0]] = entry
+            self._index = None
         else:
-            self._entries.append(entry)
-        self._index = None
+            self.add(entry)
 
     def get(self, key: str, default: BibEntry | None = None) -> BibEntry | None:
         """Return the first entry with ``key``, or ``default``."""
-        matches = self._lookup(key)
-        return matches[0] if matches else default
+        matches = self._positions(key)
+        return self._entries[matches[0]] if matches else default
 
     # --- duplicate-aware helpers ---
 
@@ -400,7 +414,7 @@ class EntryStore:
         if self._index is not None:
             # Appending keeps every key's list in store order, so the index
             # stays valid; rebuilding it here would make a loop of adds quadratic.
-            self._index.setdefault(entry.key, []).append(entry)
+            _index_position(self._index, entry.key, len(self._entries) - 1)
 
     def remove(self, entry: BibEntry) -> None:
         """Remove one entry object from the store."""
@@ -436,14 +450,11 @@ class EntryStore:
 
     def get_all(self, key: str) -> list[BibEntry]:
         """Return every entry with the given citation key, in order."""
-        return list(self._lookup(key))
+        return [self._entries[i] for i in self._positions(key)]
 
     def duplicate_keys(self) -> dict[str, int]:
         """Return ``{key: count}`` for keys that appear more than once."""
-        counts: dict[str, int] = {}
-        for entry in self._entries:
-            counts[entry.key] = counts.get(entry.key, 0) + 1
-        return {key: count for key, count in counts.items() if count > 1}
+        return {key: len(pos) for key, pos in self._key_index().items() if isinstance(pos, list)}
 
     def duplicate_key_instances(self) -> dict[str, list[int]]:
         """Return ``{key: [indices]}`` for keys that appear more than once.
@@ -451,12 +462,7 @@ class EntryStore:
         Each index is the 0-based position in the store, allowing callers to
         report which physical entry a message refers to.
         """
-        instances: dict[str, list[int]] = {}
-        for i, entry in enumerate(self._entries):
-            if entry.key not in instances:
-                instances[entry.key] = []
-            instances[entry.key].append(i)
-        return {key: indices for key, indices in instances.items() if len(indices) > 1}
+        return {key: pos.copy() for key, pos in self._key_index().items() if isinstance(pos, list)}
 
     def to_dict(self) -> dict[str, dict]:
         """Serialize to a JSON-friendly dict keyed by citation key.

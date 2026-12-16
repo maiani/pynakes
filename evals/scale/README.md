@@ -121,3 +121,26 @@ operation. The Library was already open and the file cache warm. Revision
 checks still hash the full 2.7 MB file. They reuse its parsed entries, and
 the adapter builds only the requested citation records. Initial parsing and
 the cost of reading a cold file are outside this comparison.
+
+## Exact key lookup
+
+The [before](lookup-bddda63.json) and
+[after](lookup-bddda63-key-positions.json) samples compare `bddda63` with
+the position index on the same machine and fixtures. Each lookup returns
+the last key in a single open member. Repeat the baseline command with
+`10000 100000 --only lookup --warmup 2 --repeat 25` in place of the counts,
+suite and sampling options.
+
+| Mixed entries | Before median / p95 (µs) | After median / p95 (µs) |
+| --- | ---: | ---: |
+| 10,000 | 455.201 / 739.907 | 3.769 / 7.391 |
+| 100,000 | 4945.116 / 5887.333 | 2.358 / 2.773 |
+
+With warm indexes, lookup checks each loaded member and materializes only
+the requested hits. The 100,000-entry median meets the 1 ms goal for this
+fixture. The difference between the two warm lookup times is too small to
+infer how latency scales.
+
+In a separate 10,000-entry run with one warmup and five samples, median
+Library open time went from 1.468 s to 1.500 s and peak traced allocations
+from 26.52 MB to 25.96 MB. The parser maintains the index during loading.

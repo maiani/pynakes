@@ -28,6 +28,9 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- `Library.lookup` uses each member's citation-key index and copies fields
+  only for the requested hits. Counts include all matching occurrences,
+  even across files and when the result limit is zero.
 - Native Library revision checks reuse parsed members after verifying their
   SHA-256 digests. The BibTeX backend builds citation records only for the
   requested occurrence or page, preserving duplicate keys and coverage reports.
