@@ -115,6 +115,21 @@ def test_dedupe_conflict_inside_a_batch_is_a_conflict(tmp_path: Path) -> None:
     assert bib.read_text() == original
 
 
+def test_changed_source_is_reported_as_a_conflict(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from pynakes.library.backends.base import SourceChanged
+
+    def stale(*_args, **_kwargs):
+        raise SourceChanged("The source changed")
+
+    monkeypatch.setattr("pynakes.cli.commands.inspect.Bibliography.open", stale)
+    result = runner.invoke(app, ["inspect", str(_library(tmp_path)), "--json"])
+
+    assert result.exit_code == 2, result.output
+    data = _error(result)
+    assert data["error"] == "SourceChanged"
+    assert data["options"][0]["id"] == "review"
+
+
 def test_an_unexpected_failure_is_reported_as_internal_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -17,16 +17,9 @@ from collections.abc import Callable, Collection, Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar
 
-from pynakes import convert as convert_ops
-from pynakes import dedupe as dedupe_ops
-from pynakes import fields as field_ops
 from pynakes import files as file_ops
-from pynakes import integrity as integrity_ops
 from pynakes import journals as journal_ops
-from pynakes import keys as key_ops
 from pynakes import metadata as metadata_ops
-from pynakes import normalize as normalize_ops
-from pynakes import scrub as scrub_ops
 from pynakes._entry_comments import attached_comment_indices
 from pynakes.canonical import (
     CanonicalLayout,
@@ -35,16 +28,15 @@ from pynakes.canonical import (
     validate_format_input,
 )
 from pynakes.editing import set_entry_field, set_entry_type
-from pynakes.engine._entry_style import apply_library_style
+from pynakes.engine import _modules as ops
 from pynakes.engine._insert import add_entry_ordered
 from pynakes.filestore import FILES_DIR_KEY, FileStore, resolve_files_dir
-from pynakes.lint import LintIssue
-from pynakes.lint import lint as lint_lib
+from pynakes.lint._issue import LintIssue
 from pynakes.model import BibEntry, BibFile, QueryFilter
 from pynakes.progress import EntryProgress
 from pynakes.usage import tex_sources_from_metadata, validate_tex_sources
 
-_R = TypeVar("_R", integrity_ops.EnrichReport, integrity_ops.PublishedReport)
+_R = TypeVar("_R", "ops.integrity.EnrichReport", "ops.integrity.PublishedReport")
 
 
 class BibliographyOperations:
@@ -79,7 +71,9 @@ class BibliographyOperations:
 
     def lint(self) -> list[LintIssue]:
         """Run linting against the current in-memory library."""
-        return lint_lib(self.lib)
+        from pynakes.lint import lint
+
+        return lint(self.lib)
 
     def duplicate_keys(self) -> dict[str, int]:
         """Return duplicate citation-key counts."""
@@ -107,9 +101,9 @@ class BibliographyOperations:
                     seen[title] = journal_ops.classify_journal(title, entry, sources)
         return [{"journal": title, "status": status} for title, status in seen.items()]
 
-    def dedupe_check(self) -> list[dedupe_ops.DuplicateCluster]:
+    def dedupe_check(self) -> list[ops.dedupe.DuplicateCluster]:
         """Return duplicate-work clusters without modifying the bibliography."""
-        return dedupe_ops.find_duplicate_clusters(self.lib)
+        return ops.dedupe.find_duplicate_clusters(self.lib)
 
     def verify(
         self,
@@ -119,12 +113,12 @@ class BibliographyOperations:
         progress: EntryProgress | None = None,
         concurrency: int = 1,
         keys: Collection[str] | None = None,
-    ) -> integrity_ops.VerifyReport:
+    ) -> ops.integrity.VerifyReport:
         """Verify entries against authoritative metadata without modifying.
 
         ``keys`` limits the run to those citation keys; ``None`` means every entry.
         """
-        return integrity_ops.verify_library(
+        return ops.integrity.verify_library(
             self.lib,
             online=online,
             cache_file=cache_file,
@@ -141,12 +135,12 @@ class BibliographyOperations:
         progress: EntryProgress | None = None,
         concurrency: int = 1,
         keys: Collection[str] | None = None,
-    ) -> integrity_ops.PublishedReport:
+    ) -> ops.integrity.PublishedReport:
         """Check preprint entries for published metadata without modifying.
 
         ``keys`` limits the run to those citation keys; ``None`` means every entry.
         """
-        return integrity_ops.check_published(
+        return ops.integrity.check_published(
             self.lib,
             online=online,
             cache_file=cache_file,
@@ -161,7 +155,7 @@ class BibliographyOperations:
         *,
         online: bool = False,
         cache_file: str | Path | None = None,
-    ) -> integrity_ops.EntryComparisonReport:
+    ) -> ops.integrity.EntryComparisonReport:
         """Compare one entry's fields against its DOI/arXiv remote record.
 
         Read-only: for a caller to review and apply only the fields they
@@ -174,11 +168,11 @@ class BibliographyOperations:
             raise KeyError(key)
         if len(matches) != 1:
             raise ValueError(f"Citation key {key!r} is duplicated; repair duplicates first")
-        return integrity_ops.compare_entry_with_remote(
+        return ops.integrity.compare_entry_with_remote(
             matches[0], online=online, cache_file=cache_file
         )
 
-    def compare_entries(self, key: str, other_key: str) -> integrity_ops.EntryComparisonReport:
+    def compare_entries(self, key: str, other_key: str) -> ops.integrity.EntryComparisonReport:
         """Compare two local entries' fields, for manual review.
 
         Read-only, no network access. Raises ``KeyError`` when either key is
@@ -195,23 +189,23 @@ class BibliographyOperations:
             raise KeyError(other_key)
         if len(other_matches) != 1:
             raise ValueError(f"Citation key {other_key!r} is duplicated; repair duplicates first")
-        return integrity_ops.compare_entries(matches[0], other_matches[0])
+        return ops.integrity.compare_entries(matches[0], other_matches[0])
 
     # --- field operations ------------------------------------------------
 
     def _where(self, where: str | QueryFilter) -> QueryFilter:
         if isinstance(where, str):
-            return field_ops.parse_query(where, lib=self.lib)
+            return ops.fields.parse_query(where, lib=self.lib)
         return where
 
     def rename_field(self, old: str, new: str, where: str | QueryFilter = None) -> int:
         """Rename a field on matching entries."""
-        count = field_ops.rename_field(self.lib, old, new, self._where(where))
+        count = ops.fields.rename_field(self.lib, old, new, self._where(where))
         return count
 
     def set_field(self, field: str, value: str, where: str | QueryFilter = None) -> int:
         """Set or replace a field on matching entries."""
-        count = field_ops.set_field(self.lib, field, value, self._where(where))
+        count = ops.fields.set_field(self.lib, field, value, self._where(where))
         return count
 
     def edit_entry(
@@ -235,7 +229,7 @@ class BibliographyOperations:
         entry = matches[0]
         # Check every value before staging any, so a bad one changes nothing.
         for name, value in (fields or {}).items():
-            field_ops.check_field_value(name, value)
+            ops.fields.check_field_value(name, value)
 
         def selected(candidate: BibEntry) -> bool:
             return candidate is entry
@@ -260,7 +254,7 @@ class BibliographyOperations:
 
     def move_field(self, old: str, new: str, where: str | QueryFilter = None) -> int:
         """Move a field on matching entries."""
-        count = field_ops.move_field(self.lib, old, new, self._where(where))
+        count = ops.fields.move_field(self.lib, old, new, self._where(where))
         return count
 
     def append_field(
@@ -270,12 +264,12 @@ class BibliographyOperations:
         where: str | QueryFilter = None,
     ) -> int:
         """Append a delimited field value on matching entries."""
-        count = field_ops.append_field(self.lib, field, value, self._where(where))
+        count = ops.fields.append_field(self.lib, field, value, self._where(where))
         return count
 
     def clear_field(self, field: str, where: str | QueryFilter = None) -> int:
         """Remove a field from matching entries."""
-        count = field_ops.clear_field(self.lib, field, self._where(where))
+        count = ops.fields.clear_field(self.lib, field, self._where(where))
         return count
 
     def protect_title(
@@ -285,7 +279,7 @@ class BibliographyOperations:
         terms: list[str] | None = None,
     ) -> int:
         """Brace-protect capitalization-sensitive title tokens."""
-        count = field_ops.protect_title_capitalization(
+        count = ops.fields.protect_title_capitalization(
             self.lib,
             field=field,
             where=self._where(where),
@@ -319,22 +313,22 @@ class BibliographyOperations:
 
     def normalize(
         self,
-        options: normalize_ops.NormalizeOptions | None = None,
+        options: ops.normalize.NormalizeOptions | None = None,
         *,
         force_key_renames: bool = False,
         keys: Collection[str] | None = None,
-    ) -> normalize_ops.NormalizeResult:
+    ) -> ops.normalize.NormalizeResult:
         """Apply configured normalization steps, for ``keys`` or every entry.
 
         ``force_key_renames`` lets key regeneration go ahead when a linked TeX
         source cannot be rewritten.
         """
-        opts = options or normalize_ops.NormalizeOptions()
+        opts = options or ops.normalize.NormalizeOptions()
         if opts.base_dir is None and self.path is not None:
             opts = dataclasses.replace(opts, base_dir=self.path.parent)
-        report = normalize_ops.normalize_library(self.lib, opts, keys=keys)
+        report = ops.normalize.normalize_library(self.lib, opts, keys=keys)
         self._consolidate_metadata = "metadata" not in report.skipped and (
-            normalize_ops.resolve_format_metadata(self.lib, opts.format_metadata)
+            ops.normalize.resolve_format_metadata(self.lib, opts.format_metadata)
         )
         if report.sort_entries_count:
             # Sorting reorders _entries in-place. Clearing the snapshot makes
@@ -351,7 +345,7 @@ class BibliographyOperations:
             )
         return report
 
-    def fix(self, mode: str | None = None) -> normalize_ops.NormalizeResult | None:
+    def fix(self, mode: str | None = None) -> ops.normalize.NormalizeResult | None:
         """Stage configured normalization followed by formatting, without writing.
 
         ``mode`` overrides the ``fix-mode`` setting in either direction:
@@ -372,7 +366,7 @@ class BibliographyOperations:
         self.format(layout_from_metadata(self.lib))
         return report
 
-    def scrub(self, options: scrub_ops.ScrubOptions | None = None) -> scrub_ops.ScrubReport:
+    def scrub(self, options: ops.scrub.ScrubOptions | None = None) -> ops.scrub.ScrubReport:
         """Stage removal of this library's private content and report what went.
 
         Removes private entry fields, metadata blocks, and free comments per
@@ -385,9 +379,9 @@ class BibliographyOperations:
 
         return stage_scrub(self, options)
 
-    def convert(self, target: str) -> convert_ops.ConvertResult:
+    def convert(self, target: str) -> ops.convert.ConvertResult:
         """Convert the bibliography in memory to ``target`` conventions."""
-        report = convert_ops.convert(self.lib, target)
+        report = ops.convert.convert(self.lib, target)
         if report.entries:
             if target == "bibtex":
                 self.set_metadata("databaseType", "bibtex")
@@ -440,6 +434,7 @@ class BibliographyOperations:
         # Imported here: the importer pulls in the HTTP stack, which only a
         # network-backed command should pay for at startup.
         from pynakes import importer as importer_ops
+        from pynakes.engine._entry_style import apply_library_style
         from pynakes.provider_cache import cache_scope
 
         with cache_scope(cache_file):
@@ -468,10 +463,10 @@ class BibliographyOperations:
     ) -> BibEntry:
         """Insert in the declared sort order; a missing key uses the library pattern."""
         if key is None:
-            candidate = key_ops.generate_key(
+            candidate = ops.keys.generate_key(
                 BibEntry(key="", type=entry_type, fields=fields), self.lib
             )
-            key = key_ops.unique_key(candidate, set(self.lib.entries.keys()))
+            key = ops.keys.unique_key(candidate, set(self.lib.entries.keys()))
         key = key.strip()
         entry_type = entry_type.strip().lower()
         if not key:
@@ -481,7 +476,7 @@ class BibliographyOperations:
         if self.lib.entries.get_all(key) and not allow_duplicate:
             raise ValueError(f"Citation key already exists: {key}")
         for name, value in fields.items():
-            field_ops.check_field_value(name, value)
+            ops.fields.check_field_value(name, value)
         entry = BibEntry(key=key, type=entry_type, fields=dict(fields), modified=True)
         add_entry_ordered(self.lib, entry)
         self._appended_entries.append(entry)
@@ -552,7 +547,7 @@ class BibliographyOperations:
             was_tracked=was_tracked,
         )
 
-    def dedupe_merge(self, keys: Iterable[str] | None = None) -> dedupe_ops.DedupeMergeReport:
+    def dedupe_merge(self, keys: Iterable[str] | None = None) -> ops.dedupe.DedupeMergeReport:
         """Merge duplicate-work clusters in memory.
 
         Without ``keys`` every cluster in the library is merged. With them, only
@@ -562,11 +557,11 @@ class BibliographyOperations:
         to no cluster raises :class:`ValueError` rather than silently merging
         nothing, since the caller believed it named a duplicate.
         """
-        clusters = dedupe_ops.find_duplicate_clusters(self.lib)
+        clusters = ops.dedupe.find_duplicate_clusters(self.lib)
         if keys is not None:
-            clusters = dedupe_ops.clusters_for_keys(clusters, keys)
+            clusters = ops.dedupe.clusters_for_keys(clusters, keys)
         pinax_materials, pinax_merges = self._plan_pinax_dedupe_materials(clusters)
-        report = dedupe_ops.merge_duplicates(self.lib, clusters)
+        report = ops.dedupe.merge_duplicates(self.lib, clusters)
         self._remove_attached_comments(report.removed_entries)
         self._removed_entries.extend(report.removed_entries)
         report.pinax_materials = pinax_materials
@@ -574,14 +569,14 @@ class BibliographyOperations:
         return report
 
     def _plan_pinax_dedupe_materials(
-        self, clusters: list[dedupe_ops.DuplicateCluster]
+        self, clusters: list[ops.dedupe.DuplicateCluster]
     ) -> tuple[list[dict[str, str]], list[tuple[str, str]]]:
         store = self.files
         if store is None or not clusters:
             return [], []
         planned: list[dict[str, str]] = []
         merges: list[tuple[str, str]] = []
-        conflicts: list[dedupe_ops.MergeConflict] = []
+        conflicts: list[ops.dedupe.MergeConflict] = []
         for cluster in clusters:
             primary = cluster.entries[0]
             for entry in cluster.entries[1:]:
@@ -591,7 +586,7 @@ class BibliographyOperations:
                     material_plan = store.plan_material_merge(entry.key, primary.key)
                 except ValueError as exc:
                     conflicts.append(
-                        dedupe_ops.MergeConflict(
+                        ops.dedupe.MergeConflict(
                             cluster.identity,
                             "pinax_materials",
                             {primary.key: "survivor", entry.key: str(exc)},
@@ -601,7 +596,7 @@ class BibliographyOperations:
                 planned.extend(material_plan)
                 merges.append((entry.key, primary.key))
         if conflicts:
-            raise dedupe_ops.DedupeConflictError(conflicts, clusters)
+            raise ops.dedupe.DedupeConflictError(conflicts, clusters)
         return planned, merges
 
     def remove_entry(self, key: str) -> int:
@@ -651,7 +646,7 @@ class BibliographyOperations:
         concurrency: int = 1,
         keys: Collection[str] | None = None,
         fields: Collection[str] | None = None,
-    ) -> integrity_ops.EnrichReport:
+    ) -> ops.integrity.EnrichReport:
         """Conservatively fill missing metadata in memory, for ``keys`` or every entry.
 
         ``fields`` applies only the updates to those fields (``type`` names an
@@ -659,7 +654,7 @@ class BibliographyOperations:
         what was applied.
         """
         return self._enrich_selected_fields(
-            lambda lib: integrity_ops.enrich_library(
+            lambda lib: ops.integrity.enrich_library(
                 lib,
                 online=online,
                 cache_file=cache_file,
@@ -679,7 +674,7 @@ class BibliographyOperations:
         concurrency: int = 1,
         keys: Collection[str] | None = None,
         fields: Collection[str] | None = None,
-    ) -> integrity_ops.PublishedReport:
+    ) -> ops.integrity.PublishedReport:
         """Apply published-version metadata updates in memory, for ``keys`` or every entry.
 
         ``fields`` restricts the updates applied, as for :meth:`enrich`. Call it
@@ -688,7 +683,7 @@ class BibliographyOperations:
         field, so a DOI fill that ran first would leave the journal out.
         """
         return self._enrich_selected_fields(
-            lambda lib: integrity_ops.check_published(
+            lambda lib: ops.integrity.check_published(
                 lib,
                 online=online,
                 apply=True,

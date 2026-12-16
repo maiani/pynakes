@@ -33,6 +33,51 @@ for name in pynakes.__all__:
     _run_python(code)
 
 
+def test_engine_loads_only_requested_operations():
+    _run_python(
+        """
+import sys
+from pynakes import Bibliography
+coll = Bibliography.from_text("@misc{Example, title={Example}}")
+assert not coll.duplicate_keys()
+assert "pynakes.fields" not in sys.modules
+assert "pynakes.keys" not in sys.modules
+assert "pynakes.lint._checks" not in sys.modules
+assert "pynakes.integrity" not in sys.modules
+assert coll.set_field("year", "1900") == 1
+assert "pynakes.fields" in sys.modules
+assert "pynakes.integrity" not in sys.modules
+coll.verify()
+assert "pynakes.integrity" in sys.modules
+"""
+    )
+
+
+def test_deferred_engine_reports_resolve_at_runtime():
+    _run_python(
+        """
+import sys
+from typing import get_type_hints
+from pynakes import Bibliography
+assert "pynakes.integrity" not in sys.modules
+report = get_type_hints(Bibliography.verify)["return"]
+from pynakes.integrity import VerifyReport
+assert report is VerifyReport
+assert "pynakes.normalize" not in sys.modules
+from pynakes import convert, dedupe, normalize, scrub
+from pynakes.lint import LintIssue
+for method, expected in (
+    (Bibliography.convert, convert.ConvertResult),
+    (Bibliography.dedupe_check, list[dedupe.DuplicateCluster]),
+    (Bibliography.lint, list[LintIssue]),
+    (Bibliography.normalize, normalize.NormalizeResult),
+    (Bibliography.scrub, scrub.ScrubReport),
+):
+    assert get_type_hints(method)["return"] == expected
+"""
+    )
+
+
 def test_provider_exports_load_independently():
     code = """
 import sys
@@ -208,6 +253,12 @@ assert "pynakes.cli._app" not in sys.modules
 assert "pynakes.cli.commands.fetch" not in sys.modules
 assert "pynakes.fetch" not in sys.modules
 assert "pynakes.capabilities" not in sys.modules
+unneeded = {
+    "pynakes.convert", "pynakes.dedupe", "pynakes.fields", "pynakes.integrity",
+    "pynakes.keys", "pynakes.library.backends.base", "pynakes.lint._checks",
+    "pynakes.normalize", "pynakes.providers._http", "pynakes.scrub",
+}
+assert not (loaded := unneeded.intersection(sys.modules)), loaded
 """,
         *command,
         "--file",

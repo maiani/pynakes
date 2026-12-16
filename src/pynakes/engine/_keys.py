@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pynakes import _tex_rewrite
-from pynakes import keys as key_ops
+from pynakes.engine import _modules as ops
 from pynakes.usage import (
     MissingTexSourcesError,
     iter_tex_files,
@@ -39,13 +39,13 @@ class BibliographyKeys:
 
     def generate_keys(self) -> list[tuple[str, str]]:
         """Regenerate all citation keys from entry metadata."""
-        renames = key_ops.regenerate_keys(self.lib)
+        renames = ops.keys.regenerate_keys(self.lib)
         self._stage_pinax_renames(renames)
         return renames
 
     def generate_key(self, key: str) -> tuple[str, str] | None:
         """Regenerate one citation key from its entry metadata."""
-        rename = key_ops.regenerate_key(self.lib, key)
+        rename = ops.keys.regenerate_key(self.lib, key)
         self._stage_pinax_renames([rename] if rename is not None else [])
         return rename
 
@@ -53,19 +53,19 @@ class BibliographyKeys:
         self, keys: Collection[str]
     ) -> tuple[list[tuple[str, str]], list[str]]:
         """Regenerate the citation keys in ``keys``; return renames and skipped duplicates."""
-        renames, duplicated = key_ops.regenerate_selected_keys(self.lib, keys)
+        renames, duplicated = ops.keys.regenerate_selected_keys(self.lib, keys)
         self._stage_pinax_renames(renames)
         return renames, duplicated
 
     def repair_keys(self) -> list[tuple[str, str]]:
         """Repair duplicate citation keys."""
-        renames = key_ops.repair_duplicate_keys(self.lib)
+        renames = ops.keys.repair_duplicate_keys(self.lib)
         self._stage_pinax_renames(renames)
         return renames
 
     def rename_key(self, old: str, new: str) -> int:
         """Rename one unique citation key."""
-        count = key_ops.rename_key(self.lib, old, new)
+        count = ops.keys.rename_key(self.lib, old, new)
         self._stage_pinax_renames([(old, new)] if count else [])
         return count
 

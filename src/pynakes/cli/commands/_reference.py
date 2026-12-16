@@ -7,8 +7,6 @@ import typer
 from pynakes.cli._common import InvalidInputError, _emit_conflict, _emit_error, parse_key_selector
 from pynakes.cli.commands._duplicates import DUPLICATE_KEY_OPTIONS, duplicate_candidates
 from pynakes.engine import Bibliography
-from pynakes.fields import check_field_value
-from pynakes.lint import required_field_rules
 from pynakes.metadata import library_dialect
 from pynakes.model import BibEntry
 
@@ -26,6 +24,8 @@ _FIELD_LABELS = {
 
 def parse_field_assignments(assignments: list[str]) -> dict[str, str]:
     """Parse repeatable ``name=value`` options into validated field values."""
+    from pynakes.fields import check_field_value
+
     fields: dict[str, str] = {}
     for assignment in assignments:
         if "=" not in assignment:
@@ -74,6 +74,8 @@ def prompt_required_fields(
     Alternative requirements (for example ``author`` or ``editor``) reuse the
     field already present, otherwise the first canonical alternative is used.
     """
+    from pynakes.lint import required_field_rules
+
     prompted = dict(fields)
     supplied = {name.lower() for name in fields}
     cleared = {name.lower() for name in clear_fields or []}

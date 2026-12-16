@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, NoReturn, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, NoReturn, ParamSpec, TypeVar
 
 import click
 import typer
@@ -24,15 +24,16 @@ from pynakes.cli._files import is_auxiliary_bib_file as is_auxiliary_bib_file
 from pynakes.cli._files import missing_bib_message as missing_bib_message
 from pynakes.cli._files import single_bib_file as single_bib_file
 from pynakes.cli._result_collection import RESULT_COLLECTOR
-from pynakes.dedupe import DedupeConflictError
 from pynakes.diff import generate_diff
 from pynakes.engine import Bibliography, ExternalModificationError
 from pynakes.filestore._transaction import MaterialConflictError
 from pynakes.io import SaveResult, save_text
-from pynakes.library.backends.base import SourceChanged, SourceError
 from pynakes.model import BibFile
 from pynakes.query import And, InSet, Node, parse_query
 from pynakes.saved_queries import NoCitationSourcesError, compile_selector
+
+if TYPE_CHECKING:
+    from pynakes.dedupe import DedupeConflictError
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -439,7 +440,29 @@ def _require_written(json_output: bool, result: SaveResult, out: str, **extra) -
         )
 
 
-def _emit_dedupe_conflict(json_output: bool, exc: DedupeConflictError) -> NoReturn:
+def _emit_value_error(json_output: bool, exc: ValueError) -> NoReturn:
+    """Distinguish source failures without loading Library backends on every read."""
+    from pynakes.library.backends.base import SourceChanged, SourceError
+
+    if isinstance(exc, SourceChanged):
+        _emit_conflict(
+            json_output,
+            "SourceChanged",
+            str(exc),
+            options=[
+                {
+                    "id": "review",
+                    "description": "Re-read source and target; review the differences",
+                }
+            ],
+        )
+    if isinstance(exc, SourceError):
+        _emit_error(json_output, "SourceError", str(exc))
+    # Operations use ValueError for invalid user-supplied data.
+    _emit_error(json_output, "InvalidInput", str(exc))
+
+
+def _emit_dedupe_conflict(json_output: bool, exc: "DedupeConflictError") -> NoReturn:
     """Report conflicting duplicate works as an exit-2 conflict with options."""
     _emit_conflict(
         json_output,
@@ -513,29 +536,10 @@ def _safe(fn: Callable[_P, _R]) -> Callable[_P, _R]:
             _emit_error(json_output, "InvalidInput", str(exc))
         except NoCitationSourcesError as exc:
             _emit_error(json_output, "NoSources", str(exc))
-        except SourceChanged as exc:
-            _emit_conflict(
-                json_output,
-                "SourceChanged",
-                str(exc),
-                options=[
-                    {
-                        "id": "review",
-                        "description": "Re-read source and target; review the differences",
-                    }
-                ],
-            )
-        except SourceError as exc:
-            _emit_error(json_output, "SourceError", str(exc))
         except ValueError as exc:
-            # By convention, operation modules raise ValueError to signal
-            # invalid user-supplied data (bad field name, malformed key, etc.).
-            # Programming errors should use InvalidInputError.
-            _emit_error(json_output, "InvalidInput", str(exc))
+            _emit_value_error(json_output, exc)
         except OSError as exc:
             _emit_error(json_output, "IOError", str(exc))
-        except DedupeConflictError as exc:
-            _emit_dedupe_conflict(json_output, exc)
         except RecursionError:
             _emit_error(json_output, "InvalidInput", "The input is nested too deeply to process")
         except SyntaxError as exc:
@@ -545,7 +549,11 @@ def _safe(fn: Callable[_P, _R]) -> Callable[_P, _R]:
             _emit_error(json_output, "InvalidInput", f"Invalid regular expression: {exc}")
         except _CLICK_ERRORS:
             raise
-        except Exception as exc:  # last resort; never a traceback
+        except Exception as exc:
+            from pynakes.dedupe import DedupeConflictError
+
+            if isinstance(exc, DedupeConflictError):
+                _emit_dedupe_conflict(json_output, exc)
             _emit_error(
                 json_output,
                 "InternalError",
