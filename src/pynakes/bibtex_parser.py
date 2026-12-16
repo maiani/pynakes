@@ -152,10 +152,9 @@ def parse_bib(text: str) -> BibFile:
     resolved_strings = resolve_string_definitions(strings)
     resolver = _Resolver(_string_lookup(resolved_strings))
     for entry in entries.values():
-        entry.field_expressions = dict(entry.fields)
         entry.fields = {
             name: resolver.expression(value, frozenset()).text
-            for name, value in entry.fields.items()
+            for name, value in entry.field_expressions.items()
         }
 
     return BibFile(
@@ -179,27 +178,27 @@ _TOP_LEVEL_HEADER = re.compile(
 
 def _parse_entry(entry_type: str, body: str, raw_content: str, start_line: int) -> BibEntry:
     """Parse an entry body after its outer delimiter has been scanned."""
-    key_part, fields_part = _split_once_top_level(_strip_tex_comments(body), ",")
+    key_part, *assignments = _split_top_level(_strip_tex_comments(body), ",")
     key = key_part.strip()
-    fields = _parse_fields(fields_part) if fields_part is not None else {}
+    fields = _parse_fields(assignments)
     return BibEntry(
         key=key,
         type=entry_type,
-        fields=fields,
-        field_expressions=dict(fields),
+        fields={},
+        field_expressions=fields,
         raw_content=raw_content,
         start_line=start_line,
     )
 
 
-def _parse_fields(content: str) -> dict[str, str]:
+def _parse_fields(assignments: list[str]) -> dict[str, str]:
     """Extract field assignments, respecting nested braces and quoted values.
 
     A repeated field keeps its first value, as BibTeX does ("I'm ignoring
     ...'s extra field"); the surgical editors also address the first one.
     """
     fields: dict[str, str] = {}
-    for part in _split_top_level(content, ","):
+    for part in assignments:
         name, value = _split_once_top_level(part, "=")
         field_name = name.strip().lower()
         if field_name and field_name not in fields:
@@ -259,6 +258,13 @@ def _record_comment(
             jabref_metadata_blocks.append(block)
 
 
+# Let the regex engine skip ordinary text. The state machines below still
+# interpret every delimiter, including comment endings and escaped quotes.
+_NESTING = re.compile(r'[{}()"%]')
+_BLOCK_MARKS = re.compile(r'[{}()"%\r\n]')
+_FIELD_MARKS = re.compile(r'[{}()"%\r\n,=]')
+
+
 def _find_block_end(text: str, opener_index: int) -> int | None:
     """Return the position after a balanced top-level BibTeX block.
 
@@ -276,7 +282,8 @@ def _find_block_end(text: str, opener_index: int) -> int | None:
     in_quotes = False
     in_comment = False
 
-    for index in range(opener_index + 1, len(text)):
+    for mark in _BLOCK_MARKS.finditer(text, opener_index + 1):
+        index = mark.start()
         char = text[index]
         if in_comment:
             if char in "\r\n":
@@ -318,7 +325,7 @@ def _find_block_end(text: str, opener_index: int) -> int | None:
 
 
 def _split_top_level(text: str, separator: str) -> list[str]:
-    """Split text on one separator outside braced/quoted value syntax."""
+    """Split on commas or equals signs outside braced/quoted value syntax."""
     parts: list[str] = []
     start = 0
     brace_depth = 0
@@ -326,7 +333,9 @@ def _split_top_level(text: str, separator: str) -> list[str]:
     in_quotes = False
     in_comment = False
 
-    for index, char in enumerate(text):
+    for mark in _FIELD_MARKS.finditer(text):
+        index = mark.start()
+        char = text[index]
         if in_comment:
             if char in "\r\n":
                 in_comment = False
@@ -363,6 +372,12 @@ def _split_top_level(text: str, separator: str) -> list[str]:
 
 def _split_once_top_level(text: str, separator: str) -> tuple[str, str | None]:
     """Split *text* at its first top-level separator, if it has one."""
+    # Ordinary field names have no nesting or comments before the equals sign.
+    name, sep, value = text.partition(separator)
+    if not sep:
+        return text, None
+    if not _NESTING.search(name):
+        return name, value
     parts = _split_top_level(text, separator)
     if len(parts) == 1:
         return parts[0], None

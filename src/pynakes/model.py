@@ -150,6 +150,9 @@ def _split_concatenation(value: str) -> list[str]:
     return iter_toplevel_splits(value, separators="#")
 
 
+_BRACES = re.compile(r"[{}]")
+
+
 def _unwrap_delimited(value: str) -> str | None:
     """Return the content of one complete braced or quoted value, if present."""
     if len(value) < 2:
@@ -160,14 +163,14 @@ def _unwrap_delimited(value: str) -> str | None:
         return None
 
     depth = 0
-    for index, char in enumerate(value):
-        if char == "{":
+    for match in _BRACES.finditer(value, 1, len(value) - 1):
+        if value[match.start()] == "{":
             depth += 1
-        elif char == "}":
+        elif depth:
             depth -= 1
-            if depth == 0:
-                return value[1:-1] if index == len(value) - 1 else None
-    return None
+        else:
+            return None  # The outer value closed before the last character.
+    return None if depth else value[1:-1]
 
 
 def undefined_string_references(value: str, strings: dict[str, str]) -> list[str]:

@@ -520,3 +520,23 @@ def test_repeated_field_keeps_first_value_like_bibtex() -> None:
     lib = parse_bib("@article{k,\n  note = {first},\n  note = {second}\n}\n")
 
     assert lib.entries["k"].fields["note"] == "first"
+
+
+def test_field_boundaries_do_not_split_delimited_or_commented_equals() -> None:
+    text = (
+        '@string{Prefix = "left=right"}\r\n'
+        "@book(Key,\r\n"
+        '  title = Prefix # {, {x=y}}, % a = b, " )\r\n'
+        '  note = "trailing = sign",\r\n'
+        "  url = {https://example.org/?q=a,b}\r\n"
+        ")\r\n"
+    )
+    bib = parse_bib(text)
+    entry = bib.entries["Key"]
+    assert entry.fields == {
+        "title": "left=right, {x=y}",
+        "note": "trailing = sign",
+        "url": "https://example.org/?q=a,b",
+    }
+    assert entry.field_expressions["title"] == "Prefix # {, {x=y}}"
+    assert write_bib(bib) == text

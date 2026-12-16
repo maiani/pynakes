@@ -28,6 +28,9 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- The Python parser skips ordinary text between delimiters and reuses field
+  boundaries. Nested values, original expressions and comments retain their
+  source spelling.
 - Bounded searches retain the best matches across members and build output
   fields only for the requested page. Totals still count duplicate occurrences
   and equal scores keep source order.
