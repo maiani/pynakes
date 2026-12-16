@@ -27,7 +27,7 @@ def local(monkeypatch):
     api = LocalAPI()
     monkeypatch.setattr(
         commands,
-        "ZoteroLibraryBackend",
+        "_open_backend",
         lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
     )
     with ZoteroLibraryBackend(transport=httpx.MockTransport(api)) as backend:

@@ -28,6 +28,8 @@ sections. Historical releases retain their original headings.
 
 ### Changed
 
+- Python imports load public objects and metadata providers on first use.
+  Local CLI reads skip loading the Zotero adapter and its HTTP client.
 - The development environment accepts compatible ty 1.x releases from 1.4
   onward. The refreshed Python lockfile includes ty 1.4.0, HTTPX 0.29.0,
   PyMuPDF 2.2 and Zensical 0.1.6.

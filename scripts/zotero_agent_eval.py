@@ -43,7 +43,7 @@ def measure(workdir: Path) -> dict:
     runner = CliRunner()
     with patch.object(
         commands,
-        "ZoteroLibraryBackend",
+        "_open_backend",
         lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
     ):
         for step in task["reference"]:

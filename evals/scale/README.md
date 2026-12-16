@@ -78,3 +78,23 @@ differences between runs are inconclusive.
 | `backend-describe` | 136.643 | 1290.785 |
 | `backend-get` | 233.630 | 2256.143 |
 | `backend-scan` | 190.109 | 2155.828 |
+
+## Import and CLI startup comparison
+
+The table compares `53fa55d` with the lazy imports change on top of it. Each
+cell shows median / nearest-rank p95 in milliseconds for 11 fresh processes
+after one warmup, including shutdown and output capture. With 11 samples the
+p95 is the slowest run. Both runs used CPython 3.13.18, the same locked
+dependencies, Linux on CPU 6 of the i7-13700H and `PYTHONHASHSEED=0`.
+
+| Python invocation | Before | After |
+| --- | ---: | ---: |
+| `-c 'import pynakes'` | 195.9 / 203.6 | 21.6 / 22.8 |
+| `-c 'from pynakes import BibEntry'` | 181.5 / 198.4 | 43.2 / 46.4 |
+| `-m pynakes --version` | 396.8 / 417.2 | 296.5 / 317.1 |
+| `-m pynakes ref show FILE Example --json` | 470.1 / 512.5 | 336.9 / 405.7 |
+
+The file contained one line, `@article{Example, title={Example}, year={1900}}`.
+The startup proxy still exceeds the 100 ms goal. A separate
+`python -X importtime -m pynakes --version` trace showed that CLI assembly
+still loads the engine through the capabilities catalogue and other commands.

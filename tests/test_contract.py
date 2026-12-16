@@ -422,7 +422,7 @@ def test_envelope_schema(command: str, tmp_path: Path, monkeypatch) -> None:
         api = LocalAPI()
         monkeypatch.setattr(
             commands,
-            "ZoteroLibraryBackend",
+            "_open_backend",
             lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
         )
     family, argv = SAMPLES[command]

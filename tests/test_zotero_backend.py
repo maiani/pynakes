@@ -263,7 +263,7 @@ def test_cli_reads_select_and_error_envelopes(local, tmp_path, monkeypatch):
 
     monkeypatch.setattr(
         commands,
-        "ZoteroLibraryBackend",
+        "_open_backend",
         lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
     )
     runner = CliRunner()
@@ -304,7 +304,7 @@ def test_cli_review_and_resolve_refresh(local, tmp_path, monkeypatch):
     api, _ = local
     monkeypatch.setattr(
         commands,
-        "ZoteroLibraryBackend",
+        "_open_backend",
         lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
     )
     path = tmp_path / "project.bib"
@@ -369,7 +369,7 @@ def test_human_collection_paging(local, monkeypatch):
     api, _ = local
     monkeypatch.setattr(
         commands,
-        "ZoteroLibraryBackend",
+        "_open_backend",
         lambda **kw: ZoteroLibraryBackend(transport=httpx.MockTransport(api), **kw),
     )
     result = CliRunner().invoke(app, ["zotero", "collections", "--limit", "1"])
@@ -413,7 +413,7 @@ def test_cli_target_precondition_before_connecting(tmp_path, monkeypatch):
     def unexpected(**kwargs):
         raise AssertionError("No source request should be made")
 
-    monkeypatch.setattr(commands, "ZoteroLibraryBackend", unexpected)
+    monkeypatch.setattr(commands, "_open_backend", unexpected)
     path = tmp_path / "project.bib"
     path.write_text("", encoding="utf-8")
     result = CliRunner().invoke(

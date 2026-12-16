@@ -265,6 +265,12 @@ same `open → op → diff/commit` flow the CLI does.
 
 ### Package boundaries
 
+The top-level `pynakes` package resolves and caches its public exports on first
+use. Importing `BibEntry` loads the model without initializing the engine.
+The metadata provider package also loads individual providers on demand.
+The CLI registers Zotero commands for help and schema discovery, then loads
+the local API adapter when a Zotero command runs.
+
 `engine/`, `analysis/`, `lint/`, `filestore/`, `fetch/` and `library/` group
 each domain's implementation with its private helpers. Existing imports such as
 `from pynakes.engine import Bibliography` and

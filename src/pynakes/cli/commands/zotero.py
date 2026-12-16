@@ -1,5 +1,7 @@
 """Explicit local Zotero reads and guarded selection into project files."""
 
+from typing import TYPE_CHECKING
+
 import typer
 
 from pynakes.cli._common import (
@@ -11,8 +13,16 @@ from pynakes.cli._common import (
     _safe,
     bib_file_argument,
 )
-from pynakes.cli.commands._zotero_selection import run_selection
-from pynakes.library.backends.zotero import ZoteroLibraryBackend
+
+if TYPE_CHECKING:
+    from pynakes.library.backends.zotero import ZoteroLibraryBackend
+
+
+def _open_backend(*, port: int) -> "ZoteroLibraryBackend":
+    """Load the local API client and its HTTP transport only for Zotero commands."""
+    from pynakes.library.backends.zotero import ZoteroLibraryBackend
+
+    return ZoteroLibraryBackend(port=port)
 
 
 def status(
@@ -20,7 +30,7 @@ def status(
     json_output: bool = typer.Option(False, "--json"),
 ) -> None:
     """Describe the explicitly selected local Zotero source (no authorization)."""
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         result = backend.describe()
         _emit(
             json_output,
@@ -44,7 +54,7 @@ def scan(
     This is not global ranking. Empty filtered pages can have a next cursor.
     Notes, annotations and standalone PDFs are counted as skipped, not papers.
     """
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         page = backend.scan(limit=limit, cursor=cursor, where=where, collection=collection)
         _emit(
             json_output,
@@ -63,7 +73,7 @@ def show(
     json_output: bool = typer.Option(False, "--json"),
 ) -> None:
     """Read a reference; private native fields are an explicit expansion."""
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         record = backend.get(backend.item_ref(item), native=native)
         _emit(
             json_output,
@@ -91,7 +101,7 @@ def search(
     Supply TEXT, --where, or both. TEXT uses Zotero quick search; --where always
     uses the pynakes query grammar. A budget-limited empty result is incomplete.
     """
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         result = backend.search(
             text, where=where, collection=collection, max_items=max_items, cursor=cursor
         )
@@ -111,7 +121,7 @@ def collections(
     json_output: bool = typer.Option(False, "--json"),
 ) -> None:
     """Read a bounded page of collection names and parent relationships."""
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         page = backend.collections(limit=limit, cursor=cursor)
         _emit(
             json_output,
@@ -129,7 +139,7 @@ def materials(
     json_output: bool = typer.Option(False, "--json"),
 ) -> None:
     """List attachment metadata without resolving paths or fetching bytes."""
-    with ZoteroLibraryBackend(port=port) as backend:
+    with _open_backend(port=port) as backend:
         page = backend.materials(backend.item_ref(item), limit=limit, cursor=cursor)
         _emit(
             json_output,
@@ -165,10 +175,12 @@ def select(
     Collection selection includes direct members and reports omitted children.
     Batch decisions use --resolve ITEM:FIELD=source|project with both preconditions.
     """
+    from pynakes.cli.commands._zotero_selection import run_selection
+
     file = _resolve_input_bib(file, json_output)
     run_selection(
         file,
-        backend_factory=ZoteroLibraryBackend,
+        backend_factory=_open_backend,
         items=item or [],
         collection=collection,
         refresh=False,
@@ -206,10 +218,12 @@ def refresh(
     Other-source bindings are reported and retained. Unresolved findings refuse
     the entire batch. Reviewed decisions use --resolve ITEM:FIELD=source|project.
     """
+    from pynakes.cli.commands._zotero_selection import run_selection
+
     file = _resolve_input_bib(file, json_output)
     run_selection(
         file,
-        backend_factory=ZoteroLibraryBackend,
+        backend_factory=_open_backend,
         items=[],
         collection=None,
         refresh=True,

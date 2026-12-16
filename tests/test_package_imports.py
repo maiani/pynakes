@@ -7,6 +7,69 @@ import sys
 import pytest
 
 
+def _run_python(code: str, *args: str) -> None:
+    result = subprocess.run([sys.executable, "-c", code, *args], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_public_api_only_loads_requested_modules():
+    code = """
+import sys
+import pynakes
+assert set(pynakes.__all__) <= set(dir(pynakes))
+assert 'pynakes.model' not in sys.modules
+assert 'pynakes._version' not in sys.modules
+from pynakes import BibEntry, __version__
+assert BibEntry is vars(pynakes)['BibEntry']
+assert __version__ == pynakes.__version__
+assert 'pynakes.engine' not in sys.modules
+assert 'pynakes.library' not in sys.modules
+assert 'pynakes.fetch' not in sys.modules
+assert not hasattr(pynakes, 'unknown_operation')
+from pynakes import *
+for name in pynakes.__all__:
+    assert globals()[name] is getattr(pynakes, name)
+"""
+    _run_python(code)
+
+
+def test_provider_exports_load_independently():
+    code = """
+import sys
+from pynakes.providers import metadata
+assert set(metadata.__all__) <= set(dir(metadata))
+assert 'pynakes.providers.metadata.crossref' not in sys.modules
+from pynakes.providers.metadata import crossref
+assert metadata.crossref is crossref
+assert 'pynakes.providers.metadata.dblp' not in sys.modules
+assert not hasattr(metadata, 'unknown_provider')
+for name in metadata.__all__:
+    assert getattr(metadata, name).__name__ == 'pynakes.providers.metadata.' + name
+"""
+    _run_python(code)
+
+
+def test_cli_defers_zotero_and_http_client_until_requested(tmp_path):
+    bib = tmp_path / "example.bib"
+    bib.write_text("@misc{Example, title={Example}}\n", encoding="utf-8")
+    code = """
+import sys
+from pynakes.cli import app
+from typer.testing import CliRunner
+runner = CliRunner()
+result = runner.invoke(app, ['ref', 'show', sys.argv[1], 'Example', '--json'])
+assert result.exit_code == 0, result.output
+assert 'pynakes.cli.commands._zotero_selection' not in sys.modules
+assert 'pynakes.library.backends.zotero' not in sys.modules
+assert 'httpx' not in sys.modules
+# Port zero exercises the real factory and fails validation before any I/O.
+result = runner.invoke(app, ['zotero', 'status', '--port', '0', '--json'])
+assert result.exit_code == 1 and 'Invalid loopback port' in result.output, result.output
+assert 'pynakes.library.backends.zotero' in sys.modules
+"""
+    _run_python(code, str(bib))
+
+
 @pytest.mark.parametrize(
     "modules",
     [
@@ -27,8 +90,7 @@ bib = Bibliography.from_text('@misc{{Example, title={{Example}}}}\\n')
 assert lint(bib.lib) == []
 assert bib.preview() == '@misc{{Example, title={{Example}}}}\\n'
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
+    _run_python(code)
 
 
 def test_read_contracts_do_not_import_backend_implementations():
@@ -47,8 +109,7 @@ for name in library_backend.__all__:
     if name != 'BibTeXLibraryBackend':
         assert getattr(library_backend, name) is getattr(base, name)
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
+    _run_python(code)
 
 
 def test_lint_exports_remain_discoverable():
@@ -73,8 +134,7 @@ from typer.testing import CliRunner
 result = CliRunner().invoke(app, ['--version'])
 assert result.exit_code == 0, result.output
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
+    _run_python(code)
 
 
 def test_fetch_progress_compatibility_exports():
