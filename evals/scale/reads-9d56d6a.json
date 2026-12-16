@@ -1,0 +1,411 @@
+{
+  "revision": "9d56d6ad2fea148ba4c69e62d3321e25dfe2e1c2",
+  "benchmark_sha256": "c6eefc42d478217794a7148d42a5be85d52079d36870a086435af20b4404ef2b",
+  "python": "3.13.18",
+  "implementation": "CPython",
+  "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "machine": "i7-13700H, 16 GB, CPU 6",
+  "logical_cpus": 20,
+  "repeat": 5,
+  "warmup": 1,
+  "latency": "seconds is the median, p95_seconds uses nearest rank",
+  "memory": "peak traced Python bytes in a separate pass, null for subprocesses",
+  "measurements": [
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "startup",
+      "fresh_process": true,
+      "samples_ns": [
+        357886915,
+        321768039,
+        316869884,
+        358687731,
+        372300203
+      ],
+      "seconds": 0.357886915,
+      "p95_seconds": 0.372300203,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "cli-get",
+      "fresh_process": true,
+      "samples_ns": [
+        602445183,
+        554374112,
+        479521922,
+        488008494,
+        476332889
+      ],
+      "seconds": 0.488008494,
+      "p95_seconds": 0.602445183,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "cli-batch",
+      "fresh_process": true,
+      "samples_ns": [
+        533463771,
+        573783186,
+        481935699,
+        497239688,
+        470480774
+      ],
+      "seconds": 0.497239688,
+      "p95_seconds": 0.573783186,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "parse",
+      "fresh_process": false,
+      "samples_ns": [
+        132246740,
+        134149615,
+        149443223,
+        155386546,
+        150055196
+      ],
+      "seconds": 0.149443223,
+      "p95_seconds": 0.155386546,
+      "peak_python_bytes": 2070481
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "open",
+      "fresh_process": false,
+      "samples_ns": [
+        138571158,
+        132987914,
+        132991754,
+        137740000,
+        138329898
+      ],
+      "seconds": 0.13774,
+      "p95_seconds": 0.138571158,
+      "peak_python_bytes": 2605820
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "lookup",
+      "fresh_process": false,
+      "samples_ns": [
+        36740,
+        41566,
+        40820,
+        36705,
+        29331
+      ],
+      "seconds": 3.674e-05,
+      "p95_seconds": 4.1566e-05,
+      "peak_python_bytes": 1060
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "search",
+      "fresh_process": false,
+      "samples_ns": [
+        5221159,
+        5156268,
+        5557080,
+        5185153,
+        6223274
+      ],
+      "seconds": 0.005221159,
+      "p95_seconds": 0.006223274,
+      "peak_python_bytes": 554433
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "search-key",
+      "fresh_process": false,
+      "samples_ns": [
+        721282,
+        800197,
+        705056,
+        738540,
+        603573
+      ],
+      "seconds": 0.000721282,
+      "p95_seconds": 0.000800197,
+      "peak_python_bytes": 3534
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "backend-describe",
+      "fresh_process": false,
+      "samples_ns": [
+        137287374,
+        134831571,
+        136643159,
+        139977424,
+        129012314
+      ],
+      "seconds": 0.136643159,
+      "p95_seconds": 0.139977424,
+      "peak_python_bytes": 2605332
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "backend-get",
+      "fresh_process": false,
+      "samples_ns": [
+        181448635,
+        205278466,
+        233629643,
+        242650977,
+        267426006
+      ],
+      "seconds": 0.233629643,
+      "p95_seconds": 0.267426006,
+      "peak_python_bytes": 2605164
+    },
+    {
+      "entries": 1000,
+      "shape": "mixed",
+      "bytes": 266712,
+      "sha256": "698c53a7562f40b25ffea4f0aa94d7b552e06d54ed46677d99b7fd2eb7bf0ecd",
+      "operation": "backend-scan",
+      "fresh_process": false,
+      "samples_ns": [
+        187746615,
+        190109117,
+        183759567,
+        201347792,
+        210688186
+      ],
+      "seconds": 0.190109117,
+      "p95_seconds": 0.210688186,
+      "peak_python_bytes": 2605172
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "startup",
+      "fresh_process": true,
+      "samples_ns": [
+        275569741,
+        277409525,
+        294197590,
+        290829840,
+        273290266
+      ],
+      "seconds": 0.277409525,
+      "p95_seconds": 0.29419759,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "cli-get",
+      "fresh_process": true,
+      "samples_ns": [
+        1682245314,
+        1573775411,
+        1613054353,
+        1717275090,
+        1709507773
+      ],
+      "seconds": 1.682245314,
+      "p95_seconds": 1.71727509,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "cli-batch",
+      "fresh_process": true,
+      "samples_ns": [
+        1662062297,
+        1734537554,
+        1625451262,
+        1713910029,
+        1587406860
+      ],
+      "seconds": 1.662062297,
+      "p95_seconds": 1.734537554,
+      "peak_python_bytes": null
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "parse",
+      "fresh_process": false,
+      "samples_ns": [
+        1272976915,
+        1347625155,
+        1246993484,
+        1283393085,
+        1260343808
+      ],
+      "seconds": 1.272976915,
+      "p95_seconds": 1.347625155,
+      "peak_python_bytes": 21181583
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "open",
+      "fresh_process": false,
+      "samples_ns": [
+        1243261449,
+        1250774095,
+        1254644023,
+        1240863879,
+        1311245734
+      ],
+      "seconds": 1.250774095,
+      "p95_seconds": 1.311245734,
+      "peak_python_bytes": 26520682
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "lookup",
+      "fresh_process": false,
+      "samples_ns": [
+        401606,
+        400029,
+        347204,
+        298896,
+        295427
+      ],
+      "seconds": 0.000347204,
+      "p95_seconds": 0.000401606,
+      "peak_python_bytes": 644
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "search",
+      "fresh_process": false,
+      "samples_ns": [
+        50503763,
+        53332033,
+        53392149,
+        51185486,
+        71780070
+      ],
+      "seconds": 0.053332033,
+      "p95_seconds": 0.07178007,
+      "peak_python_bytes": 6276981
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "search-key",
+      "fresh_process": false,
+      "samples_ns": [
+        5465929,
+        5273160,
+        5107842,
+        5087482,
+        4840515
+      ],
+      "seconds": 0.005107842,
+      "p95_seconds": 0.005465929,
+      "peak_python_bytes": 3534
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "backend-describe",
+      "fresh_process": false,
+      "samples_ns": [
+        1290785219,
+        1277094106,
+        1330746077,
+        1391298558,
+        1273631085
+      ],
+      "seconds": 1.290785219,
+      "p95_seconds": 1.391298558,
+      "peak_python_bytes": 26521546
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "backend-get",
+      "fresh_process": false,
+      "samples_ns": [
+        2256142559,
+        2663027011,
+        2649490096,
+        2095243433,
+        1998157576
+      ],
+      "seconds": 2.256142559,
+      "p95_seconds": 2.663027011,
+      "peak_python_bytes": 26520618
+    },
+    {
+      "entries": 10000,
+      "shape": "mixed",
+      "bytes": 2668596,
+      "sha256": "543e4de02f1dcfbd2f2a053ff3df781aa8bac6e19be7298f34339933f5ba8f15",
+      "operation": "backend-scan",
+      "fresh_process": false,
+      "samples_ns": [
+        2049587251,
+        2107435024,
+        2155827599,
+        2159705949,
+        2273712988
+      ],
+      "seconds": 2.155827599,
+      "p95_seconds": 2.273712988,
+      "peak_python_bytes": 26604498
+    }
+  ]
+}

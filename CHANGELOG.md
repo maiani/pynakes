@@ -14,6 +14,9 @@ sections. Historical releases retain their original headings.
 
 ### Added
 
+- The developer benchmark `scripts/bench_scale.py` now measures fresh CLI
+  processes, Library searches and native backend reads. It records individual
+  samples, median and p95 latency, and separate Python allocation measurements.
 - `journal_abbreviations/pynakes_overrides.csv`, a table pynakes maintains for
   journals missing from the vendored JabRef lists. It loads after them under the
   default `jabref` journal source, so its rows win. Each row records the
